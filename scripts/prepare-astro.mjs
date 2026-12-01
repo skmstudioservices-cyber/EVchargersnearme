@@ -60,7 +60,7 @@ const popup=[
  {k:"maxpower",l:"Maximum power (tagged)"},{k:"max_power",l:"Maximum power (tagged)"},
  {k:"output:power",l:"Power output (tagged)"},{k:"socket:type2_combo",l:"CCS2 (tagged)"},
  {k:"socket:type2",l:"Type 2 (tagged)"},{k:"socket:chademo",l:"CHAdeMO (tagged)"},
- {k:"opening_hours",l:"Opening hours (tagged)"},{k:"fee",l:"Fee information (tagged)"}
+ {k:"opening_hours",l:"Opening hours (tagged)"},{k:"fee",l:"Fee information (tagged)"},{k:"source",l:"Data source"},{k:"verification_status",l:"Review status"}
 ];
 const meta={generated:MANIFEST.generated||null,source:"OpenStreetMap",license:"ODbL-1.0",total_features:Number(MANIFEST.total_features||0),target_city_count:43,city_count_with_points:Number(MANIFEST.city_count_with_points||0),note:MANIFEST.data_note||"Directory snapshot, not live charger availability."};
 const cityConfig=[
