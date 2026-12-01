@@ -55,6 +55,7 @@ function card(s){
   const dir = hasCoordinates ? `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}` : '';
   const name = s.name && s.name !== 'EV charging station (name not mapped)' ? s.name : 'Mapped charging point';
   const operator = s.operator || s.brand || '';
+  const detail = s.id ? `/stations/${encodeURIComponent(s.id)}/` : '';
   const tags = [];
   if (s.connectors) tags.push(`<span class="tag">${escapeHtml(s.connectors)}</span>`);
   if (s.power_kw) tags.push(`<span class="tag g">${escapeHtml(s.power_kw)} kW</span>`);
@@ -64,7 +65,7 @@ function card(s){
   const cityLink = city ? `<a class="btn s" href="/${city}/">City guide</a>` : '';
   const directions = dir ? `<a class="btn p" href="${dir}" target="_blank" rel="noopener noreferrer">Directions →</a>` : '<span class="btn s">Coordinates unavailable</span>';
   return `<article class="card">
-    <h2>${escapeHtml(name)}</h2>
+    <h2>${detail ? `<a href="${escapeHtml(detail)}">${escapeHtml(name)}</a>` : escapeHtml(name)}</h2>
     <div class="meta">${escapeHtml([operator, [s.city,s.state].filter(Boolean).join(', ')].filter(Boolean).join(' · '))}</div>
     ${s.address?`<div class="meta">${escapeHtml(s.address)}</div>`:''}
     <div class="tags">${tags.join('')}</div>
