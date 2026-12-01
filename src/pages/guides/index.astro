@@ -1,0 +1,7 @@
+---
+const links=[
+{slug:"60kw-ev-charger-near-me",title:"60 kW EV charger near me",description:"How to find and check a 60 kW or faster public DC charger without assuming every listing has a power rating."},
+{slug:"ac-charging-station-near-me",title:"AC charging station near me",description:"Find AC charging options, understand Type 2 connector tags and check vehicle compatibility before travelling."}
+];
+---
+<!doctype html><html lang="en-IN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>EV charging guides | EV Chargers Near Me</title><meta name="description" content="Practical India-focused guides to EV charger types, power ratings, connector compatibility and charging-station discovery."><meta name="robots" content="index,follow"><link rel="canonical" href="https://evchargersnearme.pages.dev/guides/"><link rel="stylesheet" href="/theme.css"></head><body class="map-page"><header class="wrap" style="padding:16px 0"><a href="/">← EV Chargers Near Me</a></header><main class="wrap" style="max-width:900px;padding:22px 0"><h1>EV charging guides</h1><p>Practical guidance for finding charging locations and understanding the details shown in the map directory.</p><div class="ev-cities">{links.map((g)=><a href={"/guides/"+g.slug+"/"}><b>{g.title}</b><br><span>{g.description}</span></a>)}</div></main></body></html>
