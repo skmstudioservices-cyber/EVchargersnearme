@@ -89,7 +89,7 @@ for(const file of htmlFiles){
  if(seen.has(canonical))throw new Error("Duplicate sitemap URL: "+canonical);
  seen.add(canonical);urls.push(canonical);
 }
-const must=[ORIGIN+"/",ORIGIN+"/stations/",ORIGIN+"/guides/",ORIGIN+"/guides/60kw-ev-charger-near-me/",ORIGIN+"/guides/ac-charging-station-near-me/"];
+const must=[ORIGIN+"/",ORIGIN+"/stations/",ORIGIN+"/ev-charging-networks-in-india/",ORIGIN+"/highway-ev-charging-stations-in-india/",ORIGIN+"/ev-charging-cost-in-india/",ORIGIN+"/dc-fast-charging-stations-near-me/",ORIGIN+"/free-ev-charging-stations-near-me/",ORIGIN+"/battery-swapping-stations-near-me/",ORIGIN+"/tata-power-ev-charging-stations-near-me/",ORIGIN+"/guides/",ORIGIN+"/guides/60kw-ev-charger-near-me/",ORIGIN+"/guides/ac-charging-station-near-me/"];
 for(const u of must)if(!seen.has(u))throw new Error("Required URL absent from indexable sitemap: "+u);
 const sitemap='<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+
  urls.sort().map(function(u){return "  <url><loc>"+xml(u)+"</loc></url>";}).join("\n")+"\n</urlset>\n";
