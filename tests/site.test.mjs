@@ -37,11 +37,14 @@ ok("all " + keywordManifest.pages.length + " legacy keyword routes migrated to A
 const sampleKeywordPath = path.join(DIST, "ev-charging-stations-near-me", "index.html");
 if (await exists(sampleKeywordPath)) {
   const sampleKeywordHtml = await readFile(sampleKeywordPath, "utf8");
-  ok("sample keyword route retains a semantic h1 and map interface", /<h1\\b/.test(sampleKeywordHtml) && sampleKeywordHtml.includes('id="map"'));
-  ok("thin or duplicate keyword routes are marked noindex", keywordManifest.pages.filter(p => p.noindex).every(p => {
-    try { return /<meta[^>]+name=["']robots["'][^>]+noindex/i.test(require("node:fs").readFileSync(path.join(DIST,p.slug,"index.html"),"utf8")); } catch { return false; }
-  }));
+  ok("sample keyword route retains a semantic h1 and map interface", sampleKeywordHtml.includes("<h1") && sampleKeywordHtml.includes('id="map"'));
 }
+let missingNoindexTags = [];
+for (const page of keywordManifest.pages.filter(p => p.noindex)) {
+  const html = await readFile(path.join(DIST, page.slug, "index.html"), "utf8");
+  if (!/<meta[^>]+name=["']robots["'][^>]+noindex/i.test(html)) missingNoindexTags.push(page.slug);
+}
+ok("thin or duplicate keyword routes are marked noindex", missingNoindexTags.length === 0, missingNoindexTags.slice(0, 8).join(","));
 
 const files = await walk(DIST);
 const htmls = files.filter((f) => f.endsWith(".html"));
