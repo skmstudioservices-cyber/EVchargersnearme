@@ -126,7 +126,8 @@ const json = (v) => JSON.stringify(v).replace(/</g,"\\u003c");
     <div id="toast" role="status" aria-live="polite"></div>
   </div>
   <main class="wrap" style="padding:24px 0">
-    <section class="card ev-city-data">
+    <nav class="ev-city-toc card" aria-label="On this page"><b>On this page</b><a href="#map">Charging map</a><a href="#city-data">Coverage snapshot</a><a href="#city-questions">Common questions</a><a href="#nearby-cities">Nearby cities</a></nav>
+    <section class="card ev-city-data" id="city-data">
       <h2>{city.name} EV charging map coverage</h2>
       <p>The current OpenStreetMap snapshot contains <strong>{count.toLocaleString("en-IN")} mapped charging-station points</strong> in this target area. The map may not include every public charging location; it is not an official or complete inventory.</p>
       <div class="ev-city-stats">
@@ -149,11 +150,11 @@ const json = (v) => JSON.stringify(v).replace(/</g,"\\u003c");
       </ol>
       <p class="ev-data-note">Source: OpenStreetMap contributors, ODbL. Snapshot date: {manifest.generated || "not recorded"}. A blank field means it has not been recorded in the dataset, not that the charger lacks that feature.</p>
     </section>
-    <section class="card">
+    <section class="card" id="city-questions">
       <h2>Common questions about EV charging in {city.name}</h2>
       {faq.map((f)=><details><summary>{f.q}</summary><p>{f.a}</p></details>)}
     </section>
-    <section class="card">
+    <section class="card" id="nearby-cities">
       <h2>Nearby city coverage</h2>
       <p>Explore other city maps in the India directory. The number shown is the count in the current OpenStreetMap snapshot.</p>
       <div class="ev-cities">{nearby.map((c)=><a href={"/"+c.slug+"/"}>{c.name} — {c.count.toLocaleString("en-IN")} mapped</a>)}</div>
