@@ -62,7 +62,8 @@ jobs:
           }
           const offlineResponse=await ready(base+'/offline.html');
           const offlineHtml=await offlineResponse.text();
-          if(!/name=["']robots["'][^>]*noindex/i.test(offlineHtml)) throw new Error('Offline fallback must be noindex');
+          const robotsTag=(offlineHtml.match(/<meta\\b[^>]*>/gi)||[]).find(tag=>/\\bname=["']robots["']/i.test(tag));
+          if(!robotsTag||!/\\bcontent=["'][^"']*noindex/i.test(robotsTag)) throw new Error('Offline fallback must be noindex; status='+offlineResponse.status+'; tag='+(robotsTag||'missing')+'; body='+offlineHtml.slice(0,420));
           const browser=await chromium.launch({headless:true});
           const page=await browser.newPage({viewport:{width:390,height:844}});
           const errors=[];
