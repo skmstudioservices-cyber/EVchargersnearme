@@ -31,7 +31,7 @@ function isRedirected(p,txt){
 }
 const required=[
  "index.html","mapapp.js","site.js","feedback.js","report.js","pwa.js","city-config.js","city-directory.js",
- "theme.css","manifest.webmanifest","data/city-targets.json","data/manifest.json",
+ "theme.css","manifest.webmanifest","data/city-targets.json","data/manifest.json","stations/index.html","data/stations.json",
  "guides/60kw-ev-charger-near-me/index.html","guides/ac-charging-station-near-me/index.html"
 ];
 for(const item of required)if(!await exists(path.join(DIST,item)))throw new Error("Missing build output: "+item);
@@ -47,6 +47,14 @@ if(home.includes("Live maps and area-wise guides for 15 Indian cities:"))throw n
 const jsonLdBlocks=[...home.matchAll(/<script\b[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)];
 if(!jsonLdBlocks.length)throw new Error("Homepage is missing JSON-LD structured data.");
 for(const block of jsonLdBlocks){try{JSON.parse(block[1]);}catch(error){throw new Error("Invalid homepage JSON-LD: "+error.message);}}
+
+const stationPage=await readFile(path.join(DIST,"stations/index.html"),"utf8");
+if(!stationPage.includes('<link rel="canonical" href="'+ORIGIN+'/stations/">'))throw new Error("Station directory canonical URL is incorrect.");
+if(stationPage.includes("myevchargersnearme.pages.dev"))throw new Error("Station directory still references the obsolete site host.");
+if(!stationPage.includes("const escapeHtml =")||!stationPage.includes("escapeHtml(s.address)")||!stationPage.includes("escapeHtml(name)"))throw new Error("Station directory is missing safe escaping for untrusted OSM fields.");
+if(!stationPage.includes("Data source: OpenStreetMap-derived station snapshot"))throw new Error("Station directory is missing its source and freshness disclosure.");
+const stationData=JSON.parse(await readFile(path.join(DIST,"data/stations.json"),"utf8"));
+if(!Array.isArray(stationData.stations)||stationData.count!==stationData.stations.length)throw new Error("Station directory data count does not match its records.");
 
 let totalPoints=0,covered=0,empty=0;
 for(const city of targets){
