@@ -120,7 +120,20 @@ manifest["approved_community_feed_generated_at"]=generated_at
 manifest["total_features"]=total
 manifest["city_count_with_points"]=covered
 manifest["target_city_count"]=len(targets)
-for slug,count in by_city.items():
-    manifest.setdefault("cities",{}).setdefault(slug,{})["approved_community_reports"]=count
+city_stats=manifest.setdefault("cities",{})
+for city in targets:
+    slug=city["slug"]
+    layer=existing[slug]
+    record=city_stats.setdefault(slug,{"name":city["name"],"state":city["state"]})
+    record["n"]=len(layer)
+    record["approved_community_reports"]=by_city.get(slug,0)
+    props=[f.get("properties") or {} for f in layer]
+    record["stats"]={
+        "named":sum(1 for p in props if p.get("name")),
+        "operator_tagged":sum(1 for p in props if p.get("operator") or p.get("brand")),
+        "connector_tagged":sum(1 for p in props if any(k.startswith("socket:") and v not in ("no","0") for k,v in p.items())),
+        "power_tagged":sum(1 for p in props if p.get("maxpower") or p.get("max_power") or p.get("output:power") or p.get("charging_station:output")),
+        "opening_hours_tagged":sum(1 for p in props if p.get("opening_hours"))
+    }
 manifest_file.write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
 print(json.dumps({"approvedFetched":len(approved),"added":added,"duplicatesSkipped":duplicates,"outsideTargets":outside,"totalFeatures":total,"citiesWithPoints":covered,"byCity":by_city}))
