@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>EV charging stations in India — full list by city</title>
-<meta name="description" content="Browse 293 public EV charging stations across India — operator, connector types, power, price and one-tap directions.">
-<link rel="canonical" href="https://myevchargersnearme.pages.dev/stations/">
+<title>EV Charging Stations in India — Mapped Directory</title>
+<meta name="description" content="Browse mapped EV charging points across India. Search by recorded station, operator or city details, and confirm current availability and pricing with the operator.">
+<link rel="canonical" href="https://evchargersnearme.pages.dev/stations/">
 <meta name="robots" content="index,follow">
 <style>
 :root{--ink:#0f172a;--mut:#64748b;--line:#e7ebf0;--card:#fff;--bg:#f7f8fa;--ac:#10B981;--acd:#0e9f6e}
@@ -33,10 +33,10 @@ h1{font-size:26px;letter-spacing:-.02em;margin:14px 0 4px}.sub{color:var(--mut);
 </style>
 </head>
 <body>
-<header class="top"><a href="/">← myevchargersnearme</a> <b>· Full station list</b></header>
+<header class="top"><a href="/">← EV Chargers Near Me</a> <b>· Full station list</b></header>
 <div class="wrap">
   <h1>EV charging stations in India</h1>
-  <p class="sub">Public charging stations with operator, connector types, power and one-tap directions. Data: OpenStreetMap + PIB state totals.</p>
+  <p class="sub">Mapped charging points with operator, connector, power, access and fee details only where recorded. This is a directory snapshot, not live charger availability.</p><p class="sub" id="data-note">Loading data source and snapshot date…</p>
   <div class="controls">
     <input id="q" type="search" placeholder="Search operator, city, address…" aria-label="Search stations">
     <select id="state" aria-label="Filter by state"><option value="">All states</option></select>
@@ -46,22 +46,29 @@ h1{font-size:26px;letter-spacing:-.02em;margin:14px 0 4px}.sub{color:var(--mut);
 </div>
 <script>
 const slug = (s) => (s||'').toLowerCase().trim().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 let ALL = [];
 function card(s){
-  const city = slug(s.city), dir = `https://www.google.com/maps/dir/?api=1&destination=${s.lat},${s.lng}`;
+  const city = slug(s.city);
+  const lat = Number(s.lat), lng = Number(s.lng);
+  const hasCoordinates = Number.isFinite(lat) && Number.isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180;
+  const dir = hasCoordinates ? `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}` : '';
+  const name = s.name && s.name !== 'EV charging station (name not mapped)' ? s.name : 'Mapped charging point';
+  const operator = s.operator || s.brand || '';
   const tags = [];
-  if (s.connectors) tags.push(`<span class="tag">${s.connectors}</span>`);
-  if (s.power_kw) tags.push(`<span class="tag g">${s.power_kw} kW</span>`);
-  if (s.access) tags.push(`<span class="tag g">${s.access}</span>`);
+  if (s.connectors) tags.push(`<span class="tag">${escapeHtml(s.connectors)}</span>`);
+  if (s.power_kw) tags.push(`<span class="tag g">${escapeHtml(s.power_kw)} kW</span>`);
+  if (s.access) tags.push(`<span class="tag g">${escapeHtml(s.access)}</span>`);
+  if (s.fee) tags.push(`<span class="tag g">${escapeHtml(s.fee)}</span>`);
+  if (s.hours) tags.push(`<span class="tag g">${escapeHtml(s.hours)}</span>`);
+  const cityLink = city ? `<a class="btn s" href="/${city}/">City guide</a>` : '';
+  const directions = dir ? `<a class="btn p" href="${dir}" target="_blank" rel="noopener noreferrer">Directions →</a>` : '<span class="btn s">Coordinates unavailable</span>';
   return `<article class="card">
-    <h2><a href="/${city}/">${s.name}</a></h2>
-    <div class="meta">${[s.operator, [s.city,s.state].filter(Boolean).join(', ')].filter(Boolean).join(' · ')}</div>
-    ${s.address?`<div class="meta">${s.address}</div>`:''}
+    <h2>${escapeHtml(name)}</h2>
+    <div class="meta">${escapeHtml([operator, [s.city,s.state].filter(Boolean).join(', ')].filter(Boolean).join(' · '))}</div>
+    ${s.address?`<div class="meta">${escapeHtml(s.address)}</div>`:''}
     <div class="tags">${tags.join('')}</div>
-    <div class="row">
-      <a class="btn s" href="/${city}/">City guide</a>
-      <a class="btn p" href="${dir}" target="_blank" rel="noopener">Directions →</a>
-    </div>
+    <div class="row">${cityLink}${directions}</div>
   </article>`;
 }
 function render(){
@@ -74,7 +81,9 @@ function render(){
 fetch('/data/stations.json').then(r=>r.json()).then(d=>{
   ALL = (d.stations||[]).sort((a,b)=>(a.state||'').localeCompare(b.state||'')||(a.city||'').localeCompare(b.city||''));
   const states=[...new Set(ALL.map(s=>s.state).filter(Boolean))].sort();
-  document.getElementById('state').innerHTML = '<option value="">All states</option>'+states.map(s=>`<option>${s}</option>`).join('');
+  document.getElementById('state').innerHTML = '<option value="">All states</option>'+states.map(s=>`<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
+  const note = document.getElementById('data-note');
+  if (note) note.textContent = `Data source: OpenStreetMap-derived station snapshot · Snapshot date: ${d.generated || 'not recorded'} · Missing fields are not inferred.`;
   render();
 }).catch(()=>{document.getElementById('count').textContent='Could not load station data.';});
 document.getElementById('q').addEventListener('input',render);
