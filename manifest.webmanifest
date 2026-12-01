@@ -1,7 +1,7 @@
 {
   "name": "EV Chargers Near Me",
   "short_name": "EV Near Me",
-  "description": "Live map of EV charging stations across 15 Indian cities — connector types, operators, DIGIPIN directions. Works offline.",
+  "description": "Explore mapped EV charging locations across Indian city areas. Previously cached pages and charger records may be available offline; live map tiles and routing need a connection.",
   "start_url": "/?src=pwa",
   "scope": "/",
   "display": "standalone",
