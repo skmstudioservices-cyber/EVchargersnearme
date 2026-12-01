@@ -44,7 +44,7 @@ jobs:
           cat > smoke.mjs <<'JSEOF'
           import { chromium } from 'playwright';
           const base = 'https://astro-component-migration.evchargersnearme.pages.dev';
-          const routes = ['/', '/stations/', '/data/stations.json', '/bengaluru/', '/delhi/', '/guides/', '/guides/60kw-ev-charger-near-me/', '/guides/ac-charging-station-near-me/', '/privacy/', '/about/', '/sitemap.xml', '/robots.txt', '/manifest.webmanifest', '/data/manifest.json', '/mapapp.js', '/theme.css', '/intent.js', '/sw.js', '/highway-ev-charging-stations-in-india/', '/ev-charging-networks-in-india/'];
+          const routes = ['/', '/stations/', '/data/stations.json', '/ev-charging-networks-in-india/', '/highway-ev-charging-stations-in-india/', '/ev-charging-cost-in-india/', '/dc-fast-charging-stations-near-me/', '/free-ev-charging-stations-near-me/', '/battery-swapping-stations-near-me/', '/tata-power-ev-charging-stations-near-me/', '/bengaluru/', '/delhi/', '/guides/', '/guides/60kw-ev-charger-near-me/', '/guides/ac-charging-station-near-me/', '/privacy/', '/about/', '/sitemap.xml', '/robots.txt', '/manifest.webmanifest', '/data/manifest.json', '/mapapp.js', '/theme.css', '/intent.js', '/sw.js', '/highway-ev-charging-stations-in-india/', '/ev-charging-networks-in-india/'];
           async function ready(url) {
             for (let i=0;i<30;i++) {
               try { const separator=url.includes('?')?'&':'?'; const r=await fetch(url+separator+'smoke='+Date.now(),{redirect:'follow',cache:'no-store'}); if(r.ok) return r; } catch {}
