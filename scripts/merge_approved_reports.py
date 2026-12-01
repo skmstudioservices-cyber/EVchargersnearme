@@ -56,7 +56,13 @@ for feature in approved:
     if not (6<=lat<=38 and 68<=lon<=98):continue
     props=feature.get("properties") or {}
     slug=str(props.get("city_slug") or "")
-    city=target_by_slug.get(slug) or city_for(lat,lon)
+    city=target_by_slug.get(slug)
+    if city is not None:
+        r=float(city["radius"])
+        if abs(lat-float(city["lat"]))>r or abs(lon-float(city["lon"]))>r:
+            city=None
+    if city is None:
+        city=city_for(lat,lon)
     if city is None:
         outside+=1;continue
     features=existing[city["slug"]]
