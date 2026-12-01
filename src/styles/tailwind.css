@@ -1,8 +1,8 @@
 @layer theme, base, components, utilities;
 @import "tailwindcss/theme.css" layer(theme);
-@import "tailwindcss/utilities.css" layer(utilities);
+@import "tailwindcss/utilities.css" layer(utilities) source("../");
 
-@theme {
+@theme static {
   --color-ev-ink: #0f172a;
   --color-ev-accent: #10b981;
   --color-ev-surface: #f6f8fb;
