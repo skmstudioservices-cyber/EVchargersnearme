@@ -48,6 +48,14 @@ const jsonLdBlocks=[...home.matchAll(/<script\b[^>]*type=["']application\/ld\+js
 if(!jsonLdBlocks.length)throw new Error("Homepage is missing JSON-LD structured data.");
 for(const block of jsonLdBlocks){try{JSON.parse(block[1]);}catch(error){throw new Error("Invalid homepage JSON-LD: "+error.message);}}
 
+const packageJson=JSON.parse(await readFile(path.join(ROOT,"package.json"),"utf8"));
+if(packageJson.devDependencies?.tailwindcss!=="4.3.5"||packageJson.devDependencies?.["@tailwindcss/vite"]!=="4.3.5")throw new Error("Tailwind CSS 4 and its Vite integration must be pinned at the approved versions.");
+const astroConfig=await readFile(path.join(ROOT,"astro.config.mjs"),"utf8");
+if(!astroConfig.includes("@tailwindcss/vite")||!astroConfig.includes("tailwindcss()"))throw new Error("Astro is not configured with the Tailwind Vite plugin.");
+const emittedCss=(await walk(DIST)).filter((file)=>file.endsWith(".css"));
+const cssText=(await Promise.all(emittedCss.map((file)=>readFile(file,"utf8")))).join("\\n");
+if(!cssText.includes("--color-ev-accent")||!cssText.includes(".flex"))throw new Error("Tailwind CSS theme tokens or utilities were not emitted.");
+
 const stationPage=await readFile(path.join(DIST,"stations/index.html"),"utf8");
 if(!stationPage.includes('<link rel="canonical" href="'+ORIGIN+'/stations/">'))throw new Error("Station directory canonical URL is incorrect.");
 if(stationPage.includes("myevchargersnearme.pages.dev"))throw new Error("Station directory still references the obsolete site host.");
