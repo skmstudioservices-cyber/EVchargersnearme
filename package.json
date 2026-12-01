@@ -3,8 +3,13 @@
   "version": "2.0.0",
   "private": true,
   "type": "module",
+  "engines": {
+    "node": ">=22.23.4"
+  },
   "scripts": {
-    "build": "node scripts/prepare-astro.mjs && astro build && node scripts/postbuild.mjs"
+    "build": "node scripts/prepare-astro.mjs && astro build && node scripts/postbuild.mjs",
+    "data:refresh": "python3 scripts/fetch_data.py",
+    "check:js": "node --check mapapp.js && node --check site.js && node --check feedback.js && node --check pwa.js && node --check city-config.js"
   },
   "dependencies": {
     "astro": "7.4.13"
