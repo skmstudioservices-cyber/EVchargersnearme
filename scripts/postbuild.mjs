@@ -91,8 +91,8 @@ for(const city of targets){
 }
 if(targets.length!==43)throw new Error("Expected 43 target cities.");
 
-const expectedCoverageCopy="Browse "+targets.length+" target city areas; "+covered+" currently contain mapped charging points.";
-if(!home.includes(expectedCoverageCopy))throw new Error("Homepage city coverage copy is out of sync with the data manifest.");
+const expectedCoverageCopy="Browse "+targets.length+" India target city areas; "+covered+" currently contain mapped charging points.";
+if(!home.includes(expectedCoverageCopy)||!home.includes("global directory"))throw new Error("Homepage global scope or current India coverage copy is out of sync with the data manifest.");
 const cityConfigText=await readFile(path.join(DIST,"city-config.js"),"utf8");
 const metaMatch=cityConfigText.match(/window\.EV_DATASET_META=(\{[\s\S]*?\});/);
 if(!metaMatch)throw new Error("Generated city configuration is missing dataset metadata.");
