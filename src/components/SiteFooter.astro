@@ -1,0 +1,8 @@
+---
+const { showAbout = true } = Astro.props;
+---
+<footer class="wrap site-footer flex flex-wrap items-center justify-center gap-4">
+  <span>EV Chargers Near Me · Map data © OpenStreetMap contributors (ODbL)</span>
+  <a href="/privacy/">Privacy</a>
+  {showAbout && <a href="/about/">About</a>}
+</footer>
