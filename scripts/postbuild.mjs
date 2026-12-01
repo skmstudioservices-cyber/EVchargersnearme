@@ -21,7 +21,15 @@ function urlPath(rel){
  return "/"+p;
 }
 function xml(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&apos;");}
-function isNoindex(html){return /<meta\b[^>]*name=["']robots["'][^>]*content=["'][^"']*noindex/i.test(html);}
+function isNoindex(html){
+ return /<meta\b(?=[^>]*\bname=["']robots["'])(?=[^>]*\bcontent=["'][^"']*noindex)[^>]*>/i.test(html);
+}
+function canonicalHref(html){
+ const tags=html.match(/<link\b[^>]*>/gi)||[];
+ const tag=tags.find(function(t){return /\brel=["']canonical["']/i.test(t);});
+ const match=tag&&tag.match(/\bhref=["']([^"']+)["']/i);
+ return match?match[1]:null;
+}
 function isRedirected(p,txt){
  return txt.split(/\r?\n/).some(function(line){
   const fields=line.trim().split(/\s+/);
@@ -30,7 +38,7 @@ function isRedirected(p,txt){
  });
 }
 const required=[
- "index.html","offline.html","mapapp.js","site.js","feedback.js","report.js","pwa.js","city-config.js","city-directory.js",
+ "index.html","offline.html","stations/index.html","data/stations.json","mapapp.js","site.js","feedback.js","report.js","pwa.js","city-config.js","city-directory.js",
  "theme.css","manifest.webmanifest","data/city-targets.json","data/manifest.json",
  "guides/60kw-ev-charger-near-me/index.html","guides/ac-charging-station-near-me/index.html"
 ];
@@ -53,7 +61,7 @@ if(targets.length!==43)throw new Error("Expected 43 target cities.");
 const redirects=await readFile(path.join(DIST,"_redirects"),"utf8").catch(function(){return "";});
 const htmlFiles=(await walk(DIST)).filter(function(f){return f.toLowerCase().endsWith(".html");});
 const urls=[],seen=new Set();
-let canonicalAdded=0,omittedNoindex=0,omittedRedirect=0,omittedInvalid=0;
+let canonicalAdded=0,offHost=0,omittedNoindex=0,omittedRedirect=0,omittedInvalid=0;
 for(const file of htmlFiles){
  const rel=path.relative(DIST,file),p=urlPath(rel);
  if(p==="/404.html"||p==="/sitemap.xml")continue;
@@ -65,14 +73,23 @@ for(const file of htmlFiles){
  const hasDesc=/<meta\b[^>]*name=["']description["']/i.test(html);
  if(!hasTitle||!hasH1||!hasDesc){omittedInvalid++;continue;}
  const canonical=ORIGIN+p;
- if(!/<link\b[^>]*rel=["']canonical["']/i.test(html)){
-  html=html.replace(/<\/head>/i,'<link rel="canonical" href="'+canonical+'">\n</head>');
+ const existingCanonical=canonicalHref(html);
+ if(existingCanonical!==canonical){
+  if(existingCanonical){
+   try{if(new URL(existingCanonical).hostname!==new URL(ORIGIN).hostname)offHost++;}
+   catch{offHost++;}
+  }
+  const tags=html.match(/<link\b[^>]*>/gi)||[];
+  const tag=tags.find(function(t){return /\brel=["']canonical["']/i.test(t);});
+  if(tag)html=html.replace(tag,'<link rel="canonical" href="'+canonical+'">');
+  else html=html.replace(/<\/head>/i,'<link rel="canonical" href="'+canonical+'">\n</head>');
   await writeFile(file,html,"utf8");canonicalAdded++;
  }
+ if(canonicalHref(html)!==canonical)throw new Error("Canonical URL mismatch: "+p);
  if(seen.has(canonical))throw new Error("Duplicate sitemap URL: "+canonical);
  seen.add(canonical);urls.push(canonical);
 }
-const must=[ORIGIN+"/",ORIGIN+"/guides/",ORIGIN+"/guides/60kw-ev-charger-near-me/",ORIGIN+"/guides/ac-charging-station-near-me/"];
+const must=[ORIGIN+"/",ORIGIN+"/stations/",ORIGIN+"/guides/",ORIGIN+"/guides/60kw-ev-charger-near-me/",ORIGIN+"/guides/ac-charging-station-near-me/"];
 for(const u of must)if(!seen.has(u))throw new Error("Required URL absent from indexable sitemap: "+u);
 const sitemap='<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+
  urls.sort().map(function(u){return "  <url><loc>"+xml(u)+"</loc></url>";}).join("\n")+"\n</urlset>\n";
@@ -92,7 +109,7 @@ const newCitySlugs=targets.filter(function(c){return !["delhi","mumbai","bengalu
 const generatedCityPages=newCitySlugs.filter(function(c){return urls.includes(ORIGIN+"/"+c.slug+"/");}).length;
 console.log(JSON.stringify({
  build:"PASS",astro:"7.4.13",htmlFiles:htmlFiles.length,indexableSitemapUrls:urls.length,
- duplicates:0,offHost:0,canonicalAdded,omittedNoindex,omittedRedirect,omittedInvalid,
+ duplicates:0,offHost,canonicalAdded,omittedNoindex,omittedRedirect,omittedInvalid,
  targetCities:targets.length,citiesWithPoints:covered,emptyCityLayers:empty,
  geoJsonPoints:totalPoints,generatedCityPages,coreMapUI:"PASS",JS:"PASS",PWA:"PASS"
 }));
