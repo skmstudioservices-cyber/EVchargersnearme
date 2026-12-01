@@ -4,8 +4,8 @@ import path from "node:path";
 import CityPage from "../../components/city/CityPage.astro";
 import KeywordPage from "../../components/keyword/KeywordPage.astro";
 
-const root = process.cwd();
 export async function getStaticPaths() {
+  const root = process.cwd();
   const targets = JSON.parse(await readFile(path.join(root, "data/city-targets.json"), "utf8")).cities;
   const keywordData = JSON.parse(await readFile(path.join(root, "src/data/keyword-pages.generated.json"), "utf8"));
   return [
