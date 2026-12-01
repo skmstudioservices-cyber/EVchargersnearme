@@ -23,8 +23,8 @@ const cities = targets.map((city) => ({
 }));
 const mappedCityCount = cities.filter((city) => city.count > 0).length;
 const indexableCities = cities.filter((city) => city.count >= 5);
-const title = "EV Charging Stations Near Me in India | Interactive Map";
-const description = "Find EV charging stations near you in India with an interactive map. Search city and operator listings, check recorded connectors and kW ratings, and plan a route.";
+const title = "EV Charging Stations Near Me | Global EV Charger Map";
+const description = "Find public EV charging stations near you with a global EV charger map. Search by location, city or network and review connector and power details where recorded. Coverage is expanding internationally.";
 const canonical = base + "/";
 const websiteSchema = {
   "@context": "https://schema.org",
@@ -32,7 +32,7 @@ const websiteSchema = {
   name: "EV Chargers Near Me",
   url: base + "/",
   description,
-  inLanguage: "en-IN",
+  inLanguage: "en",
   publisher: { "@type": "Organization", name: "SKM Studio Network", url: base + "/" },
 };
 const collectionSchema = {
@@ -41,7 +41,7 @@ const collectionSchema = {
   name: title,
   description,
   url: canonical,
-  inLanguage: "en-IN",
+  inLanguage: "en",
   mainEntity: {
     "@type": "ItemList",
     numberOfItems: indexableCities.length,
