@@ -91,7 +91,7 @@ function injectCityConfig(html){
  return out;
 }
 function htmlList(items){return items.map(function(x){return "<li>"+esc(x)+"</li>";}).join("");}
-  if(!html.includes('id="ev-city-data"'))html=html.replace(/<\/body>/i,makeCityData(city,features)+"\n</body>");
+function makeCityData(city,features){
  const props=features.map(function(f){return f.properties||{};});
  const names=props.filter(function(p){return p.name;}).slice(0,6);
  const operators=Array.from(new Set(props.map(function(p){return p.operator||p.brand;}).filter(Boolean))).sort().slice(0,8);
@@ -179,7 +179,7 @@ for(const city of TARGETS){
    const schemas=[pageSchema,breadcrumbSchema].map(function(v){return '<script type="application/ld+json">'+JSON.stringify(v).replace(/</g,"\\u003c")+'</script>';}).join("\n");
    html=html.replace(/<\/head>/i,schemas+"\n</head>");
   }
-  if(!html.includes('id="ev-city-data"'))html=html.replace(/<\\/body>/i,makeCityData(city,features)+"\\n</body>");
+   if(!html.includes('id="ev-city-data"'))html=html.replace(/<\/body>/i,makeCityData(city,features)+"\n</body>");
   html=injectCityConfig(html);
   await writeFile(target,html,"utf8");
   legacyCityPages++;
