@@ -121,11 +121,14 @@ function ICONFN(c){
     className:"ev-map-cluster",iconSize:L_.point(54,60),iconAnchor:L_.point(27,52)
   });
 }
-function chargerIcon(){
-  return L_.divIcon({
+var CHARGER_ICONS={};
+function chargerIcon(p){
+  var fee=p&&p.fee==="no"?"free":(p&&p.fee==="yes"?"paid":"unknown");
+  if(!CHARGER_ICONS[fee]) CHARGER_ICONS[fee]=L_.divIcon({
     html:'<span class="ev-charger-marker"><i></i><img src="/icon-192.png" alt=""></span>',
-    className:"ev-map-single",iconSize:L_.point(34,42),iconAnchor:L_.point(17,34)
+    className:"ev-map-single ev-fee-"+fee,iconSize:L_.point(34,42),iconAnchor:L_.point(17,34)
   });
+  return CHARGER_ICONS[fee];
 }
 function mkCluster(){
   if(!L_.markerClusterGroup)return L_.layerGroup();   /* graceful fallback: pins always render */
@@ -181,7 +184,7 @@ function render(){
     if(q&&JSON.stringify(p).toLowerCase().indexOf(q)<0)return;
     for(var k in flts)if(flts[k]&&!TF[k](p))return;
     var lat=f.geometry.coordinates[1],lon=f.geometry.coordinates[0];
-    var m=L_.marker([lat,lon],{icon:chargerIcon(),keyboard:true,title:p.name||p.operator||"EV charging location",alt:"EV charger location"});
+    var m=L_.marker([lat,lon],{icon:chargerIcon(p),keyboard:true,title:p.name||p.operator||"EV charging location",alt:"EV charger location"});
     m.bindPopup(pp(f),{maxWidth:300});
     cluster.addLayer(m);
   });
