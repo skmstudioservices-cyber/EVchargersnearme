@@ -295,3 +295,20 @@ img,svg,canvas{max-width:100%}
 /* Optional intent prompt: non-modal and clear of the map controls. */
 .ev-intent-card{position:fixed;left:16px;bottom:86px;z-index:1150;width:min(94vw,370px);padding:15px;background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:16px;box-shadow:0 14px 38px rgba(15,23,42,.24)}
 .ev-intent-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}.ev-intent-kicker{display:block;color:var(--ac);font-size:.7rem;font-weight:800;text-transform:uppercase;letter-spacing:.06em}.ev-intent-head h2{font-size:1rem;margin:3px 0 10px}.ev-intent-close{border:0;background:transparent;color:var(--muted);font-size:1.35rem;line-height:1;cursor:pointer;padding:2px 6px}.ev-intent-options{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ev-intent-options button{display:flex;align-items:center;gap:8px;min-height:48px;padding:9px;border:1px solid var(--line);border-radius:10px;background:var(--surface2);color:var(--text);text-align:left;font:inherit;font-size:.78rem;cursor:pointer}.ev-intent-options button span{font-size:1.1rem}.ev-intent-options button:hover,.ev-intent-options button:focus-visible{border-color:var(--ac);outline:2px solid var(--acsoft)}.ev-intent-note{margin:9px 0 0;color:var(--muted);font-size:.68rem;line-height:1.4}@media(max-width:700px){.ev-intent-card{left:10px;bottom:142px;width:min(calc(100vw - 20px),370px)}.ev-intent-options button{min-height:44px}}
+
+
+/* Branded map markers — restrained glow, clear counts, readable in both themes. */
+.ev-map-single,.ev-map-cluster{background:transparent!important;border:0!important}
+.ev-charger-marker{position:relative;display:grid;place-items:center;width:34px;height:42px}
+.ev-charger-marker:before{content:"";position:absolute;left:3px;top:3px;width:28px;height:28px;border-radius:50%;background:rgba(16,185,129,.17);box-shadow:0 0 0 1px rgba(16,185,129,.32);animation:ev-marker-pulse 2.8s ease-out infinite}
+.ev-charger-marker i{position:absolute;left:8px;top:8px;width:18px;height:18px;border-radius:50%;background:#10b981;box-shadow:0 2px 8px rgba(4,21,15,.32)}
+.ev-charger-marker img{position:relative;z-index:1;width:23px;height:23px;border:2px solid #fff;border-radius:50%;object-fit:cover;box-shadow:0 1px 5px rgba(15,23,42,.3)}
+.ev-map-cluster{overflow:visible!important}
+.ev-cluster-logo{position:relative;display:grid;place-items:center;width:42px;height:42px;margin:0 auto;border:2px solid #fff;border-radius:50%;background:#04150f;box-shadow:0 3px 12px rgba(15,23,42,.28),0 0 0 3px rgba(16,185,129,.2)}
+.ev-cluster-logo img{width:27px;height:27px;object-fit:cover;border-radius:50%}
+.ev-cluster-logo b{position:absolute;left:50%;top:34px;transform:translateX(-50%);min-width:27px;padding:2px 7px;border:1px solid rgba(255,255,255,.92);border-radius:99px;background:#0f172a;color:#fff;text-align:center;font-size:11px;line-height:16px;font-weight:800;letter-spacing:.01em;white-space:nowrap;box-shadow:0 2px 6px rgba(15,23,42,.25)}
+.ev-cluster-medium{width:46px;height:46px}.ev-cluster-medium img{width:30px;height:30px}
+.ev-cluster-large{width:50px;height:50px}.ev-cluster-large img{width:33px;height:33px}
+@keyframes ev-marker-pulse{0%{transform:scale(.78);opacity:.8}75%,100%{transform:scale(1.55);opacity:0}}
+@media(prefers-reduced-motion:reduce){.ev-charger-marker:before{animation:none;opacity:.55}}
+html[data-theme="dark"] .ev-charger-marker img{border-color:#e2e8f0}
