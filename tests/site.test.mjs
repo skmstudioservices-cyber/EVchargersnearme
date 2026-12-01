@@ -1,0 +1,200 @@
+// EVchargersnearme — static site test suite.
+// Runs against dist/ after `npm run build`. Zero dependencies.
+// Every check maps to a row of the specification's mandatory test matrix
+// that can be proven without a browser. Browser-only rows live in
+// browser-verify.yml.
+import { readFile, readdir, access } from "node:fs/promises";
+import path from "node:path";
+
+const ROOT = process.cwd();
+const DIST = path.join(ROOT, "dist");
+const BASE = "https://evchargersnearme.pages.dev";
+let pass = 0; const fails = [];
+function ok(name, cond, detail = "") { if (cond) { pass++; } else { fails.push(name + (detail ? " — " + detail : "")); } }
+async function exists(p) { try { await access(p); return true; } catch { return false; } }
+async function walk(dir) {
+  const out = [];
+  for (const e of await readdir(dir, { withFileTypes: true })) {
+    const f = path.join(dir, e.name);
+    if (e.isDirectory()) out.push(...await walk(f)); else if (e.isFile()) out.push(f);
+  }
+  return out;
+}
+const strip = (h) => h.replace(/<script[\s\S]*?<\/script>/gi, "").replace(/<style[\s\S]*?<\/style>/gi, "");
+
+// ---- 1. build output and preserved legacy assets -------------------------
+ok("dist/ exists", await exists(DIST));
+const required = ["index.html","mapapp.js","site.js","report.js","feedback.js","pwa.js","city-config.js",
+  "city-directory.js","theme.css","manifest.webmanifest","sw.js","sitemap.xml","robots.txt"];
+for (const r of required) ok("legacy asset preserved: " + r, await exists(path.join(DIST, r)));
+
+const files = await walk(DIST);
+const htmls = files.filter((f) => f.endsWith(".html"));
+
+// ---- 2. every city route exists -----------------------------------------
+const targets = JSON.parse(await readFile(path.join(ROOT, "data/city-targets.json"), "utf8")).cities;
+const manifest = JSON.parse(await readFile(path.join(ROOT, "data/manifest.json"), "utf8"));
+const counts = manifest.cities || {};
+let missingCity = [];
+for (const c of targets) if (!await exists(path.join(DIST, c.slug, "index.html"))) missingCity.push(c.slug);
+ok("all " + targets.length + " city routes built", missingCity.length === 0, missingCity.join(","));
+
+// ---- 3. sparse city pages are not indexable ------------------------------
+let indexableSparse = [];
+for (const c of targets) {
+  const f = path.join(DIST, c.slug, "index.html");
+  if (!await exists(f)) continue;
+  const html = await readFile(f, "utf8");
+  const noindex = /<meta[^>]+name=["']robots["'][^>]+noindex/i.test(html);
+  const n = Number(counts[c.slug]?.n || 0);
+  if (n < 5 && !noindex) indexableSparse.push(c.slug + "(" + n + ")");
+}
+ok("city pages with <5 stations carry noindex", indexableSparse.length === 0, indexableSparse.join(","));
+
+// ---- 4. titles and descriptions: present, unique ------------------------
+const titles = new Map(); let noTitle = [], noDesc = [];
+for (const f of htmls) {
+  const html = await readFile(f, "utf8");
+  const t = (html.match(/<title[^>]*>([\s\S]*?)<\/title>/i) || [])[1];
+  if (!t || !t.trim()) noTitle.push(path.relative(DIST, f)); else titles.set(t.trim(), (titles.get(t.trim()) || 0) + 1);
+  if (!/<meta[^>]+name=["']description["'][^>]+content=["'][^"']{20,}/i.test(html)) noDesc.push(path.relative(DIST, f));
+}
+ok("every page has a non-empty <title>", noTitle.length === 0, noTitle.slice(0, 5).join(","));
+ok("every page has a meta description of 20+ chars", noDesc.length === 0, noDesc.slice(0, 5).join(","));
+const dupes = [...titles].filter(([, n]) => n > 1).map(([t]) => t.slice(0, 50));
+ok("titles are unique across indexable pages", dupes.length === 0, dupes.slice(0, 5).join(" | "));
+
+// ---- 5. canonicals -------------------------------------------------------
+let canonBad = [];
+for (const f of htmls) {
+  const html = await readFile(f, "utf8");
+  const m = html.match(/<link[^>]+rel=["']canonical["'][^>]+href=["']([^"']+)["']/i);
+  if (!m) { canonBad.push("missing:" + path.relative(DIST, f)); continue; }
+  if (!m[1].startsWith(BASE)) { canonBad.push("relative:" + m[1]); continue; }
+  const rel = path.relative(DIST, f).split(path.sep).join("/");
+  const expect = BASE + "/" + rel.replace(/index\.html$/, "").replace(/\.html$/, "");
+  if (m[1] !== expect && m[1] !== expect.replace(/\/$/, "")) canonBad.push(rel + " -> " + m[1]);
+}
+ok("canonical present and self-referential on every page", canonBad.length === 0, canonBad.slice(0, 5).join(","));
+
+// ---- 6. robots.txt -------------------------------------------------------
+const robots = await readFile(path.join(DIST, "robots.txt"), "utf8");
+ok("robots.txt allows Googlebot", /User-agent:\s*Googlebot\s*\n\s*Allow:\s*\//i.test(robots));
+ok("robots.txt declares the sitemap", robots.includes("Sitemap: " + BASE + "/sitemap.xml"));
+
+// ---- 7. sitemap ----------------------------------------------------------
+const sm = await readFile(path.join(DIST, "sitemap.xml"), "utf8");
+const locs = [...sm.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+ok("sitemap is well-formed XML envelope", sm.trim().startsWith("<?xml") && sm.includes("</urlset>"));
+ok("sitemap has no duplicate locs", new Set(locs).size === locs.length);
+ok("sitemap locs are absolute", locs.every((l) => l.startsWith(BASE + "/")));
+ok("sitemap contains the homepage", locs.includes(BASE + "/"));
+ok("sitemap has at least 40 URLs", locs.length >= 40, "found " + locs.length);
+let smSparse = locs.filter((l) => {
+  const slug = l.replace(BASE + "/", "").replace(/\/$/, "");
+  const n = Number(counts[slug]?.n || -1);
+  return n >= 0 && n < 5;
+});
+ok("sitemap excludes noindex sparse city pages", smSparse.length === 0, smSparse.join(","));
+let smMissing = locs.filter((l) => {
+  const rel = l.replace(BASE + "/", "").replace(/\/$/, "");
+  return !files.some((f) => path.relative(DIST, f).split(path.sep).join("/") === (rel ? rel + "/index.html" : "index.html"))
+      && !files.some((f) => path.relative(DIST, f).split(path.sep).join("/") === rel);
+});
+ok("every sitemap URL maps to a built file", smMissing.length === 0, smMissing.slice(0, 5).join(","));
+
+// ---- 8. structured data --------------------------------------------------
+function jsonldBlocks(html) {
+  const out = [];
+  for (const m of html.matchAll(/<script[^>]+type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)) {
+    try { out.push(JSON.parse(m[1])); } catch { out.push(null); }
+  }
+  return out;
+}
+const home = await readFile(path.join(DIST, "index.html"), "utf8");
+const homeLd = jsonldBlocks(home);
+ok("homepage emits valid JSON-LD", homeLd.length > 0 && homeLd.every(Boolean));
+const homeTypes = homeLd.filter(Boolean).flatMap((b) => (Array.isArray(b) ? b : [b])).map((b) => b["@type"]).flat().filter(Boolean);
+ok("homepage JSON-LD includes Organization or WebSite", homeTypes.some((t) => /Organization|WebSite/.test(String(t))), homeTypes.join(","));
+const dense = targets.find((c) => Number(counts[c.slug]?.n || 0) >= 5);
+if (dense) {
+  const cityHtml = await readFile(path.join(DIST, dense.slug, "index.html"), "utf8");
+  const ld = jsonldBlocks(cityHtml);
+  ok("city page JSON-LD parses", ld.length > 0 && ld.every(Boolean));
+  const types = ld.filter(Boolean).flatMap((b) => (Array.isArray(b) ? b : [b])).map((b) => b["@type"]).flat().filter(Boolean).map(String);
+  ok("city page JSON-LD includes BreadcrumbList", types.some((t) => t.includes("BreadcrumbList")), types.join(","));
+}
+
+// ---- 9. no template placeholders ----------------------------------------
+let placeholders = [];
+for (const f of htmls) {
+  const html = await readFile(f, "utf8");
+  if (/stations currently mapped|shows … |… charging stations|__[A-Z_]+__/.test(strip(html))) placeholders.push(path.relative(DIST, f));
+}
+ok("no template placeholders or '…' counts in output", placeholders.length === 0, placeholders.slice(0, 5).join(","));
+
+// ---- 10. station detail pages -------------------------------------------
+const stationFiles = files.filter((f) => path.relative(DIST, f).startsWith("stations" + path.sep) && f.endsWith("index.html"));
+ok("station detail pages built", stationFiles.length > 0, String(stationFiles.length));
+let stationBad = [];
+for (const f of stationFiles.slice(0, 40)) {
+  const html = await readFile(f, "utf8");
+  const ld = jsonldBlocks(html).filter(Boolean);
+  const flat = ld.flatMap((b) => (Array.isArray(b) ? b : [b]));
+  const hasGeo = flat.some((b) => b.geo && b.geo.latitude !== undefined && b.geo.longitude !== undefined);
+  const hasName = /<h1[^>]*>[\s\S]{3,}<\/h1>/i.test(html);
+  if (!hasName || !hasGeo) stationBad.push(path.basename(path.dirname(f)));
+}
+ok("station pages carry an h1 and geo coordinates", stationBad.length === 0, stationBad.slice(0, 5).join(","));
+
+// ---- 11. PWA -------------------------------------------------------------
+const mf = JSON.parse(await readFile(path.join(DIST, "manifest.webmanifest"), "utf8"));
+ok("web manifest has name, start_url and icons", Boolean(mf.name && mf.start_url && Array.isArray(mf.icons) && mf.icons.length));
+const sw = await readFile(path.join(DIST, "sw.js"), "utf8");
+ok("service worker registers a fetch or install handler", /addEventListener\(["'](install|fetch)["']/.test(sw));
+
+// ---- 12. internal links resolve -----------------------------------------
+let broken = [];
+for (const f of htmls.slice(0, 120)) {
+  const html = await readFile(f, "utf8");
+  for (const m of html.matchAll(/href=["'](\/[^"'#?]*)/g)) {
+    const rel = m[1].replace(/^\//, "").replace(/\/$/, "");
+    if (rel.startsWith("api/")) continue;
+    const asIndex = rel ? path.join(DIST, rel, "index.html") : path.join(DIST, "index.html");
+    const asFile = path.join(DIST, rel);
+    if (!await exists(asIndex) && !await exists(asFile)) broken.push(path.relative(DIST, f) + " -> " + m[1]);
+  }
+}
+const uniqBroken = [...new Set(broken)];
+ok("no broken internal links in sampled pages", uniqBroken.length === 0, uniqBroken.slice(0, 5).join(","));
+
+// ---- 13. no secrets in the built site -----------------------------------
+let leaks = [];
+for (const f of files.filter((x) => /\.(html|js|json)$/.test(x))) {
+  const t = await readFile(f, "utf8");
+  if (/service_role|sb_secret|SUPABASE_SERVICE_ROLE|CLOUDFLARE_API_TOKEN|eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9/.test(t)) leaks.push(path.relative(DIST, f));
+}
+ok("no service-role key or token in dist", leaks.length === 0, leaks.slice(0, 5).join(","));
+
+// ---- 14. Tailwind actually emitted --------------------------------------
+const cssFiles = files.filter((f) => f.endsWith(".css"));
+let tw = false;
+for (const f of cssFiles) { const t = await readFile(f, "utf8"); if (/--tw-|\.flex\{|\.grid\{/.test(t)) { tw = true; break; } }
+ok("Tailwind utility CSS is emitted", tw);
+
+// ---- 15. basic a11y: lang and a single h1 -------------------------------
+let a11y = [];
+for (const f of htmls.slice(0, 80)) {
+  const html = await readFile(f, "utf8");
+  if (!/<html[^>]+lang=["'][a-z-]+["']/i.test(html)) a11y.push("lang:" + path.relative(DIST, f));
+  const h1s = (strip(html).match(/<h1[\s>]/gi) || []).length;
+  if (h1s !== 1) a11y.push("h1x" + h1s + ":" + path.relative(DIST, f));
+}
+ok("pages declare lang and exactly one h1", a11y.length === 0, a11y.slice(0, 5).join(","));
+
+// ---- report --------------------------------------------------------------
+console.log("\n=== EVchargersnearme site test suite ===");
+console.log("passed: " + pass + "   failed: " + fails.length + "   html pages: " + htmls.length + "   files: " + files.length);
+for (const f of fails) console.log("  ✗ " + f);
+if (fails.length) { console.log("\nRESULT: FAIL"); process.exit(1); }
+console.log("\nRESULT: PASS");

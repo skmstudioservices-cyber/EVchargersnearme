@@ -9,7 +9,9 @@
   "scripts": {
     "build": "node scripts/prepare-astro.mjs && astro build && node scripts/postbuild.mjs",
     "data:refresh": "python3 scripts/fetch_data.py",
-    "check:js": "node --check mapapp.js && node --check site.js && node --check feedback.js && node --check pwa.js && node --check city-config.js"
+    "check:js": "node --check mapapp.js && node --check site.js && node --check feedback.js && node --check pwa.js && node --check city-config.js",
+    "test": "node tests/site.test.mjs",
+    "test:site": "node tests/site.test.mjs"
   },
   "dependencies": {
     "astro": "7.4.13"

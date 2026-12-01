@@ -1,0 +1,30 @@
+---
+// Centralised <head> metadata + JSON-LD. One place for canonical, OG and schema
+// so no page can drift. Used by new pages; legacy pages keep their own head
+// until they are migrated to components.
+interface Props {
+  title: string;
+  description: string;
+  canonical: string;
+  ogImage?: string;
+  jsonld?: Record<string, unknown>[];
+  noindex?: boolean;
+}
+const { title, description, canonical, ogImage = "/og-image.png", jsonld = [], noindex = false } = Astro.props;
+const base = "https://evchargersnearme.pages.dev";
+const image = ogImage.startsWith("http") ? ogImage : base + ogImage;
+---
+<title>{title}</title>
+<meta name="description" content={description} />
+<link rel="canonical" href={canonical} />
+{noindex && <meta name="robots" content="noindex, follow" />}
+<meta property="og:type" content="website" />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={canonical} />
+<meta property="og:image" content={image} />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={title} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={image} />
+{jsonld.map((block) => (<script type="application/ld+json" set:html={JSON.stringify(block)} />))}
