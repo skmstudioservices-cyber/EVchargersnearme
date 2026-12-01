@@ -1,0 +1,11 @@
+---
+const { compact = false } = Astro.props;
+---
+<header class="site-header">
+  <div class="wrap site-header__inner flex items-center gap-3">
+    <a href="/" class="site-brand inline-flex items-center gap-3" aria-label="EV Chargers Near Me home">
+      <img src="/favicon.svg" alt="" width="40" height="40" />
+      <span><strong>EV Chargers Near Me</strong>{!compact && <small>SKM Studio Network · India EV charging directory</small>}</span>
+    </a>
+  </div>
+</header>
