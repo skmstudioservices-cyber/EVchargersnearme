@@ -1,82 +1,277 @@
 #!/usr/bin/env python3
-"""Fetch OSM data via Overpass and write city-wise GeoJSON into data/."""
-import json, math, os, sys, time, urllib.request, urllib.parse
+"""Refresh city-level EV charging point data from OpenStreetMap via Overpass.
 
-CITIES = {"delhi": ["Delhi", 28.61, 77.21, 0.38], "mumbai": ["Mumbai", 19.08, 72.88, 0.32], "bengaluru": ["Bengaluru", 12.97, 77.59, 0.3], "hyderabad": ["Hyderabad", 17.39, 78.49, 0.3], "chennai": ["Chennai", 13.08, 80.27, 0.28], "kolkata": ["Kolkata", 22.57, 88.36, 0.3], "pune": ["Pune", 18.52, 73.86, 0.26], "ahmedabad": ["Ahmedabad", 23.03, 72.58, 0.26], "jaipur": ["Jaipur", 26.91, 75.79, 0.24], "lucknow": ["Lucknow", 26.85, 80.95, 0.24], "surat": ["Surat", 21.17, 72.83, 0.22], "indore": ["Indore", 22.72, 75.86, 0.22], "chandigarh": ["Chandigarh", 30.73, 76.78, 0.2], "bhopal": ["Bhopal", 23.26, 77.41, 0.22], "nagpur": ["Nagpur", 21.15, 79.09, 0.22]}
-QUERY = "[\"amenity\"=\"charging_station\"]"
-MIN_TOTAL = 200
-KEEP = ["name", "operator", "brand", "opening_hours", "socket:type2", "socket:type2_combo", "socket:chademo", "socket:type1", "socket:type1_cable", "capacity", "amperage", "voltage", "fee", "authentication:app", "phone"]
+Only OSM-tagged charging_station objects are published. Missing tags remain
+unknown; this script never infers live status, connector, power or opening hours.
+"""
+from __future__ import annotations
 
-def bbox(lat, lon, r):
-    return (lat - r, lon - r, lat + r, lon + r)
+import json
+import math
+import os
+import sys
+import time
+import urllib.parse
+import urllib.request
+from datetime import date, datetime, timezone
+from pathlib import Path
 
-parts = []
-for slug, (name, lat, lon, r) in CITIES.items():
-    s, w, n, e = bbox(lat, lon, r)
-    for typ in ("node", "way"):
-        parts.append('%s%s(%s,%s,%s,%s);' % (typ, QUERY, s, w, n, e))
-q = "[out:json][timeout:180];(" + "".join(parts) + ");out center tags;"
+ROOT = Path(__file__).resolve().parents[1]
+DATA_DIR = ROOT / "data"
+TARGETS_FILE = DATA_DIR / "city-targets.json"
+MANIFEST_FILE = DATA_DIR / "manifest.json"
 
 ENDPOINTS = [
     "https://overpass-api.de/api/interpreter",
     "https://overpass.kumi.systems/api/interpreter",
     "https://overpass.private.coffee/api/interpreter",
 ]
-print("querying overpass...")
-data = None
-for attempt in range(9):
-    ep = ENDPOINTS[attempt % len(ENDPOINTS)]
+CHUNK_SIZE = 6
+CHUNK_RETRIES = 4
+OVERPASS_TIMEOUT = 120
+REQUEST_TIMEOUT = 160
+MIN_TOTAL = 200
+MIN_PREVIOUS_RATIO = 0.65
+USER_AGENT = "SKM-EV-Charger-Map/2.0 (OpenStreetMap data refresh)"
+
+# Keep core directory fields and all connector/payment/authentication tags.
+KEEP_EXACT = {
+    "amenity", "name", "operator", "brand", "network", "ref",
+    "description", "note", "source",
+    "opening_hours", "access", "fee", "charge", "maxstay",
+    "capacity", "maxpower", "max_power", "output:power",
+    "charging_station:output", "amperage", "voltage",
+    "website", "contact:website", "phone", "contact:phone",
+    "email", "contact:email",
+    "addr:housenumber", "addr:street", "addr:suburb",
+    "addr:neighbourhood", "addr:city", "addr:district",
+    "addr:state", "addr:postcode",
+    "operator:type", "brand:wikidata", "network:wikidata",
+    "parking", "motorcar",
+}
+
+def load_targets() -> list[dict]:
+    payload = json.loads(TARGETS_FILE.read_text(encoding="utf-8"))
+    cities = payload.get("cities") or []
+    if len(cities) != 43:
+        raise RuntimeError(f"Expected 43 city targets, found {len(cities)}")
+    seen = set()
+    for city in cities:
+        required = ("slug", "name", "state", "lat", "lon", "radius")
+        if any(k not in city for k in required):
+            raise RuntimeError(f"Incomplete city target: {city}")
+        if city["slug"] in seen:
+            raise RuntimeError(f"Duplicate city slug: {city['slug']}")
+        seen.add(city["slug"])
+        if not (6 <= float(city["lat"]) <= 38 and 68 <= float(city["lon"]) <= 98):
+            raise RuntimeError(f"Out-of-India city centre: {city['slug']}")
+        if not (0.10 <= float(city["radius"]) <= 0.45):
+            raise RuntimeError(f"Unexpected radius for {city['slug']}")
+    return cities
+
+def bbox(city: dict) -> tuple[float, float, float, float]:
+    lat, lon, radius = float(city["lat"]), float(city["lon"]), float(city["radius"])
+    return lat - radius, lon - radius, lat + radius, lon + radius
+
+def build_query(cities: list[dict]) -> str:
+    parts = []
+    for city in cities:
+        south, west, north, east = bbox(city)
+        box = f"({south:.5f},{west:.5f},{north:.5f},{east:.5f})"
+        # Charging stations are mapped as nodes, areas/ways, and occasionally relations.
+        for object_type in ("node", "way", "relation"):
+            parts.append(f'{object_type}["amenity"="charging_station"]{box};')
+    return f'[out:json][timeout:{OVERPASS_TIMEOUT}];(' + "".join(parts) + ");out center tags;"
+
+def fetch_chunk(cities: list[dict], chunk_no: int) -> list[dict]:
+    query = build_query(cities)
+    last_error = None
+    for attempt in range(CHUNK_RETRIES):
+        endpoint = ENDPOINTS[(chunk_no + attempt) % len(ENDPOINTS)]
+        try:
+            body = urllib.parse.urlencode({"data": query}).encode("utf-8")
+            req = urllib.request.Request(
+                endpoint,
+                data=body,
+                headers={
+                    "User-Agent": USER_AGENT,
+                    "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8",
+                    "Accept": "application/json",
+                },
+            )
+            with urllib.request.urlopen(req, timeout=REQUEST_TIMEOUT) as response:
+                payload = json.loads(response.read().decode("utf-8"))
+            elements = payload.get("elements")
+            if not isinstance(elements, list):
+                raise RuntimeError("Overpass response did not contain an elements array")
+            print(f"chunk {chunk_no + 1}: {len(elements)} elements from {endpoint}")
+            return elements
+        except Exception as exc:
+            last_error = exc
+            print(
+                f"chunk {chunk_no + 1}, attempt {attempt + 1}/{CHUNK_RETRIES} "
+                f"failed at {endpoint}: {str(exc)[:180]}"
+            )
+            time.sleep(6 * (attempt + 1))
+    raise RuntimeError(f"Overpass chunk {chunk_no + 1} failed after retries: {last_error}")
+
+def distance(lat: float, lon: float, city: dict) -> float:
+    # Equirectangular approximation is sufficient for choosing a city search tile.
+    return math.hypot(lat - float(city["lat"]), (lon - float(city["lon"])) * 0.78)
+
+def locate_city(lat: float, lon: float, cities: list[dict]) -> dict | None:
+    candidates = []
+    for city in cities:
+        south, west, north, east = bbox(city)
+        if south <= lat <= north and west <= lon <= east:
+            candidates.append(city)
+    if not candidates:
+        return None
+    return min(candidates, key=lambda c: distance(lat, lon, c))
+
+def keep_tags(tags: dict) -> dict:
+    return {
+        key: value for key, value in tags.items()
+        if key in KEEP_EXACT
+        or key.startswith("socket:")
+        or key.startswith("payment:")
+        or key.startswith("authentication:")
+    }
+
+def coords_for(element: dict) -> tuple[float, float] | None:
+    lat, lon = element.get("lat"), element.get("lon")
+    if lat is None or lon is None:
+        center = element.get("center") or {}
+        lat, lon = center.get("lat"), center.get("lon")
+    if lat is None or lon is None:
+        return None
     try:
-        req = urllib.request.Request(ep, data=urllib.parse.urlencode({"data": q}).encode(),
-                                     headers={"User-Agent": "SKM-OSM-pipeline/1.0 (github)"})
-        data = json.loads(urllib.request.urlopen(req, timeout=240).read().decode())
-        print("ok via", ep)
-        break
-    except Exception as e:
-        print("attempt", attempt, ep, "failed:", str(e)[:140])
-        time.sleep(20 * (attempt + 1))
-if data is None:
-    print("ALL endpoints failed")
-    sys.exit(1)
-els = data.get("elements", [])
-print("total elements:", len(els))
+        return float(lat), float(lon)
+    except (TypeError, ValueError):
+        return None
 
-def dist(a, b, c, d):
-    return math.hypot(a - c, (b - d) * 0.78)
+def feature_stats(features: list[dict]) -> dict:
+    props = [feature["properties"] for feature in features]
+    return {
+        "named": sum(bool(p.get("name")) for p in props),
+        "operator_tagged": sum(bool(p.get("operator") or p.get("brand")) for p in props),
+        "connector_tagged": sum(any(k.startswith("socket:") and v not in ("no", "0") for k, v in p.items()) for p in props),
+        "power_tagged": sum(bool(p.get("maxpower") or p.get("max_power") or p.get("output:power") or p.get("charging_station:output")) for p in props),
+        "opening_hours_tagged": sum(bool(p.get("opening_hours")) for p in props),
+        "fee_tagged": sum(bool(p.get("fee") or p.get("charge")) for p in props),
+    }
 
-best = {}
-for el in els:
-    la, lo = el.get("lat"), el.get("lon")
-    if la is None:
-        c = el.get("center") or {}
-        la, lo = c.get("lat"), c.get("lon")
-    if la is None:
-        continue
-    tags = el.get("tags") or {}
-    bc, bd = None, 1e9
-    for slug, (name, clat, clon, r) in CITIES.items():
-        d = dist(la, lo, clat, clon)
-        if d < bd:
-            bd, bc = d, slug
-    if bc is None or bd > 1.2:
-        continue
-    f = {"type": "Feature", "geometry": {"type": "Point", "coordinates": [round(lo, 6), round(la, 6)]},
-         "properties": {k: v for k, v in tags.items() if k in KEEP}}
-    best.setdefault(bc, []).append(f)
+def previous_total() -> int:
+    if not MANIFEST_FILE.exists():
+        return 0
+    try:
+        old = json.loads(MANIFEST_FILE.read_text(encoding="utf-8"))
+        if old.get("total_features") is not None:
+            return int(old["total_features"])
+        return sum(int(v.get("n", 0)) for v in (old.get("cities") or {}).values())
+    except Exception:
+        return 0
 
-os.makedirs("data", exist_ok=True)
-manifest = {}
-total = 0
-for slug, feats in best.items():
-    fc = {"type": "FeatureCollection", "features": feats}
-    with open("data/%s.json" % slug, "w") as f:
-        json.dump(fc, f, ensure_ascii=False, separators=(",", ":"))
-    manifest[slug] = {"name": CITIES[slug][0], "n": len(feats)}
-    total += len(feats)
-    print(slug, len(feats))
-with open("data/manifest.json", "w") as f:
-    json.dump({"cities": manifest, "generated": time.strftime("%Y-%m-%d")}, f, ensure_ascii=False)
-print("TOTAL:", total)
-if total < MIN_TOTAL:
-    print("TOO FEW - aborting, not wiping existing data")
-    sys.exit(1)
+def main() -> None:
+    DATA_DIR.mkdir(parents=True, exist_ok=True)
+    cities = load_targets()
+    unique_elements: dict[tuple[str, str], dict] = {}
+
+    chunks = [cities[i:i + CHUNK_SIZE] for i in range(0, len(cities), CHUNK_SIZE)]
+    print(f"Refreshing {len(cities)} city regions in {len(chunks)} Overpass batches...")
+    for i, chunk in enumerate(chunks):
+        for element in fetch_chunk(chunk, i):
+            object_type = str(element.get("type") or "")
+            object_id = str(element.get("id") or "")
+            if object_type and object_id:
+                unique_elements[(object_type, object_id)] = element
+        if i < len(chunks) - 1:
+            time.sleep(4)
+
+    by_city: dict[str, list[dict]] = {city["slug"]: [] for city in cities}
+    for (object_type, object_id), element in unique_elements.items():
+        coords = coords_for(element)
+        if coords is None:
+            continue
+        lat, lon = coords
+        if not (6 <= lat <= 38 and 68 <= lon <= 98):
+            continue
+        city = locate_city(lat, lon, cities)
+        if city is None:
+            continue
+        tags = element.get("tags") or {}
+        if tags.get("amenity") != "charging_station":
+            continue
+        props = keep_tags(tags)
+        props.update({
+            "osm_type": object_type,
+            "osm_id": object_id,
+            "source": "OpenStreetMap",
+        })
+        by_city[city["slug"]].append({
+            "type": "Feature",
+            "id": f"{object_type}/{object_id}",
+            "geometry": {
+                "type": "Point",
+                "coordinates": [round(lon, 6), round(lat, 6)],
+            },
+            "properties": props,
+        })
+
+    total = sum(len(items) for items in by_city.values())
+    old_total = previous_total()
+    required_total = max(MIN_TOTAL, int(old_total * MIN_PREVIOUS_RATIO)) if old_total else MIN_TOTAL
+    print(f"Unique mapped charging stations: {total}; previous: {old_total}; safety floor: {required_total}")
+    if total < required_total:
+        print("SAFETY STOP: refresh is too small; existing data files are left untouched.")
+        sys.exit(1)
+
+    generated = date.today().isoformat()
+    manifest_cities = {}
+    for city in cities:
+        slug = city["slug"]
+        features = by_city[slug]
+        stats = feature_stats(features)
+        city_payload = {
+            "type": "FeatureCollection",
+            "name": city["name"],
+            "features": features,
+        }
+        (DATA_DIR / f"{slug}.json").write_text(
+            json.dumps(city_payload, ensure_ascii=False, separators=(",", ":")),
+            encoding="utf-8",
+        )
+        manifest_cities[slug] = {
+            "name": city["name"],
+            "state": city["state"],
+            "lat": city["lat"],
+            "lon": city["lon"],
+            "radius": city["radius"],
+            "n": len(features),
+            "stats": stats,
+        }
+        print(f"{slug}: {len(features)} points")
+
+    manifest = {
+        "version": 2,
+        "generated": generated,
+        "generated_at": datetime.now(timezone.utc).isoformat(),
+        "source": "OpenStreetMap",
+        "license": "ODbL-1.0",
+        "target_city_count": len(cities),
+        "city_count_with_points": sum(1 for v in manifest_cities.values() if v["n"] > 0),
+        "total_features": total,
+        "data_note": "Directory snapshot, not live charger availability. Missing tags mean unknown, not no.",
+        "cities": manifest_cities,
+    }
+    MANIFEST_FILE.write_text(
+        json.dumps(manifest, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
+    print(
+        f"REFRESH COMPLETE: {total} OSM features across "
+        f"{manifest['city_count_with_points']}/{len(cities)} target cities."
+    )
+
+if __name__ == "__main__":
+    main()
