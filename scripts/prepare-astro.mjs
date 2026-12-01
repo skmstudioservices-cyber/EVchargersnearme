@@ -142,6 +142,13 @@ const statsBlock='<section class="card ev-national-context" id="india-charging-c
 if(!home.includes('id="india-charging-context"'))home=home.replace(/<!-- BLOCK:CARD-popular-guides -->/,statsBlock+'\n<!-- BLOCK:CARD-popular-guides -->');
 const cityCollectionSchema={"@context":"https://schema.org","@type":"CollectionPage","name":"India EV charging map — "+populatedCityCount+" cities with mapped points","description":"Browse mapped EV charging points in cities with current directory data. Coverage expands as verified source records become available.","url":"https://evchargersnearme.pages.dev/","mainEntity":{"@type":"ItemList","numberOfItems":indexableCityRows.length,"itemListElement":indexableCityRows.map(function(c,i){return {"@type":"ListItem","position":i+1,"name":c.name+" EV charging map","url":"https://evchargersnearme.pages.dev/"+c.slug+"/"};})}};
 if(!home.includes('"@type":"CollectionPage"'))home=home.replace(/<\/head>/i,'<script type="application/ld+json">'+JSON.stringify(cityCollectionSchema).replace(/</g,"\\u003c")+'</script>\n</head>');
+const htmlSitemapPath=path.join(PUBLIC,"sitemap","index.html");
+try{
+ let htmlSitemap=await readFile(htmlSitemapPath,"utf8");
+ const sitemapCityLinks=indexableCityRows.map(function(c){return '<li><a href="/'+c.slug+'/">'+esc(c.name)+' EV charging map ('+c.count.toLocaleString("en-IN")+' mapped)</a></li>';}).join("\\n");
+ htmlSitemap=htmlSitemap.replace("<!-- GENERATED:INDEXABLE-CITIES -->",sitemapCityLinks);
+ await writeFile(htmlSitemapPath,htmlSitemap,"utf8");
+}catch(error){throw new Error("Could not generate HTML sitemap: "+error.message);}
 const guideLinks='<a href="/guides/60kw-ev-charger-near-me/" class="btns">60 kW EV chargers near me</a><a href="/guides/ac-charging-station-near-me/" class="btns">AC charging stations near me</a><a href="/stations/" class="btns">Browse the full station directory</a>';
 home=home.replace(/<div class="guidebar">/, '<div class="guidebar">'+guideLinks);
 home=injectCityConfig(home);
@@ -163,7 +170,16 @@ for(const city of TARGETS){
    if(/<meta\s+name=["']robots["'][^>]*>/i.test(html))html=html.replace(/<meta\s+name=["']robots["'][^>]*>/i,'<meta name="robots" content="noindex,follow">');
    else html=html.replace(/<head>/i,'<head>\n<meta name="robots" content="noindex,follow">');
   }
-  if(!html.includes('id="ev-city-data"'))html=html.replace(/<\/body>/i,makeCityData(city,features)+"\n</body>");
+  const cityPageUrl="https://evchargersnearme.pages.dev/"+city.slug+"/";
+  const cityPageTitle="EV Charging Stations in "+city.name+" — Map, Connectors & Directions";
+  const cityPageDescription="Explore "+features.length.toLocaleString("en-IN")+" mapped EV charging points in "+city.name+", "+city.state+". Check recorded connector and power details, and confirm current status with the operator.";
+  if(!html.includes('"@type":"BreadcrumbList"')){
+   const pageSchema={"@context":"https://schema.org","@type":"WebPage","name":cityPageTitle,"description":cityPageDescription,"url":cityPageUrl,"inLanguage":"en-IN","isPartOf":{"@type":"WebSite","name":"EV Chargers Near Me","url":"https://evchargersnearme.pages.dev/"}};
+   const breadcrumbSchema={"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://evchargersnearme.pages.dev/"},{"@type":"ListItem","position":2,"name":city.name+" EV charging stations","item":cityPageUrl}]};
+   const schemas=[pageSchema,breadcrumbSchema].map(function(v){return '<script type="application/ld+json">'+JSON.stringify(v).replace(/</g,"\\u003c")+'</script>';}).join("\\n");
+   html=html.replace(/<\\/head>/i,schemas+"\\n</head>");
+  }
+  if(!html.includes('id="ev-city-data"'))html=html.replace(/<\\/body>/i,makeCityData(city,features)+"\\n</body>");
   html=injectCityConfig(html);
   await writeFile(target,html,"utf8");
   legacyCityPages++;
