@@ -329,3 +329,9 @@ html[data-theme="dark"] .ev-charger-marker img{border-color:#e2e8f0}
 .station-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}.station-card{min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:15px;display:flex;flex-direction:column;gap:6px}.station-card h2{font-size:1rem;line-height:1.35;margin:0}.station-card h2 a{color:var(--text);text-decoration:none}.station-card h2 a:hover{color:var(--ac)}.station-card-meta{font-size:.8rem;color:var(--muted);margin:0}.station-card-detail{font-size:.82rem;color:var(--text2);margin:0}.station-card-detail b{color:var(--text)}.station-card-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.station-card-actions a{font-size:.78rem;padding:7px 11px}.station-empty{font-size:.88rem;color:var(--muted);padding:12px 0}
 @media(max-width:760px){.station-toolbar{grid-template-columns:repeat(2,minmax(0,1fr))}.station-toolbar label:first-child{grid-column:1/-1}.station-reset{grid-column:1/-1}.station-grid{grid-template-columns:1fr}.station-topnav{width:100%;margin-left:0}}
 @media(max-width:420px){.station-toolbar{grid-template-columns:1fr}.station-toolbar label:first-child{grid-column:auto}.station-reset{grid-column:auto}}
+
+
+/* National infrastructure context: readable figures without crowding the mobile layout. */
+.ev-national-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.ev-national-stat{min-width:0}.ev-stat-scope{font-size:.74rem;line-height:1.45;color:var(--muted);margin:6px 0}.ev-national-stat>a{font-size:.72rem;font-weight:700;text-decoration:none}.ev-national-stat>a:hover{text-decoration:underline}
+@media(max-width:760px){.ev-national-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:420px){.ev-national-grid{grid-template-columns:1fr}}
