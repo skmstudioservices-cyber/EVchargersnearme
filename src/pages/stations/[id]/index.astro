@@ -3,16 +3,16 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 
 const root = process.cwd();
-const payload = JSON.parse(await readFile(path.join(root, "data/stations.json"), "utf8"));
-const generated = payload.generated || "not recorded";
 
-export function getStaticPaths() {
+export async function getStaticPaths() {
+  const payload = JSON.parse(await readFile(path.join(process.cwd(), "data/stations.json"), "utf8"));
+  const generated = payload.generated || "not recorded";
   return (payload.stations || [])
     .filter((station) => station.id && /^[a-z0-9._-]+$/i.test(station.id))
-    .map((station) => ({ params: { id: station.id }, props: { station } }));
+    .map((station) => ({ params: { id: station.id }, props: { station, generated } }));
 }
 
-const { station } = Astro.props;
+const { station, generated } = Astro.props;
 const base = "https://evchargersnearme.pages.dev";
 const stationName = station.name && station.name !== "EV charging station (name not mapped)" ? station.name : "Mapped EV charging point";
 const city = station.city || "India";
