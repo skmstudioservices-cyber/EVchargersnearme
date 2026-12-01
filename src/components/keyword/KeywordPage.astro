@@ -1,0 +1,66 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Breadcrumbs from "../Breadcrumbs.astro";
+import GuideToc from "../GuideToc.astro";
+import GuideSections from "../GuideSections.astro";
+import FaqList from "../FaqList.astro";
+import MapCallout from "../MapCallout.astro";
+import KeywordRelatedLinks from "./KeywordRelatedLinks.astro";
+import HomeHeader from "../home/HomeHeader.astro";
+import HomeMapPanel from "../home/HomeMapPanel.astro";
+import HomeFooter from "../home/HomeFooter.astro";
+import HomeScripts from "../home/HomeScripts.astro";
+
+const { page } = Astro.props;
+const base = "https://evchargersnearme.pages.dev";
+const canonical = base + "/" + page.slug + "/";
+const webpageSchema = {
+  "@context": "https://schema.org",
+  "@type": "WebPage",
+  name: page.title,
+  description: page.description,
+  url: canonical,
+  inLanguage: "en-IN",
+  isPartOf: { "@type": "WebSite", name: "EV Chargers Near Me", url: base + "/" },
+};
+const breadcrumbSchema = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: [
+    { "@type": "ListItem", position: 1, name: "Home", item: base + "/" },
+    { "@type": "ListItem", position: 2, name: page.h1, item: canonical },
+  ],
+};
+const faqSchema = page.faqs?.length ? {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: page.faqs.map((faq) => ({
+    "@type": "Question",
+    name: faq.q,
+    acceptedAnswer: { "@type": "Answer", text: faq.a },
+  })),
+} : null;
+const jsonld = [webpageSchema, breadcrumbSchema, faqSchema].filter(Boolean);
+---
+<BaseLayout title={page.title} description={page.description} canonical={canonical} jsonld={jsonld} noindex={page.noindex} leaflet={true} bodyClass="kw-page">
+  <HomeHeader />
+  <main class="wrap keyword-landing">
+    <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: page.h1 }]} />
+    <article class="card">
+      <p class="ev-data-note">EV charging map and driver guide · India</p>
+      <h1>{page.h1}</h1>
+      <p class="lead">{page.intro}</p>
+      {page.quickAnswer && <div class="ans"><b>Quick answer</b><p>{page.quickAnswer}</p></div>}
+    </article>
+  </main>
+  <HomeMapPanel />
+  <main class="wrap keyword-content">
+    {page.sections?.length > 0 && <GuideToc sections={page.sections} faqs={page.faqs || []} />}
+    <GuideSections sections={page.sections || []} />
+    {page.faqs?.length > 0 && <FaqList faqs={page.faqs} />}
+    <KeywordRelatedLinks links={page.relatedLinks || []} />
+    <MapCallout heading="Find EV charging stations near you" description="Search the India EV charging map, inspect recorded connector and power fields, and confirm live availability with the charging operator before travelling." />
+  </main>
+  <HomeFooter />
+  <HomeScripts />
+</BaseLayout>

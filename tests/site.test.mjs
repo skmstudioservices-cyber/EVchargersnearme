@@ -28,6 +28,21 @@ const required = ["index.html","mapapp.js","site.js","report.js","feedback.js","
   "city-directory.js","theme.css","manifest.webmanifest","sw.js","sitemap.xml","robots.txt"];
 for (const r of required) ok("legacy asset preserved: " + r, await exists(path.join(DIST, r)));
 
+const keywordManifest = JSON.parse(await readFile(path.join(ROOT, "src/data/keyword-pages.generated.json"), "utf8"));
+let missingKeywordRoutes = [];
+for (const page of keywordManifest.pages) {
+  if (!await exists(path.join(DIST, page.slug, "index.html"))) missingKeywordRoutes.push(page.slug);
+}
+ok("all " + keywordManifest.pages.length + " legacy keyword routes migrated to Astro output", missingKeywordRoutes.length === 0, missingKeywordRoutes.slice(0, 8).join(","));
+const sampleKeywordPath = path.join(DIST, "ev-charging-stations-near-me", "index.html");
+if (await exists(sampleKeywordPath)) {
+  const sampleKeywordHtml = await readFile(sampleKeywordPath, "utf8");
+  ok("sample keyword route retains a semantic h1 and map interface", /<h1\\b/.test(sampleKeywordHtml) && sampleKeywordHtml.includes('id="map"'));
+  ok("thin or duplicate keyword routes are marked noindex", keywordManifest.pages.filter(p => p.noindex).every(p => {
+    try { return /<meta[^>]+name=["']robots["'][^>]+noindex/i.test(require("node:fs").readFileSync(path.join(DIST,p.slug,"index.html"),"utf8")); } catch { return false; }
+  }));
+}
+
 const files = await walk(DIST);
 const htmls = files.filter((f) => f.endsWith(".html"));
 

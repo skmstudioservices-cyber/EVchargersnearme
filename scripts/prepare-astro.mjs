@@ -13,6 +13,21 @@ await rm(PUBLIC,{recursive:true,force:true});
 await mkdir(PUBLIC,{recursive:true});
 const ignoreDirs=new Set([".git",".github","node_modules","dist","astro-public",".astro","src","scripts","supabase","coverage","tests",".vercel"]);
 const ignoreFiles=new Set(["index.html","package.json","package-lock.json","pnpm-lock.yaml","yarn.lock","astro.config.mjs",".nvmrc",".node-version",".gitignore","README.md","STRUCTURE.md","BLOCKS.md"]);
+
+const CITY_SLUGS=new Set(TARGETS.map(city=>city.slug));
+const STATIC_ROUTE_SLUGS=new Set(["about","digipin","privacy","sitemap","stations","guides","for-operators"]);
+const legacyKeywordSlugs=[];
+for(const item of await readdir(ROOT,{withFileTypes:true})){
+ if(!item.isDirectory()||item.name.startsWith("."))continue;
+ if(CITY_SLUGS.has(item.name)||STATIC_ROUTE_SLUGS.has(item.name)||ignoreDirs.has(item.name))continue;
+ try{
+  await stat(path.join(ROOT,item.name,"index.html"));
+  legacyKeywordSlugs.push(item.name);
+ }catch{}
+}
+legacyKeywordSlugs.sort();
+const DYNAMIC_PAGE_SLUGS=new Set([...CITY_SLUGS,...legacyKeywordSlugs]);
+
 async function copyTree(src,dst,top){
  await mkdir(dst,{recursive:true});
  for(const item of await readdir(src,{withFileTypes:true})){
@@ -22,6 +37,7 @@ async function copyTree(src,dst,top){
    if(item.name.startsWith(".")&&item.name!==".well-known")continue;
    await copyTree(from,to,false);
   }else if(item.isFile()){
+   if(item.name==="index.html"&&DYNAMIC_PAGE_SLUGS.has(path.basename(src)))continue;
    if(top&&ignoreFiles.has(item.name))continue;
    if(top&&item.name.startsWith("."))continue;
    if(/\.(py|log|bak|tmp)$/i.test(item.name))continue;
@@ -30,6 +46,127 @@ async function copyTree(src,dst,top){
  }
 }
 await copyTree(ROOT,PUBLIC,true);
+
+function decodeHtml(value){
+ return String(value||"")
+  .replace(/&#x([0-9a-f]+);/gi,(_,hex)=>String.fromCharCode(parseInt(hex,16)))
+  .replace(/&#([0-9]+);/g,(_,num)=>String.fromCharCode(Number(num)))
+  .replace(/&nbsp;/gi," ").replace(/&amp;/gi,"&").replace(/&lt;/gi,"<")
+  .replace(/&gt;/gi,">").replace(/&quot;/gi,'"').replace(/&apos;/gi,"'")
+  .replace(/&#39;/gi,"'").replace(/&mdash;/gi,"—").replace(/&ndash;/gi,"–")
+  .replace(/&middot;/gi,"·").replace(/&rsaquo;/gi,"›").replace(/&rsquo;/gi,"’")
+  .replace(/&lsquo;/gi,"‘").replace(/&ldquo;/gi,"“").replace(/&rdquo;/gi,"”");
+}
+function plainText(value){
+ return decodeHtml(String(value||"")
+  .replace(/<script\b[\s\S]*?<\/script>/gi," ")
+  .replace(/<style\b[\s\S]*?<\/style>/gi," ")
+  .replace(/<br\s*\/?>/gi," ")
+  .replace(/<\/(?:p|li|h[1-6]|div|section|article|details)>/gi," ")
+  .replace(/<[^>]*>/g," "))
+  .replace(/\s+/g," ").trim();
+}
+function metaContent(html,name){
+ const tags=html.match(/<meta\b[^>]*>/gi)||[];
+ const tag=tags.find(t=>new RegExp("name=[\\\"']"+name+"[\\\"']","i").test(t));
+ const match=tag&&tag.match(/content=[\\\"']([^\\\"']*)[\\\"']/i);
+ return match?plainText(match[1]):"";
+}
+function slugTitle(slug){
+ return slug.split("-").map(s=>s? s[0].toUpperCase()+s.slice(1):"").join(" ");
+}
+function normaliseText(value){
+ return plainText(value).toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
+}
+const keywordPages=[];
+const usedTitles=new Set();
+const contentSignatures=new Map();
+for(const slug of legacyKeywordSlugs){
+ const source=path.join(ROOT,slug,"index.html");
+ let html="";
+ try{html=await readFile(source,"utf8");}catch{continue;}
+ const titleMatch=html.match(/<title[^>]*>([\\s\\S]*?)<\\/title>/i);
+ const h1Match=html.match(/<h1\\b[^>]*>([\\s\\S]*?)<\\/h1>/i);
+ const leadMatch=html.match(/<p\\b[^>]*class=[\\\"'][^\\\"']*\\blead\\b[^\\\"']*[\\\"'][^>]*>([\\s\\S]*?)<\\/p>/i);
+ const answerMatch=html.match(/<div\\b[^>]*class=[\\\"'][^\\\"']*\\bans\\b[^\\\"']*[\\\"'][^>]*>([\\s\\S]*?)<\\/div>/i);
+ const mainMatch=html.match(/<main\\b[^>]*>([\\s\\S]*?)<\\/main>/i);
+ const main=mainMatch?mainMatch[1]:html;
+ const title=plainText(titleMatch?titleMatch[1]:"")||slugTitle(slug)+" | EV Chargers Near Me";
+ const h1=plainText(h1Match?h1Match[1]:"")||slugTitle(slug);
+ const description=metaContent(html,"description")||plainText(leadMatch?leadMatch[1]:"").slice(0,160);
+ const intro=plainText(leadMatch?leadMatch[1]:"")||description;
+ let quickAnswer=plainText(answerMatch?answerMatch[1]:"");
+ quickAnswer=quickAnswer.replace(/^quick answer\\s*/i,"").trim();
+ const headingMatches=[...main.matchAll(/<h2\\b[^>]*>([\\s\\S]*?)<\\/h2>/gi)];
+ const sections=[];
+ let sectionIndex=0;
+ for(let i=0;i<headingMatches.length;i++){
+  const heading=plainText(headingMatches[i][1]);
+  const bodyStart=headingMatches[i].index+headingMatches[i][0].length;
+  const bodyEnd=i+1<headingMatches.length?headingMatches[i+1].index:main.length;
+  const body=main.slice(bodyStart,bodyEnd);
+  if(!heading||/^(faq|frequently asked|questions|related guides|related pages)/i.test(heading))continue;
+  if(/id=[\\\"'](?:kwmap|block-map|map)[\\\"']/i.test(body))continue;
+  const paragraphs=[...body.matchAll(/<p\\b[^>]*>([\\s\\S]*?)<\\/p>/gi)].map(m=>plainText(m[1])).filter(t=>t.length>=25);
+  const points=[...body.matchAll(/<li\\b[^>]*>([\\s\\S]*?)<\\/li>/gi)].map(m=>plainText(m[1])).filter(t=>t.length>=8).slice(0,12);
+  if(!paragraphs.length&&!points.length)continue;
+  const bodyText=paragraphs.slice(0,6).join(" ");
+  sections.push({id:"keyword-section-"+(++sectionIndex),heading,body:bodyText,points});
+ }
+ const details=[...main.matchAll(/<details\\b[^>]*>([\\s\\S]*?)<\\/details>/gi)];
+ const faqs=[];
+ for(const detail of details){
+  const summary=detail[1].match(/<summary\\b[^>]*>([\\s\\S]*?)<\\/summary>/i);
+  const answer=detail[1].match(/<p\\b[^>]*>([\\s\\S]*?)<\\/p>/i);
+  const q=plainText(summary?summary[1]:""),a=plainText(answer?answer[1]:"");
+  if(q&&a)faqs.push({q,a});
+ }
+ if(!faqs.length){
+  const faqHeading=headingMatches.find(m=>/faq|frequently asked|common questions/i.test(plainText(m[1])));
+  if(faqHeading){
+   const start=faqHeading.index+faqHeading[0].length;
+   const end=main.indexOf("<h2",start);
+   const faqBody=main.slice(start,end<0?main.length:end);
+   const qs=[...faqBody.matchAll(/<h3\\b[^>]*>([\\s\\S]*?)<\\/h3>/gi)];
+   for(let i=0;i<qs.length;i++){
+    const aStart=qs[i].index+qs[i][0].length,aEnd=i+1<qs.length?qs[i+1].index:faqBody.length;
+    const answer=plainText((faqBody.slice(aStart,aEnd).match(/<p\\b[^>]*>([\\s\\S]*?)<\\/p>/i)||[])[1]||"");
+    const q=plainText(qs[i][1]);
+    if(q&&answer)faqs.push({q,a:answer});
+   }
+  }
+ }
+ const allowedInternal=new Set([...DYNAMIC_PAGE_SLUGS,...STATIC_ROUTE_SLUGS]);
+ const relatedLinks=[],seenLinks=new Set();
+ for(const m of html.matchAll(/<a\\b[^>]*href=[\\\"']([^\\\"']+)[\\\"'][^>]*>([\\s\\S]*?)<\\/a>/gi)){
+  const href=m[1].split("#")[0].split("?")[0],label=plainText(m[2]);
+  const pathSlug=href.replace(/^\\//,"").replace(/\\/$/,"");
+  if(!href.startsWith("/")||!pathSlug||pathSlug===slug||seenLinks.has(href)||!label)continue;
+  if(!allowedInternal.has(pathSlug)&&!href.startsWith("/guides/"))continue;
+  seenLinks.add(href);relatedLinks.push({href,label});
+  if(relatedLinks.length>=8)break;
+ }
+ const wordSource=[intro,quickAnswer,...sections.flatMap(s=>[s.heading,s.body,...s.points]),...faqs.flatMap(f=>[f.q,f.a])].join(" ");
+ const wordCount=(wordSource.match(/\\b[\\p{L}\\p{N}]+\\b/gu)||[]).length;
+ const signature=normaliseText([intro,quickAnswer,...sections.flatMap(s=>[s.heading,s.body,...s.points]),...faqs.flatMap(f=>[f.q,f.a])].join(" ")).slice(0,6000);
+ const duplicateOf=signature.length>100?contentSignatures.get(signature):null;
+ if(signature.length>100&&!duplicateOf)contentSignatures.set(signature,slug);
+ let uniqueTitle=title;
+ if(usedTitles.has(uniqueTitle))uniqueTitle=title+" — "+slugTitle(slug);
+ while(usedTitles.has(uniqueTitle))uniqueTitle+=" · "+slug;
+ usedTitles.add(uniqueTitle);
+ const cleanDescription=description.length>180?description.slice(0,177).replace(/\\s+\\S*$/,"")+"…":description;
+ keywordPages.push({
+  slug,title:uniqueTitle,description:cleanDescription,h1,intro,quickAnswer,sections,faqs,relatedLinks,
+  wordCount,noindex:wordCount<80||sections.length<2||Boolean(duplicateOf),duplicateOf:duplicateOf||null
+ });
+}
+await mkdir(path.join(ROOT,"src","data"),{recursive:true});
+await writeFile(path.join(ROOT,"src","data","keyword-pages.generated.json"),JSON.stringify({
+ generated:new Date().toISOString(),count:keywordPages.length,indexableCount:keywordPages.filter(p=>!p.noindex).length,
+ duplicateCount:keywordPages.filter(p=>p.duplicateOf).length,pages:keywordPages
+}),"utf8");
+
 
 const publicData=path.join(PUBLIC,"data");
 await mkdir(publicData,{recursive:true});

@@ -4,3 +4,4 @@ dist/
 astro-public/
 *.log
 .DS_Store
+/src/data/keyword-pages.generated.json
