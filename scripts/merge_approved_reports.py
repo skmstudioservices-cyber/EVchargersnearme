@@ -71,6 +71,13 @@ for feature in approved:
             except (TypeError,ValueError):pass
     if duplicate:
         duplicates+=1;continue
+    reported = set(str(x).upper() for x in (props.get("socket:reported") or "").split(",") if x.strip())
+    socket_tags = {}
+    if "CCS2" in reported: socket_tags["socket:type2_combo"] = "yes"
+    if "TYPE 2" in reported or "TYPE2" in reported: socket_tags["socket:type2"] = "yes"
+    if "CHADEMO" in reported: socket_tags["socket:chademo"] = "yes"
+    if "GB/T DC" in reported or "GBT DC" in reported: socket_tags["socket:gbt_dc"] = "yes"
+    if "GB/T AC" in reported or "GBT AC" in reported: socket_tags["socket:gbt_ac"] = "yes"
     clean={
         "type":"Feature",
         "id":"community/"+str(feature.get("id") or props.get("community_report_id") or added),
@@ -80,6 +87,7 @@ for feature in approved:
             "operator":props.get("operator"),
             "addr:full":props.get("addr:full"),
             "socket:reported":props.get("socket:reported"),
+            **socket_tags,
             "maxpower":props.get("maxpower"),
             "opening_hours":props.get("opening_hours"),
             "access":props.get("access"),
