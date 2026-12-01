@@ -1,0 +1,8 @@
+---
+const { heading = "Use the EV charging map", description = "Search the India directory, inspect connector and power tags where recorded, and confirm current availability with the operator before travelling." } = Astro.props;
+---
+<section class="card map-callout mt-8">
+  <h2>{heading}</h2>
+  <p>{description}</p>
+  <p class="map-callout__links flex flex-wrap gap-3"><a class="btnp" href="/">Open the interactive EV charging map</a><a class="btns" href="/guides/">Browse all EV charging guides</a></p>
+</section>
