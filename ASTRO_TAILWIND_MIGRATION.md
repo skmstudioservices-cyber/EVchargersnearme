@@ -174,3 +174,38 @@ No rebuild can guarantee a Google top-three position. Rankings depend on competi
 
 ## Scope clarification
 The new branch currently contains the migration plan only. No application code has been migrated, no package has been removed, no security scan/build/browser test has yet been run, and no deployment has occurred. These are explicit gates, not assumed successes.
+
+
+## Phase 11 — Google Search Console-led query and page strategy
+Use the connected first-party Search Console property `https://evchargersnearme.pages.dev/` as the primary source for existing query demand and ranking protection. OpenSEO saved-keyword storage is currently empty; Search Console is connected and is therefore the stronger starting dataset.
+
+### Baseline snapshot captured 1 Dec 2026
+Search type: Web. Window returned by Google: 28 Aug 2026–28 Nov 2026 (Pacific Time; recent days may be incomplete).
+- Homepage: 6,206 impressions, 6 clicks, 0.10% CTR, average position 76.2.
+- /stations/: 5,621 impressions, 0 clicks, average position 79.1.
+- /delhi/: 2,331 impressions, 3 clicks, 0.13% CTR, average position 77.9.
+- /bengaluru/: 1,976 impressions, 1 click, 0.05% CTR, average position 82.5.
+- /mumbai/: 890 impressions, 1 click, 0.11% CTR, average position 66.9.
+- /how-to-find-ev-charging-stations/: 643 impressions, 0 clicks, average position 91.5.
+- /surat/ averaged position 9.5 across 86 impressions; /chandigarh/ averaged position 7.4 across 69 impressions.
+- Query examples close to page one/top three: “ccs2 charger near me” averaged position 7.3 (20 impressions); “ev charging stations on my route” position 11.7 (29 impressions); “ev charger near me” position 19.9 (80 impressions).
+- Search Console surfaced “near charging point” as a close-to-top-three opportunity and “charging station availability”, “ev chargers map” and “ev charging map” as close-to-page-one opportunities.
+- Seven queries appeared at average positions 1–3 in the three-month query report, but each had only 1–4 impressions. Treat these as low-volume observations, not proof of stable top-three visibility.
+- One anomalous encoded path `/%22%3E` appeared in Search Console page data (92 impressions); investigate its source, indexing/canonical status and internal links before deciding whether to redirect or remove it.
+
+### Required GSC workflow
+- [ ] Export/paginate the full query dataset; the initial query+page result had more than 1,000 rows. Do not build the content map from only the first page of results.
+- [ ] Pull query-only, page-only, query+page, device and country dimensions for consistent windows (28 days, 3 months and 12 months where available).
+- [ ] Segment queries into stable top 3, positions 4–10, 11–20, 21–50 and 51+; use impressions/clicks/CTR and page mapping, not position alone.
+- [ ] Preserve top-performing URLs and query intent; do not change slugs or merge pages without redirect and cannibalisation analysis.
+- [ ] Map every valuable query to one best-fit canonical URL. Identify query overlap, competing URLs and irrelevant city/query pairings.
+- [ ] Prioritise: (1) high-impression pages with poor CTR, (2) positions 4–20 with meaningful impressions, (3) pages with strong engagement/conversion potential, then (4) new fan-out topics supported by keyword research.
+- [ ] Use GSC queries as real language for H2s, explanatory sections, FAQs and homepage question modules only where the question is genuinely answered by the page.
+- [ ] Use OpenSEO keyword metrics and fan-out research to expand each GSC seed into related intents; validate local demand and difficulty before creating a new URL.
+- [ ] Keep a query-to-page/content matrix with target intent, current URL, impressions, clicks, CTR, position, proposed change and post-release result.
+- [ ] Track brand/non-brand, India/city, mobile/desktop and device differences. Do not treat aggregate average position as a fixed rank.
+- [ ] Recheck Search Console after release at 28/56/90 days; compare equivalent date windows and annotate major releases.
+- [ ] Avoid keyword stuffing, duplicate FAQs, mass-produced city doorway pages and unsupported “live availability” claims. Ranking gains are not guaranteed.
+
+### Interpretation guardrails
+Average position is an aggregate across searches, locations, devices and result layouts; it is not a guaranteed live rank. Very low impression counts can produce apparent positions 1–3 that are not statistically stable. The three-month baseline currently shows substantial impressions but low clicks and low average positions for several major URLs, so the claim that most important terms are already top three must be validated against the complete query export and the exact target market/device before changing content.
