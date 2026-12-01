@@ -127,7 +127,7 @@ const cityLinks=cityRows.map(function(c){
  const suffix=c.count?" — "+c.count.toLocaleString("en-IN")+" mapped":" — coverage pending";
  return '<a href="/'+c.slug+'/">'+esc(c.name)+suffix+'</a>';
 }).join("");
-const cityBlock='<div class="cities ev-cities" data-city-directory>'+cityLinks+'</div>';
+const cityBlock='<label class="ev-city-search">Find a city map<input type="search" id="city-directory-search" placeholder="Search city or state" aria-label="Search EV charging city maps"></label><div class="cities ev-cities" data-city-directory>'+cityLinks+'</div>';
 home=home.replace(/<div class="cities">[\s\S]*?<\/div>/,cityBlock);
 const aboutText='<p>This directory uses OpenStreetMap data across 43 target city areas. Map points are a community-maintained snapshot, not a live charger-health feed. Connector, power, hours and fee details appear only when they are present in the source tags. Missing fields mean “not recorded”, not “not available”. Report a correction or missing charger using the map button; public submissions remain pending until reviewed.</p>';
 home=home.replace(/<div id="block-about-this-data"[\s\S]*?<\/div>\s*<!-- \/BLOCK:CARD-about-this-data -->/,'<div id="block-about-this-data" class="card"><h2 id="block-about-this-data-h2">📊 About this data</h2>'+aboutText+'</div>\n<!-- /BLOCK:CARD-about-this-data -->');
@@ -138,6 +138,7 @@ if(!home.includes('id="india-charging-context"'))home=home.replace(/<!-- BLOCK:C
 const guideLinks='<a href="/guides/60kw-ev-charger-near-me/" class="btns">60 kW EV chargers near me</a><a href="/guides/ac-charging-station-near-me/" class="btns">AC charging stations near me</a>';
 home=home.replace(/<div class="guidebar">/, '<div class="guidebar">'+guideLinks);
 home=injectCityConfig(home);
+if(!home.includes("city-directory.js"))home=home.replace(/<\/body>/i,'<script src="/city-directory.js" defer></script>\n</body>');
 await writeFile(homePath,home,"utf8");
 
 // Keep existing city URLs. Add a unique, data-backed city block to each old page.
