@@ -177,6 +177,12 @@ ok("station pages carry an h1 and geo coordinates", stationBad.length === 0, sta
 // ---- 11. PWA -------------------------------------------------------------
 const mf = JSON.parse(await readFile(path.join(DIST, "manifest.webmanifest"), "utf8"));
 ok("web manifest has name, start_url and icons", Boolean(mf.name && mf.start_url && Array.isArray(mf.icons) && mf.icons.length));
+const siteConfig = await readFile(path.join(DIST, "site.js"), "utf8");
+ok("all Monetag and vignette injection is disabled", /ads:\s*\{\s*enabled:\s*false/.test(siteConfig) && !/quge5\\.com|n6wxm\\.com/.test(siteConfig));
+const mapJS = await readFile(path.join(DIST, "mapapp.js"), "utf8");
+ok("place search is not restricted to India", !/countrycodes=in/i.test(mapJS));
+const homeHtml = await readFile(path.join(DIST, "index.html"), "utf8");
+ok("homepage presents worldwide discovery with explicit coverage limits", /Global EV Charger Map/.test(homeHtml) && /additional countries are being added/.test(homeHtml));
 const sw = await readFile(path.join(DIST, "sw.js"), "utf8");
 ok("service worker registers a fetch or install handler", /addEventListener\(["'](install|fetch)["']/.test(sw));
 ok("Monetag remote push worker is absent", !/3nbf4\.com|service-worker\.min\.js|zoneId/.test(sw));
