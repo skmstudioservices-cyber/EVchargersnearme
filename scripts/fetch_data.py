@@ -27,9 +27,9 @@ ENDPOINTS = [
     "https://overpass.private.coffee/api/interpreter",
 ]
 CHUNK_SIZE = 6
-CHUNK_RETRIES = 4
-OVERPASS_TIMEOUT = 120
-REQUEST_TIMEOUT = 160
+CHUNK_RETRIES = 5
+OVERPASS_TIMEOUT = 150
+REQUEST_TIMEOUT = 180
 MIN_TOTAL = 200
 MIN_PREVIOUS_RATIO = 0.65
 USER_AGENT = "SKM-EV-Charger-Map/2.0 (OpenStreetMap data refresh)"
@@ -113,6 +113,17 @@ def fetch_chunk(cities: list[dict], chunk_no: int) -> list[dict]:
                 f"failed at {endpoint}: {str(exc)[:180]}"
             )
             time.sleep(6 * (attempt + 1))
+    # Large multi-city queries can time out even when the endpoint is healthy.
+    # Split a failed batch into smaller requests before failing the whole refresh.
+    # Data files are written only after every batch succeeds and the safety floor passes.
+    if len(cities) > 1:
+        midpoint = len(cities) // 2
+        left, right = cities[:midpoint], cities[midpoint:]
+        print(
+            f"chunk {chunk_no + 1}: retrying as smaller batches "
+            f"({len(left)} + {len(right)} city regions)"
+        )
+        return fetch_chunk(left, chunk_no * 2) + fetch_chunk(right, chunk_no * 2 + 1)
     raise RuntimeError(f"Overpass chunk {chunk_no + 1} failed after retries: {last_error}")
 
 def distance(lat: float, lon: float, city: dict) -> float:
