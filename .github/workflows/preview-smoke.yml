@@ -1,0 +1,78 @@
+name: Migration preview browser smoke test
+on:
+  push:
+    branches: [astro-component-migration]
+    paths:
+      - ".github/workflows/preview-smoke.yml"
+      - "src/**"
+      - "scripts/**"
+      - "index.html"
+      - "mapapp.js"
+      - "site.js"
+      - "theme.css"
+      - "data/**"
+      - "package.json"
+      - "astro.config.mjs"
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.23.4"
+      - name: Install browser
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Verify deployed preview routes and UI
+        run: |
+          cat > smoke.mjs <<'JSEOF'
+          import { chromium } from 'playwright';
+          const base = 'https://astro-component-migration.evchargersnearme.pages.dev';
+          const routes = ['/', '/bengaluru/', '/delhi/', '/guides/', '/guides/60kw-ev-charger-near-me/', '/guides/ac-charging-station-near-me/', '/privacy/', '/about/', '/sitemap.xml', '/robots.txt', '/manifest.webmanifest', '/data/manifest.json', '/mapapp.js', '/theme.css'];
+          async function ready(url) {
+            for (let i=0;i<30;i++) {
+              try { const r=await fetch(url,{redirect:'follow'}); if(r.ok) return r; } catch {}
+              await new Promise(resolve=>setTimeout(resolve,5000));
+            }
+            throw new Error('Preview not ready: '+url);
+          }
+          const results=[];
+          for (const route of routes) {
+            const r=await ready(base+route);
+            const body=await r.text();
+            if(route.endsWith('.html') || route==='/' || route.endsWith('/')) {
+              if(!/<title[ >]/i.test(body)) throw new Error('Missing title: '+route);
+              if(!/<h1[ >]/i.test(body)) throw new Error('Missing H1: '+route);
+              if(!/rel=["']canonical["']/i.test(body)) throw new Error('Missing canonical: '+route);
+            }
+            if(route==='/') for (const id of ['map','count','q','locbtn','filters','addbtn','addhint']) if(!body.includes('id="'+id+'"')) throw new Error('Homepage contract missing #'+id);
+            results.push({route,status:r.status,bytes:body.length});
+          }
+          const browser=await chromium.launch({headless:true});
+          const page=await browser.newPage({viewport:{width:390,height:844}});
+          const errors=[];
+          page.on('pageerror',e=>errors.push(String(e)));
+          await page.goto(base+'/',{waitUntil:'domcontentloaded',timeout:60000});
+          await page.waitForTimeout(8000);
+          const mobile=await page.evaluate(()=>({width:document.documentElement.clientWidth,scrollWidth:document.documentElement.scrollWidth,mapHeight:document.querySelector('#map')?.getBoundingClientRect().height||0,leaflet:!!document.querySelector('#map.leaflet-container')}));
+          await page.screenshot({path:'preview-mobile.png',fullPage:true});
+          if(mobile.scrollWidth-mobile.width>1) throw new Error('Mobile horizontal overflow: '+JSON.stringify(mobile));
+          if(mobile.mapHeight<250) throw new Error('Map too short on mobile: '+JSON.stringify(mobile));
+          await page.setViewportSize({width:1440,height:900});
+          await page.reload({waitUntil:'domcontentloaded'});
+          await page.waitForTimeout(5000);
+          await page.screenshot({path:'preview-desktop.png',fullPage:true});
+          if(errors.length) throw new Error('Browser page errors: '+errors.slice(0,5).join(' | '));
+          console.log(JSON.stringify({result:'PASS',routes:results,mobile,browserErrors:errors.length},null,2));
+          await browser.close();
+          JSEOF
+          node smoke.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: migration-preview-browser-shots
+          path: preview-*.png
+          retention-days: 7
