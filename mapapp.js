@@ -158,7 +158,8 @@ function pp(f){
   if(C.cities[f._city])h+='<div class="row">\ud83d\udccd <a href="/'+f._city+'/">'+esc(C.cities[f._city].name)+" guide</a></div>";
   var dp=getDigiPin(lat,lon);
   if(dp)h+='<div class="row">\ud83d\uded1 DIGIPIN <b>'+dp+"</b> <span class='cpl' onclick=\"copyT('"+dp+"')\">copy</span></div>";
-  h+='<button class="dirb" onclick="MA.routeTo('+lat+','+lon+')">\ud83e\udded Route to this '+esc(C.poiname)+"</button></div>";
+  h+='<button class="dirb" onclick="MA.routeTo('+lat+','+lon+')">\ud83e\udded Route to this '+esc(C.poiname)+"</button>";
+  h+='<button class="ev-report-pin" data-ev-report="1" data-lat="'+lat+'" data-lon="'+lon+'" data-name="'+esc(p.name||title)+'" data-operator="'+esc(p.operator||p.brand||'')+'" data-city="'+esc(f._city||'')+'">Report this charger</button></div>';
   return h;
 }
 
@@ -481,6 +482,7 @@ if(!EMBED){
    and a "newly added - N confirmations needed" badge. */
 function confirmNeeded(){var S=window.SITE||{};return (S.confirmations&&S.confirmations.visitor)||75;}
 function openSuggest(lat,lon){
+  if(window.openEVChargerReport){window.openEVChargerReport({lat:lat,lon:lon,report_type:"new_station"});return;}
   var dp=(lat!=null&&lon!=null)?(getDigiPin(lat,lon)||"outside-range"):"";
   if(document.getElementById("sugx"))return;
   var ov=document.createElement("div");ov.id="sugx";ov.className="sug-ov";
