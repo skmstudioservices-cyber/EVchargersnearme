@@ -320,3 +320,12 @@ html[data-theme="dark"] .ev-charger-marker img{border-color:#e2e8f0}
 
 /* Intent prompt sits above the map tools; the corner tools temporarily collapse while it is open. */
 .ev-intent-card{z-index:1300}
+
+
+/* ================= STATIONS DIRECTORY ================= */
+.station-topnav{margin-left:auto;display:flex;gap:16px;flex-wrap:wrap;font-size:.84rem}.station-topnav a{color:#cbd5e1;text-decoration:none}.station-topnav a:hover{color:#fff}
+.stations-page{max-width:1120px;padding-bottom:24px}.stations-intro{margin-top:14px}.station-data-note{font-size:.82rem;color:var(--muted);font-weight:700;margin:8px 0}.station-caveat{font-size:.84rem;color:var(--muted);border-left:3px solid var(--ac);padding:7px 12px;margin:10px 0 0}
+.station-toolbar{display:grid;grid-template-columns:minmax(200px,2fr) repeat(3,minmax(135px,1fr)) auto;gap:10px;align-items:end}.station-toolbar label{display:grid;gap:5px;font-size:.78rem;font-weight:700;color:var(--muted)}.station-toolbar input,.station-toolbar select{width:100%;min-width:0;padding:10px 11px;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--text);font:inherit;font-size:.88rem}.station-reset{white-space:nowrap;min-height:40px}
+.station-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}.station-card{min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:15px;display:flex;flex-direction:column;gap:6px}.station-card h2{font-size:1rem;line-height:1.35;margin:0}.station-card h2 a{color:var(--text);text-decoration:none}.station-card h2 a:hover{color:var(--ac)}.station-card-meta{font-size:.8rem;color:var(--muted);margin:0}.station-card-detail{font-size:.82rem;color:var(--text2);margin:0}.station-card-detail b{color:var(--text)}.station-card-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.station-card-actions a{font-size:.78rem;padding:7px 11px}.station-empty{font-size:.88rem;color:var(--muted);padding:12px 0}
+@media(max-width:760px){.station-toolbar{grid-template-columns:repeat(2,minmax(0,1fr))}.station-toolbar label:first-child{grid-column:1/-1}.station-reset{grid-column:1/-1}.station-grid{grid-template-columns:1fr}.station-topnav{width:100%;margin-left:0}}
+@media(max-width:420px){.station-toolbar{grid-template-columns:1fr}.station-toolbar label:first-child{grid-column:auto}.station-reset{grid-column:auto}}
