@@ -82,8 +82,10 @@ const cityConfig=[
 await writeFile(path.join(PUBLIC,"city-config.js"),cityConfig,"utf8");
 
 function injectCityConfig(html){
- if(html.includes('src="/city-config.js"'))return html;
- return html.replace(/(<script\b[^>]*src=["']\/mapapp\.js["'][^>]*><\/script>)/i,'<script src="/city-config.js"></script>\n$1');
+ let out=html;
+ if(!out.includes('src="/report.js"'))out=out.replace(/(<script\\b[^>]*src=["']\\/mapapp\\.js["'][^>]*><\\/script>)/i,'<script src="/report.js" defer></script>\n$1');
+ if(!out.includes('src="/city-config.js"'))out=out.replace(/(<script\\b[^>]*src=["']\\/mapapp\\.js["'][^>]*><\\/script>)/i,'<script src="/city-config.js"></script>\n$1');
+ return out;
 }
 function htmlList(items){return items.map(function(x){return "<li>"+esc(x)+"</li>";}).join("");}
 function makeCityData(city,features){
