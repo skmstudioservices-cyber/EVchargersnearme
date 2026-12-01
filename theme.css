@@ -316,3 +316,7 @@ html[data-theme="dark"] .ev-charger-marker img{border-color:#e2e8f0}
 .ev-fee-free .ev-charger-marker i{background:#10b981}
 .ev-fee-paid .ev-charger-marker i{background:#f59e0b}
 .ev-fee-unknown .ev-charger-marker i{background:#64748b}
+
+
+/* Intent prompt sits above the map tools; the corner tools temporarily collapse while it is open. */
+.ev-intent-card{z-index:1300}
