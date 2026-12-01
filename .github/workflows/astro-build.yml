@@ -16,6 +16,14 @@ on:
       - "report.js"
       - "city-directory.js"
       - "theme.css"
+      - "theme.js"
+      - "pwa.js"
+      - "intent.js"
+      - "feedback.js"
+      - "sw.js"
+      - "manifest.webmanifest"
+      - "offline.html"
+      - "icons/**"
       - ".github/workflows/astro-build.yml"
   workflow_dispatch:
 
