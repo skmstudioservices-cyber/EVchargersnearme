@@ -13,6 +13,7 @@ on:
       - "theme.js"
       - "pwa.js"
       - "intent.js"
+      - "offline.html"
       - "feedback.js"
       - "report.js"
       - "sw.js"
@@ -59,6 +60,9 @@ jobs:
             if(route==='/') for (const id of ['map','count','q','locbtn','filters','addbtn','addhint']) if(!body.includes('id="'+id+'"')) throw new Error('Homepage contract missing #'+id);
             results.push({route,status:r.status,bytes:body.length});
           }
+          const offlineResponse=await ready(base+'/offline.html');
+          const offlineHtml=await offlineResponse.text();
+          if(!/name=["']robots["'][^>]*noindex/i.test(offlineHtml)) throw new Error('Offline fallback must be noindex');
           const browser=await chromium.launch({headless:true});
           const page=await browser.newPage({viewport:{width:390,height:844}});
           const errors=[];
@@ -67,6 +71,13 @@ jobs:
           await page.waitForTimeout(14000);
           const mobile=await page.evaluate(()=>({width:document.documentElement.clientWidth,scrollWidth:document.documentElement.scrollWidth,mapHeight:document.querySelector('#map')?.getBoundingClientRect().height||0,leaflet:!!document.querySelector('#map.leaflet-container'),cornerOpen:document.querySelector('#cornerCluster')?.classList.contains('open'),cornerActions:['cbMapTheme','cbFav','cbReport','cbFeedback','cbTheme'].every(id=>!!document.getElementById(id)),cityBrowser:!!document.querySelector('#chipsBlock'),bottomTabs:!!document.querySelector('#pwaTabs'),intentPrompt:!!document.querySelector('#ev-intent-card'),cornerCollapsedForPrompt:!document.querySelector('#cornerCluster')?.classList.contains('open')}));
           await page.screenshot({path:'preview-mobile.png',fullPage:true});
+          const pwa=await page.evaluate(async()=>({manifest:!!document.querySelector('link[rel="manifest"]'),serviceWorker:('serviceWorker' in navigator)&&!!(await navigator.serviceWorker.ready).active}));
+          if(!pwa.manifest||!pwa.serviceWorker) throw new Error('PWA manifest or service worker is unavailable: '+JSON.stringify(pwa));
+          await page.waitForFunction(()=>!!navigator.serviceWorker.controller,{timeout:30000});
+          await page.context().setOffline(true);
+          const offlineProbe=await page.evaluate(async()=>{const r=await fetch('/__offline_test__');return {status:r.status,text:await r.text()};});
+          await page.context().setOffline(false);
+          if(!offlineProbe.text.includes('You’re offline')) throw new Error('Offline fallback was not served: '+JSON.stringify(offlineProbe));
           if(mobile.scrollWidth-mobile.width>1) throw new Error('Mobile horizontal overflow: '+JSON.stringify(mobile));
           if(mobile.mapHeight<250) throw new Error('Map too short on mobile: '+JSON.stringify(mobile));
           if(!mobile.cornerActions||!mobile.cityBrowser||!mobile.bottomTabs||!mobile.intentPrompt||!mobile.cornerCollapsedForPrompt) throw new Error('Expected onboarding/navigation controls missing: '+JSON.stringify(mobile));
