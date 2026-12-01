@@ -1,20 +1,12 @@
 /* sw.js — service worker for EV Chargers Near Me.
+   Third-party advertising push notifications are intentionally disabled.
    Strategy:
    - Core assets + city data (same-origin): stale-while-revalidate -> instant loads,
      works offline after first visit, quietly refreshes in the background.
    - HTML pages: network-first (fresh content), cache fallback offline.
    - Cross-origin (unpkg, OSM tiles, Nominatim/OSRM, Supabase): straight to network,
      never cached. */
-/* Monetag push service worker (merged into this single service worker - one SW per scope;
-   this file IS the root /sw.js, so no separate Monetag sw file is needed).
-   try/catch so an ad-network outage can never break our PWA offline cache. */
-try{
-  self.options = { "domain": "3nbf4.com", "zoneId": 11929785 };
-  self.lary = "";
-  importScripts("https://3nbf4.com/act/files/service-worker.min.js?r=sw");
-}catch(e){}
-
-var VERSION="ev-pwa-v1";
+var VERSION="ev-pwa-v2";
 var CORE=[
   "/", "/index.html",
   "/theme.css", "/site.js", "/mapapp.js", "/feedback.js", "/theme.js", "/pwa.js",
@@ -24,10 +16,21 @@ var CORE=[
 self.addEventListener("install",function(e){
   e.waitUntil(caches.open(VERSION).then(function(c){return c.addAll(CORE)}).then(function(){return self.skipWaiting()}).catch(function(){}));
 });
+function removeLegacyAdvertisingPushSubscription(){
+  try{
+    if(!self.registration || !self.registration.pushManager)return Promise.resolve();
+    return self.registration.pushManager.getSubscription().then(function(subscription){
+      return subscription ? subscription.unsubscribe().catch(function(){}) : false;
+    }).catch(function(){});
+  }catch(error){return Promise.resolve();}
+}
 self.addEventListener("activate",function(e){
-  e.waitUntil(caches.keys().then(function(keys){
-    return Promise.all(keys.filter(function(k){return k!==VERSION}).map(function(k){return caches.delete(k)}));
-  }).then(function(){return self.clients.claim()}));
+  e.waitUntil(Promise.all([
+    caches.keys().then(function(keys){
+      return Promise.all(keys.filter(function(k){return k!==VERSION}).map(function(k){return caches.delete(k)}));
+    }),
+    removeLegacyAdvertisingPushSubscription()
+  ]).then(function(){return self.clients.claim()}));
 });
 self.addEventListener("fetch",function(e){
   if(e.request.method!=="GET")return;

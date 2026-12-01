@@ -179,6 +179,13 @@ const mf = JSON.parse(await readFile(path.join(DIST, "manifest.webmanifest"), "u
 ok("web manifest has name, start_url and icons", Boolean(mf.name && mf.start_url && Array.isArray(mf.icons) && mf.icons.length));
 const sw = await readFile(path.join(DIST, "sw.js"), "utf8");
 ok("service worker registers a fetch or install handler", /addEventListener\(["'](install|fetch)["']/.test(sw));
+ok("Monetag remote push worker is absent", !/3nbf4\.com|service-worker\.min\.js|zoneId/.test(sw));
+ok("legacy advertising push subscription is removed on activation", /pushManager\.getSubscription/.test(sw) && /unsubscribe\(\)/.test(sw));
+const themeCSS = await readFile(path.join(DIST, "theme.css"), "utf8");
+ok("shared typography restores heading weight and line-height", /h1,h2,h3,h4,h5,h6/.test(themeCSS) && /font-weight:700/.test(themeCSS) && /line-height:1\.22/.test(themeCSS));
+ok("hero chips retain dark-background contrast", /\.hero \.chip/.test(themeCSS));
+const monetagLoader = await readFile(path.join(DIST, "js", "monetag.js"), "utf8");
+ok("Monetag loader is disabled by default", /SKM_MONETAG_ADS_ENABLED !== true/.test(monetagLoader));
 
 // ---- 12. internal links resolve -----------------------------------------
 let broken = [];

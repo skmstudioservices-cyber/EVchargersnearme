@@ -14,6 +14,8 @@
 (function () {
   'use strict';
   try {
+    // Ads stay disabled unless explicitly enabled after creative/category review.
+    if (window.SKM_MONETAG_ADS_ENABLED !== true) return;
     var ZONE = (window.SKM_MONETAG_ZONE || '').toString().trim();
     if (!ZONE || !/^\d{3,}$/.test(ZONE)) return;           // no zone -> no ads, ever
     if (navigator.doNotTrack === '1') return;               // respect DNT
