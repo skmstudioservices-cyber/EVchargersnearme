@@ -17,7 +17,7 @@ try{
 var VERSION="ev-pwa-v1";
 var CORE=[
   "/", "/index.html",
-  "/theme.css", "/site.js", "/mapapp.js", "/feedback.js", "/theme.js", "/pwa.js",
+  "/theme.css", "/site.js", "/mapapp.js", "/feedback.js", "/theme.js", "/pwa.js", "/intent.js",
   "/favicon.svg", "/icons/icon-192.png", "/icons/icon-512.png",
   "/manifest.webmanifest"
 ];
