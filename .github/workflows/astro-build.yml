@@ -2,7 +2,7 @@ name: Astro build and SEO gate
 
 on:
   push:
-    branches: [main]
+    branches: [main, astro-component-migration]
     paths:
       - "package.json"
       - "astro.config.mjs"
