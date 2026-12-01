@@ -42,6 +42,26 @@ for(const city of TARGETS){
   await writeFile(file,JSON.stringify({type:"FeatureCollection",name:city.name,features:[]} ),"utf8");
  }
 }
+const combinedFeatures=[];
+for(const city of TARGETS){
+ const file=path.join(publicData,city.slug+".json");
+ const collection=JSON.parse(await readFile(file,"utf8"));
+ for(const feature of collection.features){
+  combinedFeatures.push({...feature,properties:{...(feature.properties||{}),_city:city.slug}});
+ }
+}
+const combinedGeoJSON={
+ type:"FeatureCollection",
+ name:"India EV charging locations",
+ generated:MANIFEST.generated||null,
+ source:"OpenStreetMap contributors",
+ license:"ODbL-1.0",
+ target_city_count:TARGETS.length,
+ city_count_with_points:new Set(combinedFeatures.map(feature=>feature.properties._city)).size,
+ features:combinedFeatures
+};
+await writeFile(path.join(publicData,"india-ev-chargers.geojson"),JSON.stringify(combinedGeoJSON),"utf8");
+
 function esc(s){
  return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});
 }

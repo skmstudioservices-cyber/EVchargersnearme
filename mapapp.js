@@ -125,20 +125,60 @@ function mkCluster(){
 cluster=mkCluster();
 
 /* ===== BLOCK:JS-DATA-LOAD ===== */
+function updateLoadStatus(keys){
+  var mappedCities={};
+  all.forEach(function(f){if(f._city)mappedCities[f._city]=true;});
+  if(count){
+    count.textContent=all.length.toLocaleString("en-IN")+" mapped charging points across "+
+      Object.keys(mappedCities).length+" cities with data · "+keys.length+" target city areas · © OpenStreetMap";
+  }
+  var cc=document.getElementById("citycount");
+  if(cc&&C.startCity){
+    var cn=0;
+    all.forEach(function(f){if(f._city===C.startCity)cn++;});
+    cc.textContent=cn.toLocaleString("en-IN");
+  }
+  render();
+}
+function loadCityJsonFallback(keys){
+  var done=0;
+  keys.forEach(function(city){
+    fetch("/data/"+city+".json",{headers:{Accept:"application/json"},cache:"force-cache"})
+      .then(function(r){if(!r.ok)throw new Error("City data request failed: "+city);return r.json();})
+      .then(function(g){
+        (g.features||[]).forEach(function(f){f._city=city;all.push(f);});
+      })
+      .catch(function(){})
+      .then(function(){
+        done++;
+        if(done===keys.length)updateLoadStatus(keys);
+      });
+  });
+}
 function loadAll(){
-  var keys=Object.keys(C.cities),done=0;
-  keys.forEach(function(s){
-    fetch("/data/"+s+".json").then(function(r){return r.json();}).then(function(g){
-      (g.features||[]).forEach(function(f){f._city=s;all.push(f);});
-    }).catch(function(){}).then(function(){
-      done++;
-      if(done===keys.length){
-        if(count)count.textContent=all.length.toLocaleString("en-IN")+" "+C.poiname+"s across "+keys.length+" cities \u00b7 \u00a9 OpenStreetMap";
-        var cc=document.getElementById("citycount");
-        if(cc&&C.startCity){var cn=0;all.forEach(function(f){if(f._city===C.startCity)cn++;});cc.textContent=cn.toLocaleString("en-IN");}
-        render();
-      }
+  var keys=Object.keys(C.cities||{});
+  fetch("/data/india-ev-chargers.geojson",{
+    headers:{Accept:"application/geo+json, application/json"},
+    cache:"force-cache"
+  })
+  .then(function(r){
+    if(!r.ok)throw new Error("Combined charger snapshot is unavailable");
+    return r.json();
+  })
+  .then(function(g){
+    if(!g||g.type!=="FeatureCollection"||!Array.isArray(g.features)){
+      throw new Error("Combined charger snapshot is invalid");
+    }
+    g.features.forEach(function(f){
+      var p=f.properties||{};
+      f._city=p._city||f._city||"";
+      all.push(f);
     });
+    updateLoadStatus(keys);
+  })
+  .catch(function(){
+    /* Keep the previous per-city JSON path as a resilient fallback. */
+    loadCityJsonFallback(keys);
   });
 }
 

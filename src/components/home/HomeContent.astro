@@ -1,0 +1,25 @@
+---
+import ContentNav from "./ContentNav.astro";
+import QuickTips from "./QuickTips.astro";
+import FindChargers from "./FindChargers.astro";
+import ChargerTypes from "./ChargerTypes.astro";
+import ChargingCosts from "./ChargingCosts.astro";
+import HomeFAQs from "./HomeFAQs.astro";
+import CityDirectory from "./CityDirectory.astro";
+import AboutData from "./AboutData.astro";
+import NationalStats from "./NationalStats.astro";
+import PopularGuides from "./PopularGuides.astro";
+const { cities = [], mappedCityCount = 0, targetCityCount = 0, metrics = [] } = Astro.props;
+---
+<main id="block-content" class="wrap">
+  <ContentNav />
+  <QuickTips />
+  <FindChargers />
+  <ChargerTypes />
+  <ChargingCosts />
+  <HomeFAQs />
+  <CityDirectory cities={cities} mappedCityCount={mappedCityCount} targetCityCount={targetCityCount} />
+  <AboutData mappedCityCount={mappedCityCount} targetCityCount={targetCityCount} />
+  <NationalStats metrics={metrics} />
+  <PopularGuides />
+</main>

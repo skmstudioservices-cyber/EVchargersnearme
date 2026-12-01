@@ -1,0 +1,50 @@
+---
+import "../styles/tailwind.css";
+import SeoHead from "../components/seo/SeoHead.astro";
+interface Props {
+  title: string;
+  description: string;
+  canonical: string;
+  jsonld?: Record<string, unknown>[];
+  noindex?: boolean;
+  bodyClass?: string;
+  leaflet?: boolean;
+}
+const { title, description, canonical, jsonld = [], noindex = false, bodyClass = "map-page", leaflet = false } = Astro.props;
+---
+<!doctype html>
+<html lang="en-IN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <SeoHead title={title} description={description} canonical={canonical} jsonld={jsonld} noindex={noindex} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <link rel="stylesheet" href="/theme.css" />
+    <link rel="preconnect" href="https://unpkg.com" crossorigin />
+    <link rel="preconnect" href="https://tile.openstreetmap.org" crossorigin />
+    {leaflet && <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />}
+    <meta name="theme-color" content="#0F172A" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#f6f8fb" media="(prefers-color-scheme: light)" />
+    <meta name="google-site-verification" content="GlkDu5ZL-CyyKjwPSj9d9X3Y2qsHUj_qAwRwxiLr7nI" />
+    <script is:inline async src="https://www.googletagmanager.com/gtag/js?id=G-ZE1GR23S8E"></script>
+    <script is:inline>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){window.dataLayer.push(arguments);}
+      gtag("js", new Date());
+      gtag("config", "G-ZE1GR23S8E");
+    </script>
+    <script is:inline>
+      (function () {
+        try {
+          var theme = localStorage.getItem("theme") || "auto";
+          document.documentElement.setAttribute("data-theme", theme);
+        } catch (error) {
+          document.documentElement.setAttribute("data-theme", "auto");
+        }
+      })();
+    </script>
+  </head>
+  <body class={bodyClass}><slot /></body>
+</html>

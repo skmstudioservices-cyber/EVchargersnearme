@@ -1,0 +1,20 @@
+---
+const { metrics = [] } = Astro.props;
+const formatValue = (value: number) => Number(value).toLocaleString("en-IN");
+---
+<section class="card ev-national-context" id="india-charging-context">
+  <h2>India EV charging infrastructure: government-reported figures</h2>
+  <p>These dated national figures provide context. They are not a live count of map pins or working chargers, and a charging-station location is not the same measure as an installed charger unit.</p>
+  <div class="ev-national-grid">
+    {metrics.map((metric) => (
+      <article class="ev-national-stat">
+        <b>{formatValue(metric.value)}</b>
+        <span>{metric.label}</span>
+        <small>As of {metric.as_of} · {metric.unit}</small>
+        <small>{metric.scope}</small>
+        <a href={metric.source_url} target="_blank" rel="noopener noreferrer">Source: {metric.source}</a>
+      </article>
+    ))}
+  </div>
+  <p class="ev-data-note">Source: Ministry of Heavy Industries / Press Information Bureau. Fast-charger station counts may be a subset of total public charging stations; do not add different measures together.</p>
+</section>

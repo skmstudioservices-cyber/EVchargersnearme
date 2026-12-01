@@ -30,7 +30,7 @@ function isRedirected(p,txt){
  });
 }
 const required=[
- "index.html","mapapp.js","site.js","feedback.js","report.js","pwa.js","city-config.js","city-directory.js",
+ "index.html","mapapp.js","site.js","feedback.js","report.js","pwa.js","city-config.js","city-directory.js","data/india-ev-chargers.geojson",
  "theme.css","manifest.webmanifest","data/city-targets.json","data/manifest.json","stations/index.html","data/stations.json",
  "guides/60kw-ev-charger-near-me/index.html","guides/ac-charging-station-near-me/index.html"
 ];
@@ -42,7 +42,7 @@ for(const marker of ['id="map"','id="count"','id="q"','id="locbtn"','id="filters
 if(!home.includes('src="/city-config.js"'))throw new Error("Homepage missing city configuration.");
 
 const homepageTitle=home.match(/<title>([\s\S]*?)<\/title>/i)?.[1]||"";
-if(!homepageTitle.includes("India EV Charging Map"))throw new Error("Homepage title does not describe the India EV charging map.");
+if(!homepageTitle.includes("EV Charging Stations Near Me in India"))throw new Error("Homepage title does not target the primary EV charging station query.");
 if(home.includes("Live maps and area-wise guides for 15 Indian cities:"))throw new Error("Homepage still claims the outdated 15-city coverage.");
 const jsonLdBlocks=[...home.matchAll(/<script\b[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)];
 if(!jsonLdBlocks.length)throw new Error("Homepage is missing JSON-LD structured data.");
@@ -111,6 +111,12 @@ for(const city of targets){
   if(cityData.features.length<5&&!isNoindex(cityHtml))throw new Error("Sparse legacy city page must be noindex: /"+city.slug+"/");
  }
 }
+
+const combined=JSON.parse(await readFile(path.join(DIST,"data/india-ev-chargers.geojson"),"utf8"));
+if(combined.type!=="FeatureCollection"||!Array.isArray(combined.features))throw new Error("Combined India EV charger GeoJSON is invalid.");
+if(combined.features.length!==totalPoints)throw new Error("Combined GeoJSON count does not match the city JSON sources.");
+const citySlugSet=new Set(targets.map(function(city){return city.slug;}));
+if(combined.features.some(function(feature){return !feature.properties||!citySlugSet.has(feature.properties._city);}))throw new Error("Combined GeoJSON has a missing or unknown city key.");
 
 const redirects=await readFile(path.join(DIST,"_redirects"),"utf8").catch(function(){return "";});
 const htmlFiles=(await walk(DIST)).filter(function(f){return f.toLowerCase().endsWith(".html");});

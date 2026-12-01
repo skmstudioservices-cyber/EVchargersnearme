@@ -1,0 +1,25 @@
+---
+interface City { slug: string; name: string; state: string; count: number; }
+const { cities = [], mappedCityCount = 0, targetCityCount = 0 } = Astro.props as {
+  cities: City[];
+  mappedCityCount: number;
+  targetCityCount: number;
+};
+---
+<section id="block-city-guides" class="card">
+  <h2 id="block-city-guides-h2">EV charging stations by city in India</h2>
+  <p>The directory currently has mapped charging points in {mappedCityCount} of {targetCityCount} target city areas. Coverage is based on the available OpenStreetMap snapshot and is not a complete inventory of every public charger.</p>
+  <label class="ev-city-search">
+    Find an EV charging city map
+    <input type="search" id="city-directory-search" placeholder="Search city or state" aria-label="Search EV charging city maps by city or state" />
+  </label>
+  <div class="cities ev-cities" data-city-directory>
+    {cities.map((city) => (
+      <a href={"/" + city.slug + "/"}>
+        <b>{city.name}</b>
+        <span>{city.count >= 5 ? city.count.toLocaleString("en-IN") + " mapped points" : city.count > 0 ? city.count.toLocaleString("en-IN") + " mapped · sparse data" : "Coverage pending"}</span>
+        <small>{city.state}</small>
+      </a>
+    ))}
+  </div>
+</section>

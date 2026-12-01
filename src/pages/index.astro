@@ -1,13 +1,64 @@
 ---
 import { readFile } from "node:fs/promises";
 import path from "node:path";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import HomeHeader from "../components/home/HomeHeader.astro";
+import HomeHero from "../components/home/HomeHero.astro";
+import HomeMapPanel from "../components/home/HomeMapPanel.astro";
+import HomeContent from "../components/home/HomeContent.astro";
+import HomeFooter from "../components/home/HomeFooter.astro";
+import HomeScripts from "../components/home/HomeScripts.astro";
 
-let html = await readFile(path.join(process.cwd(), "index.html"), "utf8");
-if (!html.includes('src="/city-config.js"')) {
-  html = html.replace(
-    /(<script\b[^>]*src=["']\/mapapp\.js["'][^>]*><\/script>)/i,
-    '<script src="/city-config.js"></script>\n$1'
-  );
-}
+const root = process.cwd();
+const base = "https://evchargersnearme.pages.dev";
+const targets = JSON.parse(await readFile(path.join(root, "data/city-targets.json"), "utf8")).cities;
+const manifest = JSON.parse(await readFile(path.join(root, "data/manifest.json"), "utf8").catch(() => '{"cities":{}}'));
+const national = JSON.parse(await readFile(path.join(root, "data/national-stats.json"), "utf8"));
+const cityCounts = manifest.cities || {};
+const cities = targets.map((city) => ({
+  slug: city.slug,
+  name: city.name,
+  state: city.state,
+  count: Number(cityCounts[city.slug]?.n || 0),
+}));
+const mappedCityCount = cities.filter((city) => city.count > 0).length;
+const indexableCities = cities.filter((city) => city.count >= 5);
+const title = "EV Charging Stations Near Me in India | Interactive Map";
+const description = "Find EV charging stations near you in India with an interactive map. Search city and operator listings, check recorded connectors and kW ratings, and plan a route.";
+const canonical = base + "/";
+const websiteSchema = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  name: "EV Chargers Near Me",
+  url: base + "/",
+  description,
+  inLanguage: "en-IN",
+  publisher: { "@type": "Organization", name: "SKM Studio Network", url: base + "/" },
+};
+const collectionSchema = {
+  "@context": "https://schema.org",
+  "@type": "CollectionPage",
+  name: title,
+  description,
+  url: canonical,
+  inLanguage: "en-IN",
+  mainEntity: {
+    "@type": "ItemList",
+    numberOfItems: indexableCities.length,
+    itemListElement: indexableCities.map((city, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      name: city.name + " EV charging stations",
+      url: base + "/" + city.slug + "/",
+    })),
+  },
+};
 ---
-<Fragment set:html={html} />
+<BaseLayout title={title} description={description} canonical={canonical} jsonld={[websiteSchema, collectionSchema]} leaflet={true}>
+  <HomeHeader />
+  <HomeHero />
+  <HomeMapPanel />
+  <HomeContent cities={cities} mappedCityCount={mappedCityCount} targetCityCount={targets.length} metrics={national.metrics || []} />
+  <HomeFooter />
+  <HomeScripts />
+</BaseLayout>

@@ -111,6 +111,12 @@ function jsonldBlocks(html) {
   }
   return out;
 }
+const combinedMapData = JSON.parse(await readFile(path.join(DIST, "data/india-ev-chargers.geojson"), "utf8"));
+ok("combined India charger GeoJSON is a FeatureCollection", combinedMapData.type === "FeatureCollection" && Array.isArray(combinedMapData.features));
+ok("combined GeoJSON contains city attribution for every feature", combinedMapData.features.every((f) => Boolean(f.properties && f.properties._city)));
+const mapSource = await readFile(path.join(DIST, "mapapp.js"), "utf8");
+ok("national map requests one static combined GeoJSON snapshot", mapSource.includes("/data/india-ev-chargers.geojson"));
+ok("map retains per-city JSON fallback", mapSource.includes('fetch("/data/"+city+".json"'));
 const home = await readFile(path.join(DIST, "index.html"), "utf8");
 const homeLd = jsonldBlocks(home);
 ok("homepage emits valid JSON-LD", homeLd.length > 0 && homeLd.every(Boolean));

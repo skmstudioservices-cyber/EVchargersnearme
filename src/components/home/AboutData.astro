@@ -1,0 +1,9 @@
+---
+const { mappedCityCount = 0, targetCityCount = 0 } = Astro.props;
+---
+<section id="block-about-this-data" class="card">
+  <h2 id="block-about-this-data-h2">About this EV charging station data</h2>
+  <p>EV Chargers Near Me uses community-maintained OpenStreetMap data for mapped charging locations. The current snapshot contains mapped points in {mappedCityCount} of {targetCityCount} target city areas. This is a directory snapshot, not a real-time charger-health or occupancy feed.</p>
+  <p>Connector, operator, power, hours and fee details appear only when they are present in the source records. Blank fields mean “not recorded”, not “not available”. Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a> under the Open Database License (ODbL).</p>
+  <p>Use the “Add a missing spot” or report action to suggest a correction. Community submissions are reviewed before they can be published as approved records.</p>
+</section>
