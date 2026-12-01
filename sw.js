@@ -1,7 +1,7 @@
 /* sw.js — service worker for EV Chargers Near Me.
    Strategy:
-   - Core assets + city data (same-origin): stale-while-revalidate -> instant loads,
-     works offline after first visit, quietly refreshes in the background.
+   - Core assets: cache-first for repeat/offline visits; a new VERSION refreshes the cache on release.
+   - City data: stale-while-revalidate; previously loaded city records can remain available offline.
    - HTML pages: network-first (fresh content), cache fallback offline.
    - Cross-origin (unpkg, OSM tiles, Nominatim/OSRM, Supabase): straight to network,
      never cached. */
@@ -14,12 +14,12 @@ try{
   importScripts("https://3nbf4.com/act/files/service-worker.min.js?r=sw");
 }catch(e){}
 
-var VERSION="ev-pwa-v1";
+var VERSION="ev-pwa-v2";
 var CORE=[
   "/", "/index.html",
   "/theme.css", "/site.js", "/mapapp.js", "/feedback.js", "/theme.js", "/pwa.js", "/intent.js",
   "/favicon.svg", "/icons/icon-192.png", "/icons/icon-512.png",
-  "/manifest.webmanifest"
+  "/manifest.webmanifest", "/offline.html"
 ];
 self.addEventListener("install",function(e){
   e.waitUntil(caches.open(VERSION).then(function(c){return c.addAll(CORE)}).then(function(){return self.skipWaiting()}).catch(function(){}));
@@ -53,6 +53,6 @@ self.addEventListener("fetch",function(e){
   e.respondWith(fetch(e.request).then(function(r){
     var cp=r.clone();caches.open(VERSION).then(function(c){c.put(e.request,cp)});return r;
   }).catch(function(){
-    return caches.match(e.request).then(function(h){return h||caches.match("/index.html")});
+    return caches.match(e.request).then(function(h){return h||caches.match("/offline.html")||caches.match("/index.html")});
   }));
 });
