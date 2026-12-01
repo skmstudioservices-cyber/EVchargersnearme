@@ -1,0 +1,108 @@
+---
+import { readFile } from "node:fs/promises";
+import path from "node:path";
+
+const root = process.cwd();
+const payload = JSON.parse(await readFile(path.join(root, "data/stations.json"), "utf8"));
+const generated = payload.generated || "not recorded";
+
+export function getStaticPaths() {
+  return (payload.stations || [])
+    .filter((station) => station.id && /^[a-z0-9._-]+$/i.test(station.id))
+    .map((station) => ({ params: { id: station.id }, props: { station } }));
+}
+
+const { station } = Astro.props;
+const base = "https://evchargersnearme.pages.dev";
+const stationName = station.name && station.name !== "EV charging station (name not mapped)" ? station.name : "Mapped EV charging point";
+const city = station.city || "India";
+const state = station.state || "";
+const operator = station.operator || station.brand || "";
+const lat = Number(station.lat);
+const lng = Number(station.lng);
+const hasCoordinates = Number.isFinite(lat) && Number.isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180;
+const meaningfulFields = ["operator", "connectors", "power_kw", "address", "access", "hours", "amenities", "price"]
+  .filter((key) => String(station[key] || "").trim()).length;
+const noindex = meaningfulFields < 2;
+const canonical = base + "/stations/" + encodeURIComponent(station.id) + "/";
+const title = stationName + " — EV charging point in " + city;
+const details = [
+  ["Operator", operator],
+  ["Connector types", station.connectors],
+  ["Power rating", station.power_kw ? station.power_kw + " kW" : ""],
+  ["Address", station.address],
+  ["Postcode", station.postcode],
+  ["Access", station.access],
+  ["Opening hours", station.hours],
+  ["Fee information", station.fee && station.fee !== "Unknown / not tagged" ? station.fee : ""],
+  ["Price", station.price],
+  ["Amenities", station.amenities]
+].filter(([, value]) => String(value || "").trim());
+const descriptionParts = [stationName, city, state, operator && "operator " + operator, station.connectors && "connector " + station.connectors, station.power_kw && station.power_kw + " kW"].filter(Boolean);
+const description = "Mapped EV charging point in " + city + (state ? ", " + state : "") + ". " + descriptionParts.join(" · ") + ". Directory snapshot only; confirm current availability, access and price with the operator.";
+const placeSchema = {
+  "@context": "https://schema.org",
+  "@type": "Place",
+  "name": stationName,
+  "description": description,
+  "url": canonical,
+  ...(hasCoordinates ? {"geo": {"@type": "GeoCoordinates", "latitude": lat, "longitude": lng}} : {}),
+  ...(operator ? {"containedInPlace": {"@type": "Organization", "name": operator}} : {})
+};
+const breadcrumbSchema = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {"@type": "ListItem", "position": 1, "name": "Home", "item": base + "/"},
+    {"@type": "ListItem", "position": 2, "name": "Charging stations", "item": base + "/stations/"},
+    {"@type": "ListItem", "position": 3, "name": stationName, "item": canonical}
+  ]
+};
+const json = (value) => JSON.stringify(value).replace(/</g, "\\u003c");
+const directions = hasCoordinates ? "https://www.google.com/maps/dir/?api=1&destination=" + lat + "," + lng : "";
+---
+<!doctype html>
+<html lang="en-IN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{title} | EV Chargers Near Me</title>
+  <meta name="description" content={description} />
+  <meta name="robots" content={noindex ? "noindex,follow" : "index,follow"} />
+  <link rel="canonical" href={canonical} />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/theme.css" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content={title} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={canonical} />
+  <meta name="twitter:card" content="summary" />
+  <script type="application/ld+json" set:html={json(placeSchema)}></script>
+  <script type="application/ld+json" set:html={json(breadcrumbSchema)}></script>
+</head>
+<body class="map-page">
+  <header class="wrap" style="display:flex;align-items:center;gap:12px;padding:14px 0">
+    <a href="/" aria-label="EV Chargers Near Me home"><img src="/favicon.svg" alt="" width="38" height="38" /></a>
+    <div><a href="/" style="font-weight:800;text-decoration:none">EV Chargers Near Me</a><div class="ev-data-note">India charging directory · OpenStreetMap data</div></div>
+  </header>
+  <main class="wrap" style="max-width:900px;padding:22px 20px">
+    <nav aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/stations/">Charging stations</a> / <span>{stationName}</span></nav>
+    <article class="card" style="margin-top:16px;padding:24px">
+      <p class="ev-data-note">{city}{state ? " · " + state : ""} · OpenStreetMap record</p>
+      <h1>{stationName}</h1>
+      {operator && <p><strong>Operator / brand:</strong> {operator}</p>}
+      <p>{description}</p>
+      <h2>Recorded station details</h2>
+      {details.length > 0 ? <dl>{details.map(([label, value]) => <div style="display:grid;grid-template-columns:minmax(130px, .7fr) 1.3fr;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)"><dt><strong>{label}</strong></dt><dd style="margin:0">{value}</dd></div>)}</dl> : <p>Additional connector, power, access and pricing details are not present in this snapshot. They have not been inferred.</p>}
+      {hasCoordinates && <p><strong>Map coordinates:</strong> {lat.toFixed(6)}, {lng.toFixed(6)}</p>}
+      <div class="map-callout__links">
+        {directions && <a class="btnp" href={directions} target="_blank" rel="noopener noreferrer">Get directions</a>}
+        <a class="btns" href={"/" + (station.city || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") + "/"}>Open city map</a>
+        <a class="btns" href="/stations/">Browse all mapped stations</a>
+      </div>
+      <p class="ev-data-note">Source: OpenStreetMap contributors (ODbL). Snapshot date: {generated}. This listing is not live charger-health or availability information. Confirm connector compatibility, access, opening hours and current price with the operator before travelling.</p>
+    </article>
+  </main>
+  <footer class="wrap site-footer"><span>EV Chargers Near Me · OpenStreetMap contributors (ODbL)</span><a href="/privacy/">Privacy</a><a href="/about/">About</a></footer>
+</body>
+</html>
