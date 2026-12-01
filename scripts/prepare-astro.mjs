@@ -91,7 +91,7 @@ function injectCityConfig(html){
  return out;
 }
 function htmlList(items){return items.map(function(x){return "<li>"+esc(x)+"</li>";}).join("");}
-function makeCityData(city,features){
+  if(!html.includes('id="ev-city-data"'))html=html.replace(/<\/body>/i,makeCityData(city,features)+"\n</body>");
  const props=features.map(function(f){return f.properties||{};});
  const names=props.filter(function(p){return p.name;}).slice(0,6);
  const operators=Array.from(new Set(props.map(function(p){return p.operator||p.brand;}).filter(Boolean))).sort().slice(0,8);
@@ -145,7 +145,7 @@ if(!home.includes('"@type":"CollectionPage"'))home=home.replace(/<\/head>/i,'<sc
 const htmlSitemapPath=path.join(PUBLIC,"sitemap","index.html");
 try{
  let htmlSitemap=await readFile(htmlSitemapPath,"utf8");
- const sitemapCityLinks=indexableCityRows.map(function(c){return '<li><a href="/'+c.slug+'/">'+esc(c.name)+' EV charging map ('+c.count.toLocaleString("en-IN")+' mapped)</a></li>';}).join("\\n");
+ const sitemapCityLinks=indexableCityRows.map(function(c){return '<li><a href="/'+c.slug+'/">'+esc(c.name)+' EV charging map ('+c.count.toLocaleString("en-IN")+' mapped)</a></li>';}).join("\n");
  htmlSitemap=htmlSitemap.replace("<!-- GENERATED:INDEXABLE-CITIES -->",sitemapCityLinks);
  await writeFile(htmlSitemapPath,htmlSitemap,"utf8");
 }catch(error){throw new Error("Could not generate HTML sitemap: "+error.message);}
@@ -176,8 +176,8 @@ for(const city of TARGETS){
   if(!html.includes('"@type":"BreadcrumbList"')){
    const pageSchema={"@context":"https://schema.org","@type":"WebPage","name":cityPageTitle,"description":cityPageDescription,"url":cityPageUrl,"inLanguage":"en-IN","isPartOf":{"@type":"WebSite","name":"EV Chargers Near Me","url":"https://evchargersnearme.pages.dev/"}};
    const breadcrumbSchema={"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://evchargersnearme.pages.dev/"},{"@type":"ListItem","position":2,"name":city.name+" EV charging stations","item":cityPageUrl}]};
-   const schemas=[pageSchema,breadcrumbSchema].map(function(v){return '<script type="application/ld+json">'+JSON.stringify(v).replace(/</g,"\\u003c")+'</script>';}).join("\\n");
-   html=html.replace(/<\\/head>/i,schemas+"\\n</head>");
+   const schemas=[pageSchema,breadcrumbSchema].map(function(v){return '<script type="application/ld+json">'+JSON.stringify(v).replace(/</g,"\\u003c")+'</script>';}).join("\n");
+   html=html.replace(/<\/head>/i,schemas+"\n</head>");
   }
   if(!html.includes('id="ev-city-data"'))html=html.replace(/<\\/body>/i,makeCityData(city,features)+"\\n</body>");
   html=injectCityConfig(html);
