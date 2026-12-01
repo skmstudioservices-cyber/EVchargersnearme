@@ -30,7 +30,7 @@ function isRedirected(p,txt){
  });
 }
 const required=[
- "index.html","mapapp.js","site.js","feedback.js","report.js","pwa.js","city-config.js",
+ "index.html","mapapp.js","site.js","feedback.js","report.js","pwa.js","city-config.js","city-directory.js",
  "theme.css","manifest.webmanifest","data/city-targets.json","data/manifest.json",
  "guides/60kw-ev-charger-near-me/index.html","guides/ac-charging-station-near-me/index.html"
 ];
@@ -80,7 +80,7 @@ await writeFile(path.join(DIST,"sitemap.xml"),sitemap,"utf8");
 let robots=await readFile(path.join(DIST,"robots.txt"),"utf8").catch(function(){return "User-agent: *\nAllow: /\n";});
 robots=robots.replace(/^Sitemap:\s*.*$/gmi,"").trimEnd()+"\nSitemap: "+ORIGIN+"/sitemap.xml\n";
 await writeFile(path.join(DIST,"robots.txt"),robots,"utf8");
-for(const name of ["mapapp.js","site.js","feedback.js","report.js","pwa.js","city-config.js","theme.js","kwmap.js"]){
+for(const name of ["mapapp.js","site.js","feedback.js","report.js","pwa.js","city-config.js","city-directory.js","theme.js","kwmap.js"]){
  const file=path.join(DIST,name);
  if(await exists(file)){
   const result=spawnSync(process.execPath,["--check",file],{encoding:"utf8"});
