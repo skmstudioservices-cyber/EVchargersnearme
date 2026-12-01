@@ -40,10 +40,10 @@ jobs:
           cat > smoke.mjs <<'JSEOF'
           import { chromium } from 'playwright';
           const base = 'https://astro-component-migration.evchargersnearme.pages.dev';
-          const routes = ['/', '/bengaluru/', '/delhi/', '/guides/', '/guides/60kw-ev-charger-near-me/', '/guides/ac-charging-station-near-me/', '/privacy/', '/about/', '/sitemap.xml', '/robots.txt', '/manifest.webmanifest', '/data/manifest.json', '/mapapp.js', '/theme.css', '/intent.js', '/sw.js', '/highway-ev-charging-stations-in-india/', '/ev-charging-networks-in-india/'];
+          const routes = ['/', '/stations/', '/data/stations.json', '/bengaluru/', '/delhi/', '/guides/', '/guides/60kw-ev-charger-near-me/', '/guides/ac-charging-station-near-me/', '/privacy/', '/about/', '/sitemap.xml', '/robots.txt', '/manifest.webmanifest', '/data/manifest.json', '/mapapp.js', '/theme.css', '/intent.js', '/sw.js', '/highway-ev-charging-stations-in-india/', '/ev-charging-networks-in-india/'];
           async function ready(url) {
             for (let i=0;i<30;i++) {
-              try { const r=await fetch(url,{redirect:'follow'}); if(r.ok) return r; } catch {}
+              try { const separator=url.includes('?')?'&':'?'; const r=await fetch(url+separator+'smoke='+Date.now(),{redirect:'follow',cache:'no-store'}); if(r.ok) return r; } catch {}
               await new Promise(resolve=>setTimeout(resolve,5000));
             }
             throw new Error('Preview not ready: '+url);
@@ -68,7 +68,7 @@ jobs:
           const page=await browser.newPage({viewport:{width:390,height:844}});
           const errors=[];
           page.on('pageerror',e=>errors.push(String(e)));
-          await page.goto(base+'/',{waitUntil:'domcontentloaded',timeout:60000});
+          await page.goto(base+'/?smoke='+Date.now(),{waitUntil:'domcontentloaded',timeout:60000});
           await page.waitForTimeout(14000);
           const mobile=await page.evaluate(()=>({width:document.documentElement.clientWidth,scrollWidth:document.documentElement.scrollWidth,mapHeight:document.querySelector('#map')?.getBoundingClientRect().height||0,leaflet:!!document.querySelector('#map.leaflet-container'),cornerOpen:document.querySelector('#cornerCluster')?.classList.contains('open'),cornerActions:['cbMapTheme','cbFav','cbReport','cbFeedback','cbTheme'].every(id=>!!document.getElementById(id)),cityBrowser:!!document.querySelector('#chipsBlock'),bottomTabs:!!document.querySelector('#pwaTabs'),intentPrompt:!!document.querySelector('#ev-intent-card'),cornerCollapsedForPrompt:!document.querySelector('#cornerCluster')?.classList.contains('open')}));
           await page.screenshot({path:'preview-mobile.png',fullPage:true});
@@ -76,9 +76,9 @@ jobs:
           if(!pwa.manifest||!pwa.serviceWorker) throw new Error('PWA manifest or service worker is unavailable: '+JSON.stringify(pwa));
           await page.waitForFunction(()=>!!navigator.serviceWorker.controller,{timeout:30000});
           await page.context().setOffline(true);
-          const offlineProbe=await page.evaluate(async()=>{const r=await fetch('/__offline_test__');return {status:r.status,text:await r.text()};});
+          const offlineProbe=await page.evaluate(async()=>{const r=await fetch('/__offline_test__.html');return {status:r.status,text:await r.text()};});
           await page.context().setOffline(false);
-          if(!offlineProbe.text.includes('You’re offline')) throw new Error('Offline fallback was not served: '+JSON.stringify(offlineProbe));
+          if(!offlineProbe.text.includes("You're offline")) throw new Error('Offline fallback was not served: '+JSON.stringify(offlineProbe));
           if(mobile.scrollWidth-mobile.width>1) throw new Error('Mobile horizontal overflow: '+JSON.stringify(mobile));
           if(mobile.mapHeight<250) throw new Error('Map too short on mobile: '+JSON.stringify(mobile));
           if(!mobile.cornerActions||!mobile.cityBrowser||!mobile.bottomTabs||!mobile.intentPrompt||!mobile.cornerCollapsedForPrompt) throw new Error('Expected onboarding/navigation controls missing: '+JSON.stringify(mobile));
@@ -98,6 +98,19 @@ jobs:
           await page.reload({waitUntil:'domcontentloaded'});
           await page.waitForTimeout(5000);
           await page.screenshot({path:'preview-desktop.png',fullPage:true});
+          const stationContext=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:'block'});
+          const stationPage=await stationContext.newPage();
+          await stationPage.route('**/data/stations.json',route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({generated:'2026-12-01',count:1,stations:[{name:'<img src=x onerror=alert(1)>',city:'Delhi',state:'Delhi',operator:'Statiq',connectors:'CCS2',power_kw:60,lat:28.6139,lng:77.209}]})}));
+          await stationPage.goto(base+'/stations/?smoke='+Date.now(),{waitUntil:'domcontentloaded'});
+          await stationPage.waitForSelector('#grid .station-card');
+          const safeDirectory=await stationPage.evaluate(()=>({cards:document.querySelectorAll('#grid .station-card').length,images:document.querySelectorAll('#grid img').length,title:document.querySelector('#grid h2')?.textContent||'',overflow:document.documentElement.scrollWidth-document.documentElement.clientWidth}));
+          if(safeDirectory.cards!==1||safeDirectory.images!==0||!safeDirectory.title.includes('<img src=x onerror=alert(1)>')||safeDirectory.overflow>1) throw new Error('Station directory rendering or mobile layout failed: '+JSON.stringify(safeDirectory));
+          await stationPage.locator('#q').fill('Statiq');
+          if(await stationPage.locator('#grid .station-card').count()!==1) throw new Error('Station operator search did not work');
+          await stationPage.locator('#q').fill('not-a-real-station');
+          if(await stationPage.locator('#grid .station-card').count()!==0) throw new Error('Station search did not filter results');
+          await stationContext.close();
+
           if(errors.length) throw new Error('Browser page errors: '+errors.slice(0,5).join(' | '));
           console.log(JSON.stringify({result:'PASS',routes:results,mobile,browserErrors:errors.length},null,2));
           await browser.close();
