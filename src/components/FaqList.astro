@@ -1,0 +1,7 @@
+---
+const { faqs = [] } = Astro.props;
+---
+<section id="faqs" class="guide-section mt-8">
+  <h2>Common questions</h2>
+  {faqs.map((faq) => <details><summary>{faq.q}</summary><p>{faq.a}</p></details>)}
+</section>
