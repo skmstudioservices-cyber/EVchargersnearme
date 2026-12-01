@@ -482,6 +482,16 @@ if(!EMBED){
    and a "newly added - N confirmations needed" badge. */
 function confirmNeeded(){var S=window.SITE||{};return (S.confirmations&&S.confirmations.visitor)||75;}
 function openSuggest(lat,lon){
+  if(lat==null||lon==null){
+    if(map&&map.getContainer){
+      map._adding=true;
+      var hint=document.getElementById("addhint");
+      if(hint){hint.textContent="Tap the exact charger location on the map to continue.";hint.style.display="block";}
+      map.getContainer().style.cursor="crosshair";
+      if(typeof toast==="function")toast("Tap the exact charger location on the map");
+    }
+    return;
+  }
   if(window.openEVChargerReport){window.openEVChargerReport({lat:lat,lon:lon,report_type:"new_station"});return;}
   var dp=(lat!=null&&lon!=null)?(getDigiPin(lat,lon)||"outside-range"):"";
   if(document.getElementById("sugx"))return;
