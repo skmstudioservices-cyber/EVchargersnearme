@@ -46,8 +46,7 @@ const placeSchema = {
   "name": stationName,
   "description": description,
   "url": canonical,
-  ...(hasCoordinates ? {"geo": {"@type": "GeoCoordinates", "latitude": lat, "longitude": lng}} : {}),
-  ...(operator ? {"containedInPlace": {"@type": "Organization", "name": operator}} : {})
+  ...(hasCoordinates ? {"geo": {"@type": "GeoCoordinates", "latitude": lat, "longitude": lng}} : {})
 };
 const breadcrumbSchema = {
   "@context": "https://schema.org",
