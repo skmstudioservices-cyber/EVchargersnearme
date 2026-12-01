@@ -1,0 +1,7 @@
+---
+const { sections = [] } = Astro.props;
+---
+<nav aria-label="On this page" class="card guide-toc">
+  <h2>On this page</h2>
+  <ol>{sections.map((section) => <li><a href={"#" + section.id}>{section.heading}</a></li>)}<li><a href="#faqs">Common questions</a></li></ol>
+</nav>
