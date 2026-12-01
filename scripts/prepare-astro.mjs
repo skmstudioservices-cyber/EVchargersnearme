@@ -1,0 +1,164 @@
+import { cp, mkdir, readFile, readdir, rm, stat, writeFile } from "node:fs/promises";
+import path from "node:path";
+
+const ROOT=process.cwd();
+const PUBLIC=path.join(ROOT,"astro-public");
+const TARGETS=JSON.parse(await readFile(path.join(ROOT,"data/city-targets.json"),"utf8")).cities;
+const MANIFEST=JSON.parse(await readFile(path.join(ROOT,"data/manifest.json"),"utf8").catch(function(){return '{"cities":{},"total_features":0}';}));
+const CITIES=MANIFEST.cities||{};
+const NATIONAL=JSON.parse(await readFile(path.join(ROOT,"data/national-stats.json"),"utf8"));
+if(!Array.isArray(TARGETS)||TARGETS.length!==43)throw new Error("Expected exactly 43 city targets.");
+
+await rm(PUBLIC,{recursive:true,force:true});
+await mkdir(PUBLIC,{recursive:true});
+const ignoreDirs=new Set([".git",".github","node_modules","dist","astro-public",".astro","src","scripts","supabase","coverage","tests",".vercel"]);
+const ignoreFiles=new Set(["index.html","package.json","package-lock.json","pnpm-lock.yaml","yarn.lock","astro.config.mjs",".nvmrc",".node-version",".gitignore","README.md","STRUCTURE.md","BLOCKS.md"]);
+async function copyTree(src,dst,top){
+ await mkdir(dst,{recursive:true});
+ for(const item of await readdir(src,{withFileTypes:true})){
+  const from=path.join(src,item.name),to=path.join(dst,item.name);
+  if(item.isDirectory()){
+   if(ignoreDirs.has(item.name))continue;
+   if(item.name.startsWith(".")&&item.name!==".well-known")continue;
+   await copyTree(from,to,false);
+  }else if(item.isFile()){
+   if(top&&ignoreFiles.has(item.name))continue;
+   if(top&&item.name.startsWith("."))continue;
+   if(/\.(py|log|bak|tmp)$/i.test(item.name))continue;
+   await cp(from,to);
+  }
+ }
+}
+await copyTree(ROOT,PUBLIC,true);
+
+const publicData=path.join(PUBLIC,"data");
+await mkdir(publicData,{recursive:true});
+for(const city of TARGETS){
+ const file=path.join(publicData,city.slug+".json");
+ try{
+  const data=JSON.parse(await readFile(file,"utf8"));
+  if(data.type!=="FeatureCollection"||!Array.isArray(data.features))throw new Error("Invalid GeoJSON");
+ }catch{
+  await writeFile(file,JSON.stringify({type:"FeatureCollection",name:city.name,features:[]} ),"utf8");
+ }
+}
+function esc(s){
+ return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});
+}
+function quote(s){return JSON.stringify(s).replace(/</g,"\\u003c");}
+const cityRows=TARGETS.map(function(city){
+ const m=CITIES[city.slug]||{};
+ return {slug:city.slug,name:city.name,state:city.state,lat:city.lat,lon:city.lon,count:Number(m.n||0),stats:m.stats||{}};
+});
+const cityMap={};
+cityRows.forEach(function(c){cityMap[c.slug]={name:c.name,state:c.state,lat:c.lat,lon:c.lon,count:c.count};});
+const filters=[
+ {k:"power60",l:"60 kW+ tagged",t:"Number(String(p.maxpower||p.max_power||p['output:power']||p['charging_station:output']||'').replace(/[^0-9.]/g,'')) >= 60"},
+ {k:"power120",l:"120 kW+ tagged",t:"Number(String(p.maxpower||p.max_power||p['output:power']||p['charging_station:output']||'').replace(/[^0-9.]/g,'')) >= 120"}
+];
+const popup=[
+ {k:"maxpower",l:"Maximum power (tagged)"},{k:"max_power",l:"Maximum power (tagged)"},
+ {k:"output:power",l:"Power output (tagged)"},{k:"socket:type2_combo",l:"CCS2 (tagged)"},
+ {k:"socket:type2",l:"Type 2 (tagged)"},{k:"socket:chademo",l:"CHAdeMO (tagged)"},
+ {k:"opening_hours",l:"Opening hours (tagged)"},{k:"fee",l:"Fee information (tagged)"}
+];
+const meta={generated:MANIFEST.generated||null,source:"OpenStreetMap",license:"ODbL-1.0",total_features:Number(MANIFEST.total_features||0),target_city_count:43,city_count_with_points:Number(MANIFEST.city_count_with_points||0),note:MANIFEST.data_note||"Directory snapshot, not live charger availability."};
+const cityConfig=[
+ "/* Generated from data/city-targets.json and data/manifest.json. */",
+ "(function(){",
+ "var cities="+quote(cityMap)+";",
+ "window.EV_CITY_INDEX="+quote(cityRows)+";",
+ "window.EV_DATASET_META="+quote(meta)+";",
+ "if(window.CFG){",
+ "window.CFG.cities=Object.assign({},window.CFG.cities||{},cities);",
+ "window.CFG.filters=window.CFG.filters||[];",
+ quote(filters)+".forEach(function(f){if(!window.CFG.filters.some(function(x){return x.k===f.k;}))window.CFG.filters.push(f);});",
+ "window.CFG.popup=window.CFG.popup||[];",
+ quote(popup)+".forEach(function(f){if(!window.CFG.popup.some(function(x){return x.k===f.k;}))window.CFG.popup.push(f);});",
+ 'window.CFG.poiname="charging station";',
+ "}",
+ "})();"
+].join("\n");
+await writeFile(path.join(PUBLIC,"city-config.js"),cityConfig,"utf8");
+
+function injectCityConfig(html){
+ if(html.includes('src="/city-config.js"'))return html;
+ return html.replace(/(<script\b[^>]*src=["']\/mapapp\.js["'][^>]*><\/script>)/i,'<script src="/city-config.js"></script>\n$1');
+}
+function htmlList(items){return items.map(function(x){return "<li>"+esc(x)+"</li>";}).join("");}
+function makeCityData(city,features){
+ const props=features.map(function(f){return f.properties||{};});
+ const names=props.filter(function(p){return p.name;}).slice(0,6);
+ const operators=Array.from(new Set(props.map(function(p){return p.operator||p.brand;}).filter(Boolean))).sort().slice(0,8);
+ const connectors=Array.from(new Set(props.flatMap(function(p){return Object.keys(p).filter(function(k){return k.indexOf("socket:")===0&&p[k]&&p[k]!=="no";}).map(function(k){return k.replace("socket:","").toUpperCase();});}))).sort();
+ const areas=Array.from(new Set(props.flatMap(function(p){return [p["addr:suburb"],p["addr:neighbourhood"],p["addr:district"],p["addr:city"]];}).filter(Boolean))).sort().slice(0,12);
+ const power=props.filter(function(p){return p.maxpower||p.max_power||p["output:power"]||p["charging_station:output"];}).length;
+ const named=props.filter(function(p){return p.name;}).length;
+ const count=features.length;
+ const parts=[
+  '<section class="ev-city-data card" id="ev-city-data">',
+  '<h2>'+esc(city.name)+' EV charging data snapshot</h2>',
+  '<p>The map currently contains <strong>'+count.toLocaleString("en-IN")+' OpenStreetMap charging-station points</strong> in the '+esc(city.name)+' search area. This is a community-mapped directory snapshot, not a live count of working or available chargers.</p>',
+  '<div class="ev-city-stats"><div><b>'+count.toLocaleString("en-IN")+'</b><span>mapped points</span></div><div><b>'+named.toLocaleString("en-IN")+'</b><span>with a name tag</span></div><div><b>'+operators.length.toLocaleString("en-IN")+'</b><span>operator/brand labels shown</span></div><div><b>'+power.toLocaleString("en-IN")+'</b><span>with power details tagged</span></div></div>',
+  '<h3>Connector details</h3><p>'+(connectors.length?connectors.map(esc).join(", "):"Connector tags are not available for this city snapshot. Confirm the connector with the operator before travelling.")+'</p>',
+  operators.length?'<h3>Operator or brand labels in mapped records</h3><ul>'+htmlList(operators)+'</ul>':'',
+  areas.length?'<h3>Areas represented by address tags</h3><p>'+areas.map(esc).join(", ")+'</p>':'<p>Street and neighbourhood tags are incomplete in this snapshot. Use the map pin and confirm the exact address with the operator.</p>',
+  names.length?'<h3>Named locations found in source data</h3><ul>'+names.map(function(p){return "<li>"+esc(p.name)+(p.operator?" — "+esc(p.operator):"")+"</li>";}).join("")+'</ul>':'',
+  '<h3>How to use this city map</h3><ol><li>Search by locality, station name or operator where those details are recorded.</li><li>Filter by connector or kW only when that specification is present in source data.</li><li>Open a pin to inspect its recorded operator, connector, hours and fee details where available.</li><li>Confirm current status, access and pricing with the operator before making a dedicated trip.</li></ol>',
+  '<p class="ev-data-note">Source: OpenStreetMap contributors, ODbL. '+(MANIFEST.generated?"Snapshot refreshed "+esc(MANIFEST.generated)+".":"Refresh date not available.")+' Blank fields mean “not recorded”, not “not supported”.</p>',
+  '</section>'
+ ];
+ return parts.join("\n");
+}
+
+// Update the homepage title/description, city directory and data note without deleting
+// existing feature blocks, map controls, search controls, or guide content.
+const homePath=path.join(ROOT,"index.html");
+let home=await readFile(homePath,"utf8");
+home=home.replace(/<title>[^<]*<\/title>/i,'<title>EV Chargers Near Me — India EV Charging Map for 43 Cities</title>');
+home=home.replace(/<meta name="description" content="[^"]*">/i,'<meta name="description" content="Find EV charging stations near you across 43 Indian city areas. Explore mapped locations, filter by connector and tagged charging power, and submit corrections for review.">');
+home=home.replace(/<meta property="og:title" content="[^"]*">/i,'<meta property="og:title" content="EV Chargers Near Me — India EV Charging Map for 43 Cities">');
+home=home.replace(/<meta property="og:description" content="[^"]*">/i,'<meta property="og:description" content="Search mapped EV charging locations across 43 Indian city areas, compare tagged connector details and use DIGIPIN directions.">');
+home=home.replace(/"description":"[^"]*"/,'\"description\":\"OpenStreetMap-based directory of EV charging locations across 43 Indian city areas, with connector information and on-map route links.\"');
+home=home.replace(/<p>Every mapped charger on one map[^<]*<\/p>/,'<p>Search mapped EV charging locations across 43 Indian city areas. Filter by recorded connector and power details, open a route and send a correction for review. This directory is not a live charger-status feed.</p>');
+const cityLinks=cityRows.map(function(c){
+ const suffix=c.count?" — "+c.count.toLocaleString("en-IN")+" mapped":" — coverage pending";
+ return '<a href="/'+c.slug+'/">'+esc(c.name)+suffix+'</a>';
+}).join("");
+const cityBlock='<div class="cities ev-cities" data-city-directory>'+cityLinks+'</div>';
+home=home.replace(/<div class="cities">[\s\S]*?<\/div>/,cityBlock);
+const aboutText='<p>This directory uses OpenStreetMap data across 43 target city areas. Map points are a community-maintained snapshot, not a live charger-health feed. Connector, power, hours and fee details appear only when they are present in the source tags. Missing fields mean “not recorded”, not “not available”. Report a correction or missing charger using the map button; public submissions remain pending until reviewed.</p>';
+home=home.replace(/<div id="block-about-this-data"[\s\S]*?<\/div>\s*<!-- \/BLOCK:CARD-about-this-data -->/,'<div id="block-about-this-data" class="card"><h2 id="block-about-this-data-h2">📊 About this data</h2>'+aboutText+'</div>\n<!-- /BLOCK:CARD-about-this-data -->');
+const stats=NATIONAL.metrics||[];
+const fmt=function(n){return Number(n).toLocaleString("en-IN");};
+const statsBlock='<section class="card ev-national-context" id="india-charging-context"><h2>India EV charging infrastructure — government-reported figures</h2><p>These national figures provide context; they are not a live count of map pins or working chargers.</p><div class="ev-national-grid">'+stats.map(function(x){return '<div class="ev-national-stat"><b>'+fmt(x.value)+'</b><span>'+esc(x.label)+'</span><small>As of '+esc(x.as_of)+' · '+esc(x.unit)+'</small></div>';}).join("")+'</div><p class="ev-data-note">Source: Ministry of Heavy Industries / Press Information Bureau, dated releases. A public charging-station location and an installed charger unit are different measures. The fast-charger station count is a subset of the public-station total.</p></section>';
+if(!home.includes('id="india-charging-context"'))home=home.replace(/<!-- BLOCK:CARD-popular-guides -->/,statsBlock+'\n<!-- BLOCK:CARD-popular-guides -->');
+const guideLinks='<a href="/guides/60kw-ev-charger-near-me/" class="btns">60 kW EV chargers near me</a><a href="/guides/ac-charging-station-near-me/" class="btns">AC charging stations near me</a>';
+home=home.replace(/<div class="guidebar">/, '<div class="guidebar">'+guideLinks);
+home=injectCityConfig(home);
+await writeFile(homePath,home,"utf8");
+
+// Keep existing city URLs. Add a unique, data-backed city block to each old page.
+let legacyCityPages=0;
+for(const city of TARGETS){
+ const source=path.join(ROOT,city.slug,"index.html");
+ try{
+  await stat(source);
+  const target=path.join(PUBLIC,city.slug,"index.html");
+  let html=await readFile(target,"utf8");
+  const features=JSON.parse(await readFile(path.join(ROOT,"data",city.slug+".json"),"utf8").catch(function(){return '{"features":[]}';})).features||[];
+  if(!html.includes('id="ev-city-data"'))html=html.replace(/<\/body>/i,makeCityData(city,features)+"\n</body>");
+  html=injectCityConfig(html);
+  await writeFile(target,html,"utf8");
+  legacyCityPages++;
+ }catch{}
+}
+let css="";
+try{css=await readFile(path.join(PUBLIC,"theme.css"),"utf8");}catch{}
+css += "\n.ev-city-data{margin:28px auto;max-width:1080px;padding:22px}.ev-city-data h2{font-size:1.4rem;margin:0 0 10px}.ev-city-data h3{font-size:1rem;margin:18px 0 7px}.ev-city-data p,.ev-city-data li{line-height:1.7}.ev-city-stats,.ev-national-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:18px 0}.ev-city-stats>div,.ev-national-stat{padding:12px;border:1px solid var(--line);border-radius:12px;display:flex;flex-direction:column}.ev-city-stats b,.ev-national-stat b{font-size:1.35rem;font-variant-numeric:tabular-nums}.ev-city-stats span,.ev-national-stat span,.ev-national-stat small,.ev-data-note{font-size:.78rem;color:var(--muted)}.ev-cities{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:8px}.ev-cities a{padding:8px 10px;border:1px solid var(--line);border-radius:9px;text-decoration:none}.ev-cities a:hover{border-color:var(--ac)}@media(max-width:680px){.ev-city-stats,.ev-national-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}\n";
+await writeFile(path.join(PUBLIC,"theme.css"),css,"utf8");
+console.log(JSON.stringify({
+ prepared:true,targetCities:TARGETS.length,legacyCityPages:legacyCityPages,
+ astroCityPages:TARGETS.length-legacyCityPages,totalOsmFeatures:Number(MANIFEST.total_features||0),
+ citiesWithPoints:Number(MANIFEST.city_count_with_points||0),publicAssetsPreserved:true
+}));
