@@ -288,3 +288,5 @@ img,svg,canvas{max-width:100%}
 .ev-report-success p{line-height:1.65;color:var(--muted,#667085)}
 .ev-report-pin{display:block;width:100%;margin-top:7px;border:1px solid #0f8d70;background:#ecfdf5;color:#075e4a;border-radius:8px;padding:8px;font-weight:700;cursor:pointer}
 @media(max-width:480px){.ev-report-card{padding:15px;border-radius:18px}.ev-report-row{grid-template-columns:1fr}.ev-report-checks{grid-template-columns:1fr 1fr}}
+
+.ev-city-search{display:block;max-width:420px;margin:12px 0;font-size:.84rem;font-weight:700}.ev-city-search input{display:block;width:100%;margin-top:6px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:inherit}
