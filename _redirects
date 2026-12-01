@@ -73,7 +73,6 @@
 /dc-charging-stations-near-me/  /stations/  301
 /dc-fast-charger-near-me/  /stations/  301
 /dc-fast-chargers-near-me/  /stations/  301
-/dc-fast-charging-stations-near-me/  /stations/  301
 /dc-ev-charging-station-near-me/  /stations/  301
 /fast-car-charger-near-me/  /stations/  301
 /fast-car-chargers-near-me/  /stations/  301
@@ -164,7 +163,6 @@
 /free-ev-car-charging-stations-near-me/  /stations/  301
 /free-ev-charger-near-me/  /stations/  301
 /free-ev-charging-points-near-me/  /stations/  301
-/free-ev-charging-stations-near-me/  /stations/  301
 /free-charge-station-near-me/  /stations/  301
 /cheap-ev-charging-near-me/  /stations/  301
 /cheapest-ev-charging-stations/  /stations/  301
@@ -207,8 +205,5 @@
 /statiq/  /stations/  301
 /chargezone/  /stations/  301
 /jio-bp-pulse/  /stations/  301
-/ev-charging-cost-in-india/  /stations/  301
-/highway-ev-charging-stations-in-india/  /stations/  301
 /accessible-ev-charging-india/  /stations/  301
-/battery-swapping-stations-near-me/  /stations/  301
 /admin/  /  301
