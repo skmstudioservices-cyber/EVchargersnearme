@@ -1,85 +1,146 @@
 <!doctype html>
-<html lang="en">
+<html lang="en-IN">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>EV charging stations in India — full list by city</title>
-<meta name="description" content="Browse 293 public EV charging stations across India — operator, connector types, power, price and one-tap directions.">
-<link rel="canonical" href="https://myevchargersnearme.pages.dev/stations/">
+<title>EV Charging Stations in India | Mapped Directory</title>
+<meta name="description" content="Search mapped EV charging locations in India by city, operator, connector and state. See recorded details and get directions; confirm live availability with the charging network.">
 <meta name="robots" content="index,follow">
-<style>
-:root{--ink:#0f172a;--mut:#64748b;--line:#e7ebf0;--card:#fff;--bg:#f7f8fa;--ac:#10B981;--acd:#0e9f6e}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
-a{color:inherit;text-decoration:none}
-.wrap{max-width:1120px;margin:auto;padding:20px}
-header.top{background:#0f172a;color:#e6ebf3;padding:16px 20px}.top a{color:#cbd5e1}.top b{color:#fff}
-h1{font-size:26px;letter-spacing:-.02em;margin:14px 0 4px}.sub{color:var(--mut);margin:0 0 18px;font-size:14px}
-.controls{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
-.controls input,.controls select{border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit;background:#fff;min-width:200px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:8px;transition:.15s}
-.card:hover{box-shadow:0 6px 20px rgba(15,23,42,.08);transform:translateY(-1px)}
-.card h2{font-size:15px;margin:0;line-height:1.3}
-.meta{font-size:12.5px;color:var(--mut)}
-.tags{display:flex;gap:6px;flex-wrap:wrap}
-.tag{background:#ecfdf5;color:#065f46;border-radius:999px;padding:2px 9px;font-size:11px;font-weight:600}
-.tag.g{background:#f1f5f9;color:#334155}
-.row{display:flex;gap:8px;margin-top:auto;padding-top:8px}
-.btn{flex:1;text-align:center;border-radius:9px;padding:9px 10px;font-size:12.5px;font-weight:600;border:1px solid var(--line)}
-.btn.p{background:var(--ac);color:#fff;border-color:var(--ac)}.btn.p:hover{background:var(--acd)}
-.btn.s{background:#fff}
-.count{color:var(--mut);font-size:13px;margin-bottom:8px}
-@media(max-width:520px){.wrap{padding:14px}.controls input,.controls select{min-width:0;width:100%}}
-</style>
+<link rel="canonical" href="https://evchargersnearme.pages.dev/stations/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="EV Charging Stations in India | Mapped Directory">
+<meta property="og:description" content="Search mapped EV charging locations by city, operator, connector and state.">
+<meta property="og:url" content="https://evchargersnearme.pages.dev/stations/">
+<meta property="og:image" content="https://evchargersnearme.pages.dev/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0F172A">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/theme.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"CollectionPage","name":"EV Charging Stations in India","description":"A searchable directory of mapped EV charging locations with recorded operator, connector, power and access details.","url":"https://evchargersnearme.pages.dev/stations/","isPartOf":{"@type":"WebSite","name":"EV Chargers Near Me","url":"https://evchargersnearme.pages.dev/"},"about":{"@type":"Thing","name":"Public electric vehicle charging locations in India"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://evchargersnearme.pages.dev/"},{"@type":"ListItem","position":2,"name":"Charging station directory","item":"https://evchargersnearme.pages.dev/stations/"}]}</script>
 </head>
-<body>
-<header class="top"><a href="/">← myevchargersnearme</a> <b>· Full station list</b></header>
-<div class="wrap">
-  <h1>EV charging stations in India</h1>
-  <p class="sub">Public charging stations with operator, connector types, power and one-tap directions. Data: OpenStreetMap + PIB state totals.</p>
-  <div class="controls">
-    <input id="q" type="search" placeholder="Search operator, city, address…" aria-label="Search stations">
-    <select id="state" aria-label="Filter by state"><option value="">All states</option></select>
-  </div>
-  <div class="count" id="count">Loading…</div>
-  <div class="grid" id="grid"></div>
-</div>
-<script>
-const slug = (s) => (s||'').toLowerCase().trim().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
-let ALL = [];
-function card(s){
-  const city = slug(s.city), dir = `https://www.google.com/maps/dir/?api=1&destination=${s.lat},${s.lng}`;
-  const tags = [];
-  if (s.connectors) tags.push(`<span class="tag">${s.connectors}</span>`);
-  if (s.power_kw) tags.push(`<span class="tag g">${s.power_kw} kW</span>`);
-  if (s.access) tags.push(`<span class="tag g">${s.access}</span>`);
-  return `<article class="card">
-    <h2><a href="/${city}/">${s.name}</a></h2>
-    <div class="meta">${[s.operator, [s.city,s.state].filter(Boolean).join(', ')].filter(Boolean).join(' · ')}</div>
-    ${s.address?`<div class="meta">${s.address}</div>`:''}
-    <div class="tags">${tags.join('')}</div>
-    <div class="row">
-      <a class="btn s" href="/${city}/">City guide</a>
-      <a class="btn p" href="${dir}" target="_blank" rel="noopener">Directions →</a>
+<body class="text-page">
+<header id="block-header"><div class="wrap">
+  <a href="/" aria-label="EV Chargers Near Me home"><img class="brandlogo" src="/favicon.svg" alt="" width="40" height="40"></a>
+  <div><b>EV Chargers Near Me</b><small>SKM Studio Network · mapped charging locations</small></div>
+  <nav class="station-topnav" aria-label="Main navigation"><a href="/">Map</a><a href="/ev-charging-networks-in-india/">Networks</a><a href="/highway-ev-charging-stations-in-india/">Highway guide</a></nav>
+</div></header>
+<main class="wrap stations-page" id="main">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> &rsaquo; Charging station directory</nav>
+  <section class="card stations-intro">
+    <p class="updated">Searchable directory</p>
+    <h1>EV charging stations in India</h1>
+    <p class="lead">Search mapped charging locations by city, operator, connector or state. Open a city guide or get directions to the recorded coordinates.</p>
+    <p class="station-data-note" id="snapshot-note">Loading the directory snapshot…</p>
+    <p class="station-caveat">This is a mapped directory, not a complete national inventory or a live charger-status feed. Names, connector details, fees and access notes can be missing or outdated. Check the operator's app before setting out.</p>
+  </section>
+  <section class="card" aria-labelledby="station-search-heading">
+    <h2 id="station-search-heading">Find a charging location</h2>
+    <div class="station-toolbar">
+      <label>Search<input id="q" type="search" placeholder="Operator, station, city or address" autocomplete="off"></label>
+      <label>State<select id="state"><option value="">All states</option></select></label>
+      <label>Network<select id="network"><option value="">All operators</option></select></label>
+      <label>Connector<select id="connector"><option value="">All connectors</option></select></label>
+      <button class="btns station-reset" id="reset" type="button">Clear filters</button>
     </div>
-  </article>`;
-}
-function render(){
-  const q = document.getElementById('q').value.toLowerCase().trim();
-  const st = document.getElementById('state').value;
-  const list = ALL.filter(s => (!st || s.state===st) && (!q || `${s.name} ${s.operator} ${s.city} ${s.address}`.toLowerCase().includes(q)));
-  document.getElementById('count').textContent = `${list.length} of ${ALL.length} stations`;
-  document.getElementById('grid').innerHTML = list.map(card).join('');
-}
-fetch('/data/stations.json').then(r=>r.json()).then(d=>{
-  ALL = (d.stations||[]).sort((a,b)=>(a.state||'').localeCompare(b.state||'')||(a.city||'').localeCompare(b.city||''));
-  const states=[...new Set(ALL.map(s=>s.state).filter(Boolean))].sort();
-  document.getElementById('state').innerHTML = '<option value="">All states</option>'+states.map(s=>`<option>${s}</option>`).join('');
-  render();
-}).catch(()=>{document.getElementById('count').textContent='Could not load station data.';});
-document.getElementById('q').addEventListener('input',render);
-document.getElementById('state').addEventListener('change',render);
+    <p class="updated" id="count" aria-live="polite">Loading mapped locations…</p>
+    <div class="station-grid" id="grid" aria-live="polite"></div>
+    <p class="station-empty" id="empty" hidden>No locations match these filters. Try another city, operator or connector.</p>
+    <p class="station-empty" id="load-error" hidden>The directory could not be loaded. Open the <a href="/">interactive map</a> instead.</p>
+  </section>
+  <section class="card">
+    <h2>How to use this directory</h2>
+    <ol>
+      <li>Search for a city, operator or station name, or narrow the list by state and connector.</li>
+      <li>Open the city guide for the mapped area, or use directions to reach the saved coordinates.</li>
+      <li>Confirm the connector, opening hours, access rules, price and live availability in the operator's app before travelling.</li>
+    </ol>
+  </section>
+  <section class="card">
+    <h2>About the station data</h2>
+    <p>Records are compiled from OpenStreetMap and community-maintained map data. OpenStreetMap contributors retain their rights under the <a href="https://www.openstreetmap.org/copyright">Open Database License</a>. The directory snapshot and the interactive city map are separate datasets, so their counts can differ.</p>
+    <p>A blank field means the information was not recorded; it does not mean the charger lacks that feature. A mapped point is not proof that the charger is working, public, free or accessible today.</p>
+    <div class="guidebar"><a class="btnp" href="/">Open the interactive map</a><a class="btns" href="/guides/ac-charging-station-near-me/">AC charging guide</a><a class="btns" href="/guides/60kw-ev-charger-near-me/">60 kW charging guide</a></div>
+  </section>
+</main>
+<footer id="block-footer">EV Chargers Near Me · An SKM Studio Network project · Map data &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> (ODbL) · <a href="/privacy/">Privacy</a> · <a href="/about/">About</a></footer>
+<script>
+(function(){
+  "use strict";
+  const $=id=>document.getElementById(id);
+  const fields=["q","state","network","connector"];
+  let ALL=[];
+  function slug(value){return String(value||"").toLowerCase().trim().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"");}
+  function clean(value){return String(value==null?"":value).trim();}
+  function make(tag,className,value){const node=document.createElement(tag);if(className)node.className=className;if(value!=null)node.textContent=value;return node;}
+  function option(select,value,label){const item=document.createElement("option");item.value=value;item.textContent=label;select.appendChild(item);}
+  function unique(values){return [...new Set(values.map(clean).filter(Boolean))].sort((a,b)=>a.localeCompare(b));}
+  function addDetail(parent,label,value){
+    value=clean(value);if(!value)return;
+    const line=make("p","station-card-detail");
+    line.append(make("b","",label+": "),document.createTextNode(value));
+    parent.appendChild(line);
+  }
+  function stationCard(s){
+    const article=make("article","station-card");
+    const title=clean(s.name)||"Unnamed mapped charging location";
+    const heading=make("h2");
+    const citySlug=slug(s.city);
+    if(citySlug){const cityLink=make("a","",title);cityLink.href="/"+citySlug+"/";heading.appendChild(cityLink);}
+    else heading.textContent=title;
+    article.appendChild(heading);
+    const place=[clean(s.city),clean(s.state)].filter(Boolean).join(", ");
+    const operator=clean(s.operator)||clean(s.brand)||"Operator not recorded";
+    article.appendChild(make("p","station-card-meta",[operator,place].filter(Boolean).join(" · ")));
+    addDetail(article,"Address",s.address);
+    addDetail(article,"Connectors",s.connectors);
+    addDetail(article,"Power",s.power_kw?clean(s.power_kw)+" kW":"");
+    addDetail(article,"Fee / price",s.price||s.fee);
+    addDetail(article,"Hours",s.hours);
+    addDetail(article,"Access",s.access);
+    addDetail(article,"Amenities",s.amenities);
+    const actions=make("div","station-card-actions");
+    if(citySlug){const city=make("a","btns","City guide");city.href="/"+citySlug+"/";actions.appendChild(city);}
+    const lat=Number(s.lat),lng=Number(s.lng);
+    if(Number.isFinite(lat)&&Number.isFinite(lng)&&Math.abs(lat)<=90&&Math.abs(lng)<=180){
+      const directions=make("a","btnp","Directions");
+      directions.href="https://www.google.com/maps/dir/?api=1&destination="+encodeURIComponent(lat.toFixed(6)+","+lng.toFixed(6));
+      directions.target="_blank";directions.rel="noopener noreferrer";actions.appendChild(directions);
+    }
+    if(actions.children.length)article.appendChild(actions);
+    return article;
+  }
+  function filtered(){
+    const q=$("q").value.toLowerCase().trim(),state=$("state").value,network=$("network").value,connector=$("connector").value;
+    return ALL.filter(s=>{
+      const search=[s.name,s.operator,s.brand,s.city,s.state,s.address,s.postcode,s.connectors].map(clean).join(" ").toLowerCase();
+      return (!q||search.includes(q))&&(!state||s.state===state)&&(!network||(s.operator||s.brand||"Unknown")===network)&&(!connector||clean(s.connectors).toLowerCase().includes(connector.toLowerCase()));
+    });
+  }
+  function render(){
+    const list=filtered();
+    $("count").textContent="Showing "+list.length.toLocaleString("en-IN")+" of "+ALL.length.toLocaleString("en-IN")+" mapped records";
+    $("grid").replaceChildren(...list.map(stationCard));
+    $("empty").hidden=list.length!==0;
+  }
+  function setupFilters(){
+    unique(ALL.map(s=>s.state)).forEach(v=>option($("state"),v,v));
+    unique(ALL.map(s=>s.operator||s.brand||"Unknown")).forEach(v=>option($("network"),v,v));
+    unique(ALL.flatMap(s=>clean(s.connectors).split(/[,;/|]+/))).forEach(v=>option($("connector"),v,v));
+  }
+  fields.forEach(id=>$(id).addEventListener(id==="q"?"input":"change",render));
+  $("reset").addEventListener("click",()=>{fields.forEach(id=>$(id).value="");render();});
+  fetch("/data/stations.json").then(response=>{if(!response.ok)throw new Error("Station data request failed");return response.json();})
+    .then(data=>{
+      ALL=Array.isArray(data.stations)?data.stations:[];
+      const date=data.generated||"date not recorded";let pretty=date;
+      if(/^\d{4}-\d{2}-\d{2}$/.test(date))pretty=new Date(date+"T00:00:00+05:30").toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"});
+      $("snapshot-note").textContent=ALL.length.toLocaleString("en-IN")+" directory records · snapshot generated "+pretty;
+      setupFilters();render();
+    })
+    .catch(()=>{$("count").textContent="Directory data unavailable";$("load-error").hidden=false;$("grid").replaceChildren();});
+})();
 </script>
-<script src="/js/analytics.js" defer></script>
 </body>
 </html>
