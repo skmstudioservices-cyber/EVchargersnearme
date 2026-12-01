@@ -31,7 +31,7 @@ jobs:
           cat > smoke.mjs <<'JSEOF'
           import { chromium } from 'playwright';
           const base = 'https://astro-component-migration.evchargersnearme.pages.dev';
-          const routes = ['/', '/bengaluru/', '/delhi/', '/guides/', '/guides/60kw-ev-charger-near-me/', '/guides/ac-charging-station-near-me/', '/privacy/', '/about/', '/sitemap.xml', '/robots.txt', '/manifest.webmanifest', '/data/manifest.json', '/mapapp.js', '/theme.css'];
+          const routes = ['/', '/bengaluru/', '/delhi/', '/guides/', '/guides/60kw-ev-charger-near-me/', '/guides/ac-charging-station-near-me/', '/privacy/', '/about/', '/sitemap.xml', '/robots.txt', '/manifest.webmanifest', '/data/manifest.json', '/mapapp.js', '/theme.css', '/intent.js', '/sw.js', '/highway-ev-charging-stations-in-india/', '/ev-charging-networks-in-india/'];
           async function ready(url) {
             for (let i=0;i<30;i++) {
               try { const r=await fetch(url,{redirect:'follow'}); if(r.ok) return r; } catch {}
@@ -56,11 +56,22 @@ jobs:
           const errors=[];
           page.on('pageerror',e=>errors.push(String(e)));
           await page.goto(base+'/',{waitUntil:'domcontentloaded',timeout:60000});
-          await page.waitForTimeout(8000);
-          const mobile=await page.evaluate(()=>({width:document.documentElement.clientWidth,scrollWidth:document.documentElement.scrollWidth,mapHeight:document.querySelector('#map')?.getBoundingClientRect().height||0,leaflet:!!document.querySelector('#map.leaflet-container')}));
+          await page.waitForTimeout(14000);
+          const mobile=await page.evaluate(()=>({width:document.documentElement.clientWidth,scrollWidth:document.documentElement.scrollWidth,mapHeight:document.querySelector('#map')?.getBoundingClientRect().height||0,leaflet:!!document.querySelector('#map.leaflet-container'),cornerOpen:document.querySelector('#cornerCluster')?.classList.contains('open'),cornerActions:['cbMapTheme','cbFav','cbReport','cbFeedback','cbTheme'].every(id=>!!document.getElementById(id)),cityBrowser:!!document.querySelector('#chipsBlock'),bottomTabs:!!document.querySelector('#pwaTabs'),intentPrompt:!!document.querySelector('#ev-intent-card')}));
           await page.screenshot({path:'preview-mobile.png',fullPage:true});
           if(mobile.scrollWidth-mobile.width>1) throw new Error('Mobile horizontal overflow: '+JSON.stringify(mobile));
           if(mobile.mapHeight<250) throw new Error('Map too short on mobile: '+JSON.stringify(mobile));
+          if(!mobile.cornerOpen||!mobile.cornerActions||!mobile.cityBrowser||!mobile.bottomTabs||!mobile.intentPrompt) throw new Error('Expected onboarding/navigation controls missing: '+JSON.stringify(mobile));
+          await page.locator('#cbToggle').click();
+          if(await page.locator('#cornerCluster').evaluate(el=>el.classList.contains('open'))) throw new Error('Corner tools did not collapse');
+          await page.locator('#cbToggle').click();
+          if(!await page.locator('#cornerCluster').evaluate(el=>el.classList.contains('open'))) throw new Error('Corner tools did not reopen');
+          const intentPage=await browser.newPage({viewport:{width:390,height:844}});
+          await intentPage.goto(base+'/',{waitUntil:'domcontentloaded'});
+          await intentPage.waitForTimeout(13000);
+          await intentPage.locator('[data-intent="long_trip"]').click();
+          await intentPage.waitForURL('**/highway-ev-charging-stations-in-india/');
+          await intentPage.close();
           await page.setViewportSize({width:1440,height:900});
           await page.reload({waitUntil:'domcontentloaded'});
           await page.waitForTimeout(5000);
