@@ -53,7 +53,7 @@ if(!stationPage.includes('<link rel="canonical" href="'+ORIGIN+'/stations/">'))t
 if(stationPage.includes("myevchargersnearme.pages.dev"))throw new Error("Station directory still references the obsolete site host.");
 if(!stationPage.includes("const escapeHtml =")||!stationPage.includes("escapeHtml(s.address)")||!stationPage.includes("escapeHtml(name)"))throw new Error("Station directory is missing safe escaping for untrusted OSM fields.");
 if(!stationPage.includes("Data source: OpenStreetMap-derived station snapshot"))throw new Error("Station directory is missing its source and freshness disclosure.");
-const inlineStationScript=stationPage.match(/<script>([\\s\\S]*?)<\\/script>/i)?.[1]||"";
+const inlineStationScript=stationPage.match(/<script>([\s\S]*?)<\/script>/i)?.[1]||"";
 if(!inlineStationScript)throw new Error("Station directory inline script is missing.");
 const stationScriptCheck=spawnSync(process.execPath,["--check","-"],{input:inlineStationScript,encoding:"utf8"});
 if(stationScriptCheck.status!==0)throw new Error("Station directory JavaScript syntax failed: "+(stationScriptCheck.stderr||stationScriptCheck.stdout));
@@ -65,7 +65,7 @@ for(const station of stationData.stations){
  const detailPath=path.join(DIST,"stations",station.id,"index.html");
  if(!await exists(detailPath))throw new Error("Missing station detail page: "+station.id);
  const detailHtml=await readFile(detailPath,"utf8");
- const detailJsonLd=[...detailHtml.matchAll(/<script\\b[^>]*type=["']application\\/ld\\+json["'][^>]*>([\\s\\S]*?)<\\/script>/gi)];
+ const detailJsonLd=[...detailHtml.matchAll(/<script\b[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)];
  if(detailJsonLd.length<2)throw new Error("Station detail page is missing structured data: "+station.id);
  for(const block of detailJsonLd){try{JSON.parse(block[1]);}catch(error){throw new Error("Invalid station detail JSON-LD for "+station.id+": "+error.message);}}
  const meaningfulFields=["operator","connectors","power_kw","address","access","hours","amenities","price"].filter((key)=>String(station[key]||"").trim()).length;
