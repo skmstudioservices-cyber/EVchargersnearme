@@ -42,7 +42,7 @@ for(const marker of ['id="map"','id="count"','id="q"','id="locbtn"','id="filters
 if(!home.includes('src="/city-config.js"'))throw new Error("Homepage missing city configuration.");
 
 const homepageTitle=home.match(/<title>([\s\S]*?)<\/title>/i)?.[1]||"";
-if(!homepageTitle.includes("EV Charging Stations Near Me in India"))throw new Error("Homepage title does not target the primary EV charging station query.");
+if(!homepageTitle.includes("EV Charging Stations Near Me"))throw new Error("Homepage title does not target the global EV charging station query.");
 if(home.includes("Live maps and area-wise guides for 15 Indian cities:"))throw new Error("Homepage still claims the outdated 15-city coverage.");
 const jsonLdBlocks=[...home.matchAll(/<script\b[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)];
 if(!jsonLdBlocks.length)throw new Error("Homepage is missing JSON-LD structured data.");
