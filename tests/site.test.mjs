@@ -134,7 +134,10 @@ for (const f of htmls) {
 ok("no template placeholders or '…' counts in output", placeholders.length === 0, placeholders.slice(0, 5).join(","));
 
 // ---- 10. station detail pages -------------------------------------------
-const stationFiles = files.filter((f) => path.relative(DIST, f).startsWith("stations" + path.sep) && f.endsWith("index.html"));
+const stationFiles = files.filter((f) => {
+  const rel = path.relative(DIST, f).split(path.sep).join("/");
+  return rel.startsWith("stations/") && rel !== "stations/index.html" && rel.endsWith("/index.html");
+});
 ok("station detail pages built", stationFiles.length > 0, String(stationFiles.length));
 let stationBad = [];
 for (const f of stationFiles.slice(0, 40)) {
