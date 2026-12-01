@@ -166,6 +166,8 @@ def previous_total() -> int:
         return 0
     try:
         old = json.loads(MANIFEST_FILE.read_text(encoding="utf-8"))
+        if old.get("total_osm_features") is not None:
+            return int(old["total_osm_features"])
         if old.get("total_features") is not None:
             return int(old["total_features"])
         return sum(int(v.get("n", 0)) for v in (old.get("cities") or {}).values())
