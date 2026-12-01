@@ -113,10 +113,19 @@ function cycleMapTheme(){
   toast("Map tiles: "+nx);
 }
 applyMapTheme();
+/* Branded, count-first clusters: logo remains recognizable at every zoom. */
 function ICONFN(c){
   var n=c.getChildCount(),s=n<100?"small":(n<1000?"medium":"large");
-  return L_.divIcon({html:'<div><span>'+n.toLocaleString("en-IN")+"</span></div>",
-    className:"marker-cluster marker-cluster-"+s,iconSize:L_.point(40,40)});
+  return L_.divIcon({
+    html:'<span class="ev-cluster-logo ev-cluster-'+s+'"><img src="/icon-192.png" alt="" loading="lazy"><b>'+n.toLocaleString("en-IN")+'</b></span>',
+    className:"ev-map-cluster",iconSize:L_.point(54,60),iconAnchor:L_.point(27,52)
+  });
+}
+function chargerIcon(){
+  return L_.divIcon({
+    html:'<span class="ev-charger-marker"><i></i><img src="/icon-192.png" alt=""></span>',
+    className:"ev-map-single",iconSize:L_.point(34,42),iconAnchor:L_.point(17,34)
+  });
 }
 function mkCluster(){
   if(!L_.markerClusterGroup)return L_.layerGroup();   /* graceful fallback: pins always render */
@@ -172,8 +181,7 @@ function render(){
     if(q&&JSON.stringify(p).toLowerCase().indexOf(q)<0)return;
     for(var k in flts)if(flts[k]&&!TF[k](p))return;
     var lat=f.geometry.coordinates[1],lon=f.geometry.coordinates[0];
-    var m=L_.circleMarker([lat,lon],{radius:7,weight:1.5,color:"#0f172a",
-      fillColor:p.fee==="no"?"#34d399":(p.fee==="yes"?"#f59e0b":ac),fillOpacity:.95});
+    var m=L_.marker([lat,lon],{icon:chargerIcon(),keyboard:true,title:p.name||p.operator||"EV charging location",alt:"EV charger location"});
     m.bindPopup(pp(f),{maxWidth:300});
     cluster.addLayer(m);
   });
