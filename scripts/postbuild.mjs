@@ -30,7 +30,7 @@ function isRedirected(p,txt){
  });
 }
 const required=[
- "index.html","mapapp.js","site.js","feedback.js","report.js","pwa.js","city-config.js","city-directory.js",
+ "index.html","offline.html","mapapp.js","site.js","feedback.js","report.js","pwa.js","city-config.js","city-directory.js",
  "theme.css","manifest.webmanifest","data/city-targets.json","data/manifest.json",
  "guides/60kw-ev-charger-near-me/index.html","guides/ac-charging-station-near-me/index.html"
 ];
