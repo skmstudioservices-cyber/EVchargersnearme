@@ -26,7 +26,7 @@ const meaningfulFields = ["operator", "connectors", "power_kw", "address", "acce
   .filter((key) => String(station[key] || "").trim()).length;
 const noindex = meaningfulFields < 2;
 const canonical = base + "/stations/" + encodeURIComponent(station.id) + "/";
-const title = stationName + " — EV charging point in " + city;
+const title = stationName + " — EV charging point in " + city + " · " + station.id.slice(-12);
 const details = [
   ["Operator", operator],
   ["Connector types", station.connectors],
