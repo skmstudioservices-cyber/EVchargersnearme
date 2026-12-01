@@ -1,79 +1,84 @@
-# EVchargersnearme — Build Status vs Specification
+# EV Chargers Near Me — Verified Build Status
 
-**Updated:** 1 Dec 2026, 11:10 IST · **Repo HEAD at writing:** `df90843`
-**Live:** https://evchargersnearme.pages.dev · **Preview (latest deploy):** see the Cloudflare Pages deployment list
+**Last verified:** 1 December 2026  
+**Repository:** `skmstudioservices-cyber/EVchargersnearme`  
+**Latest feature commit:** `9f03d5d`  
+**Production:** https://evchargersnearme.pages.dev/  
+**Cloudflare Pages:** GitHub `main` → Pages, static Astro build
 
-Every row below was verified by a CI run, a Cloudflare API read, or a fetch of the live site. Where a row is not done, it says so.
+## Phase 1 — reusable Astro migration and static JSON delivery
 
----
-
-## 1. Verified state
-
-| Check | Evidence | Result |
+| Area | Verified state | Evidence |
 |---|---|---|
-| CI build gate (Node 22.23.4) | Actions `Astro build and SEO gate` | 🟢 passing |
-| Site test suite | `tests/site.test.mjs` — 42 assertions | 🟢 42 passed / 0 failed |
-| Cloudflare Pages production build | deployment `a95e9291` (commit b205cea) | 🟢 build + deploy success |
-| Production content | fetched `/for-operators/`, `/`, `/delhi/` | 🟢 new pages serving |
-| Astro version | `package.json` | 🟢 7.4.13 (npm `latest`, 18 Nov 2026) |
-| Tailwind | `package.json` + `astro.config.mjs` + lockfile | 🟢 4.3.5 wired via `@tailwindcss/vite` |
-| Station detail pages | build report | 🟢 293 pages |
-| City routes | build report | 🟢 43 built (12 with data, 31 noindex) |
-| Sitemap | build report | 🟢 52 indexable URLs |
-| Structured data | test suite | 🟢 JSON-LD parses on home, city and station pages |
+| Astro | 7.4.13 | `package.json` / Pages project |
+| Tailwind | 4.3.5 | `@tailwindcss/vite` / theme tokens |
+| Homepage | Migrated to reusable Astro components | `src/pages/index.astro`, `BaseLayout`, home component set |
+| City routes | 43 routes generated through Astro | `src/pages/[slug]/index.astro` + `CityPage.astro` |
+| Legacy keyword routes | 126 routes migrated to one reusable Astro template | `KeywordPage.astro` + generated page data |
+| SEO | Unique title/description, canonical and JSON-LD emitted by page templates | SEO gate and postbuild |
+| Thin/duplicate pages | Marked `noindex`; not forced into the sitemap | keyword and city page generation |
+| Map data source | Static JSON/GeoJSON only | `data/india-ev-chargers.geojson` generated at build |
+| Map requests | One combined GeoJSON request, per-city JSON fallback retained | `mapapp.js` |
+| Static caching | 5-minute browser TTL, 1-hour shared-cache TTL, stale-while-revalidate | `_headers` |
+| D1 | No public D1 read path | Pages `uses_functions: false`; static map assets |
 
-### The deployment bug that mattered
-Cloudflare Pages production builds had been **failing repeatedly** while GitHub Actions stayed green, because `package-lock.json` contained no `tailwindcss` or `@tailwindcss/vite` entries. Pages runs a locked install; Actions ran a loose one. Production was stuck on an older commit as a result. Fixed by regenerating the lockfile (`71098f7`). Pages has deployed successfully on every commit since.
+The homepage no longer reads and injects the whole legacy `index.html`. It is composed from Astro components for the site header, search hero, map panel, content sections, city directory, national statistics, popular guides and footer.
 
----
+City and keyword landing pages retain their existing URL slugs. The keyword-page generator extracts the original title, description, H1, lead, content sections, FAQs and valid internal links into structured data, then renders them through a shared Astro page template. Exact content duplicates and very thin pages are kept out of the indexable set.
 
-## 2. Specification coverage
+### Static map architecture
 
-| § | Requirement | State | Notes |
-|---|---|---|---|
-| 1 | Migrate to latest Astro 7 | 🟢 done | already 7.4.13 |
-| 1 | Tailwind 4 implemented | 🟢 done | v4.3.5, vite plugin, tokens in `src/styles/tailwind.css` |
-| 1 | Remove unused dependencies | 🟢 done | Astro only + Tailwind devDeps; no dead packages found |
-| 3 | Component architecture | 🟡 partial | 10 components (`SiteHeader`, `SiteFooter`, `Breadcrumbs`, `FaqList`, `GuideSections`, `GuideToc`, `MapCallout`, `seo/SeoHead`, `stations/`, `forms/`). The 147 legacy pages still carry inline markup |
-| 3 | No `set:html` for whole interfaces | 🟡 partial | guides + city pages migrated; legacy keyword pages not yet |
-| 3 | TypeScript checks | 🔴 not done | no `tsconfig.json`, no `astro check` step |
-| 3 | Linting | 🔴 not done | no ESLint config |
-| 4 | Leaflet map preserved | 🟢 done | `mapapp.js` unchanged and asserted by `postbuild.mjs` |
-| 4 | DIGIPIN preserved | 🟢 done | `/digipin/` + map callout |
-| 4 | PWA + offline | 🟢 done | `sw.js`, manifest, asserted in tests |
-| 4 | Feedback + reporting | 🟢 done | `feedback.js`, `report.js`, Supabase tables |
-| 5 | India-wide database | 🟡 partial | 43 city targets, 12 with data, 329 OSM points, 293 curated stations, 197 of 329 points carry attributes |
-| 5 | Operator / connector / power / price fields | 🟡 partial | extracted where OSM tags exist; blanks stay blank by design |
-| 5 | Verified vs crowdsourced labelling | 🟢 done | report flow states pending → approved; pages state "not recorded" |
-| 6 | Search / filters / map views | 🟢 done | existing `mapapp.js` filters, preserved |
-| 6 | Station detail pages | 🟢 done | 293 pages with geo + operator where known |
-| 7 | Unique titles + descriptions | 🟢 done | asserted by the test suite |
-| 7 | Canonicals, sitemap, robots | 🟢 done | asserted by the test suite |
-| 7 | Structured data | 🟢 done | WebPage + BreadcrumbList injected on legacy city pages at build time |
-| 7 | Content pages (guides, networks, costs) | 🟡 partial | 4 guides + 40 keyword pages; operator and cost hubs still to write |
-| 8 | Crowdsourcing + moderation | 🟡 partial | schema + RLS + edge function exist; **admin approval UI not built** |
-| 9 | Monetization | 🟡 partial | `/for-operators/` page live with claim/enquiry path and a written sponsored-label policy; sponsored rendering + lead API not built |
-| 10 | Security | 🟢 done | publishable key only in client code, no service-role key in repo, RLS on all tables, secrets in Actions |
-| 11 | Performance / mobile | 🟡 partial | static output, minimal JS; Lighthouse not yet recorded |
-| 12 | Automated tests | 🟡 partial | 42 static assertions cover build, routes, titles, canonicals, sitemap, schema, PWA, links, secrets, Tailwind, a11y basics. Browser-only rows (map interaction, offline, moderation) still manual |
-| 13 | GitHub → Cloudflare Pages deploy | 🟢 done | Git integration, no Wrangler path |
+The build combines the 43 city GeoJSON files into one `/data/india-ev-chargers.geojson` asset. The homepage and keyword maps request that single static asset. If it is unavailable, `mapapp.js` falls back to the existing per-city JSON files.
 
----
+Public discovery does not query D1. Supabase remains the existing write path for user reports and feedback; it is not used to render the public map.
 
-## 3. Open items, in priority order
+## Build and deployment verification
 
-1. 🔴 **Moderation admin UI** — the schema and RLS are ready; without the approval screen, submissions cannot be published.
-2. 🟠 **TypeScript + lint gate** — add `tsconfig.json`, `@astrojs/check`, ESLint, and fail CI on errors.
-3. 🟠 **Browser test rows** — extend `browser-verify.yml` to cover map interaction, filters, offline and the report flow.
-4. 🟠 **Legacy page migration** — 147 keyword pages still inline; migrate to the component set in batches.
-5. 🟡 **Data enrichment** — 132 of 329 points still have no attributes; needs a per-city Overpass pass with the tag allow-list.
-6. 🟡 **Content hubs** — operator, cost and connector guides per §7.
-7. 🟡 **Sponsored rendering + lead API** — `/for-operators/` explains the policy; the paid path is not implemented.
+| Check | Result |
+|---|---:|
+| GitHub Astro build + SEO gate | Pass |
+| Static site test suite | 49 passed / 0 failed |
+| HTML pages in build | 472 |
+| City target routes | 43 |
+| Cities with mapped points | 12 |
+| OpenStreetMap map points | 329 |
+| Map JavaScript / PWA syntax checks | Pass |
+| Sitemap URLs | 52 |
+| Cloudflare Pages production build/deploy | Success |
+| Pages Functions enabled | No |
 
----
+The 52 sitemap URLs are the pages that passed the current indexability, content and canonical filters; this is not the same as the total generated route count.
 
-## 4. What is not claimed
+**Not claimed:** Lighthouse/Core Web Vitals scores and full interactive browser QA have not yet been measured. The static build checks prove route output and structural assertions, not every real-device map interaction.
 
-- No Lighthouse or Core Web Vitals score is claimed — none was measured.
-- The 31 empty city pages are **noindex**, not fixed: they still have no station data.
-- Moderation is not "working" in the product sense: the database is ready, the interface is not.
+## Search Console and OpenSEO
+
+A separate OpenSEO project named **Toilets Near Me** was created and connected to its existing Google Search Console site property and GA4 property. The EV Chargers Near Me project remains separate. Both now carry shared reporting guardrails.
+
+The currently available finalized GSC date rows cover **25 September–27 November 2026** (64 daily rows per site):
+
+| Property | Clicks | Impressions |
+|---|---:|---:|
+| EV Chargers Near Me | 19 | 16,887 |
+| Toilets Near Me | 116 | 62,101 |
+
+Query-dimension totals can be lower because Google omits some anonymized queries. Do not sum visible query rows and treat that as the property total.
+
+Reporting rules:
+- Compare equal 28-day windows with identical weekday composition.
+- Show clicks, impressions, CTR, average position, date range and sample size together.
+- Normalize partial months by observed days; do not compare a partial month with a complete month.
+- Show weekday averages and the number of observations per weekday; low-volume clicks are noisy.
+- GSC in the current connector is daily, not hourly. Do not infer time-of-day patterns from GSC.
+- GA4 organic traffic is reported separately in the property's configured timezone; the connected OpenSEO GA4 reports currently provide daily/weekly, not hour-of-day, breakdowns.
+
+## Remaining work — in the agreed order
+
+1. **India-wide data enrichment:** 12 of 43 target areas currently contain mapped points; enrich verified attributes without inventing connectors, power, pricing or availability.
+2. **Moderation dashboard:** build the admin approval/rejection interface and audit trail; submissions must remain pending until approved.
+3. **City and charging-guide content:** expand useful coverage, informed by GSC query/page demand; avoid thin or doorway pages.
+4. **TypeScript, linting and browser automation:** add strict checks and test map, filters, report submission and PWA behaviour.
+5. **Lighthouse and production QA:** measure mobile/desktop performance, Core Web Vitals, accessibility and deployed-page behaviour.
+6. **Monetization last:** complete operator leads and sponsored listings only after the discovery and moderation foundation is reliable.
+
+The five utility/directory pages (`about`, `privacy`, `digipin`, `sitemap`, and the station directory) remain separate legacy/static implementations and should be assessed individually before replacing their specialised behaviour.
