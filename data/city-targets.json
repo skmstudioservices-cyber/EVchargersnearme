@@ -1,0 +1,351 @@
+{
+  "version": 1,
+  "generated_for": "India EV charging map expansion",
+  "target_city_count": 43,
+  "cities": [
+    {
+      "slug": "delhi",
+      "name": "Delhi",
+      "state": "Delhi (NCT)",
+      "lat": 28.61,
+      "lon": 77.21,
+      "radius": 0.38
+    },
+    {
+      "slug": "mumbai",
+      "name": "Mumbai",
+      "state": "Maharashtra",
+      "lat": 19.08,
+      "lon": 72.88,
+      "radius": 0.32
+    },
+    {
+      "slug": "bengaluru",
+      "name": "Bengaluru",
+      "state": "Karnataka",
+      "lat": 12.97,
+      "lon": 77.59,
+      "radius": 0.3
+    },
+    {
+      "slug": "hyderabad",
+      "name": "Hyderabad",
+      "state": "Telangana",
+      "lat": 17.39,
+      "lon": 78.49,
+      "radius": 0.3
+    },
+    {
+      "slug": "chennai",
+      "name": "Chennai",
+      "state": "Tamil Nadu",
+      "lat": 13.08,
+      "lon": 80.27,
+      "radius": 0.28
+    },
+    {
+      "slug": "kolkata",
+      "name": "Kolkata",
+      "state": "West Bengal",
+      "lat": 22.57,
+      "lon": 88.36,
+      "radius": 0.3
+    },
+    {
+      "slug": "pune",
+      "name": "Pune",
+      "state": "Maharashtra",
+      "lat": 18.52,
+      "lon": 73.86,
+      "radius": 0.26
+    },
+    {
+      "slug": "ahmedabad",
+      "name": "Ahmedabad",
+      "state": "Gujarat",
+      "lat": 23.03,
+      "lon": 72.58,
+      "radius": 0.26
+    },
+    {
+      "slug": "jaipur",
+      "name": "Jaipur",
+      "state": "Rajasthan",
+      "lat": 26.91,
+      "lon": 75.79,
+      "radius": 0.24
+    },
+    {
+      "slug": "lucknow",
+      "name": "Lucknow",
+      "state": "Uttar Pradesh",
+      "lat": 26.85,
+      "lon": 80.95,
+      "radius": 0.24
+    },
+    {
+      "slug": "surat",
+      "name": "Surat",
+      "state": "Gujarat",
+      "lat": 21.17,
+      "lon": 72.83,
+      "radius": 0.22
+    },
+    {
+      "slug": "indore",
+      "name": "Indore",
+      "state": "Madhya Pradesh",
+      "lat": 22.72,
+      "lon": 75.86,
+      "radius": 0.22
+    },
+    {
+      "slug": "chandigarh",
+      "name": "Chandigarh",
+      "state": "Chandigarh",
+      "lat": 30.73,
+      "lon": 76.78,
+      "radius": 0.2
+    },
+    {
+      "slug": "bhopal",
+      "name": "Bhopal",
+      "state": "Madhya Pradesh",
+      "lat": 23.26,
+      "lon": 77.41,
+      "radius": 0.22
+    },
+    {
+      "slug": "nagpur",
+      "name": "Nagpur",
+      "state": "Maharashtra",
+      "lat": 21.15,
+      "lon": 79.09,
+      "radius": 0.22
+    },
+    {
+      "slug": "agra",
+      "name": "Agra",
+      "state": "Uttar Pradesh",
+      "lat": 27.1767,
+      "lon": 78.0081,
+      "radius": 0.16
+    },
+    {
+      "slug": "kanpur",
+      "name": "Kanpur",
+      "state": "Uttar Pradesh",
+      "lat": 26.4499,
+      "lon": 80.3319,
+      "radius": 0.18
+    },
+    {
+      "slug": "varanasi",
+      "name": "Varanasi",
+      "state": "Uttar Pradesh",
+      "lat": 25.3176,
+      "lon": 82.9739,
+      "radius": 0.16
+    },
+    {
+      "slug": "ghaziabad",
+      "name": "Ghaziabad",
+      "state": "Uttar Pradesh",
+      "lat": 28.6692,
+      "lon": 77.4538,
+      "radius": 0.15
+    },
+    {
+      "slug": "noida",
+      "name": "Noida",
+      "state": "Uttar Pradesh",
+      "lat": 28.5355,
+      "lon": 77.391,
+      "radius": 0.14
+    },
+    {
+      "slug": "gurugram",
+      "name": "Gurugram",
+      "state": "Haryana",
+      "lat": 28.4595,
+      "lon": 77.0266,
+      "radius": 0.16
+    },
+    {
+      "slug": "faridabad",
+      "name": "Faridabad",
+      "state": "Haryana",
+      "lat": 28.4089,
+      "lon": 77.3178,
+      "radius": 0.16
+    },
+    {
+      "slug": "dehradun",
+      "name": "Dehradun",
+      "state": "Uttarakhand",
+      "lat": 30.3165,
+      "lon": 78.0322,
+      "radius": 0.16
+    },
+    {
+      "slug": "raipur",
+      "name": "Raipur",
+      "state": "Chhattisgarh",
+      "lat": 21.2514,
+      "lon": 81.6296,
+      "radius": 0.17
+    },
+    {
+      "slug": "ranchi",
+      "name": "Ranchi",
+      "state": "Jharkhand",
+      "lat": 23.3441,
+      "lon": 85.3096,
+      "radius": 0.16
+    },
+    {
+      "slug": "bhubaneswar",
+      "name": "Bhubaneswar",
+      "state": "Odisha",
+      "lat": 20.2961,
+      "lon": 85.8245,
+      "radius": 0.16
+    },
+    {
+      "slug": "patna",
+      "name": "Patna",
+      "state": "Bihar",
+      "lat": 25.5941,
+      "lon": 85.1376,
+      "radius": 0.16
+    },
+    {
+      "slug": "guwahati",
+      "name": "Guwahati",
+      "state": "Assam",
+      "lat": 26.1445,
+      "lon": 91.7362,
+      "radius": 0.18
+    },
+    {
+      "slug": "siliguri",
+      "name": "Siliguri",
+      "state": "West Bengal",
+      "lat": 26.7271,
+      "lon": 88.3953,
+      "radius": 0.16
+    },
+    {
+      "slug": "kochi",
+      "name": "Kochi",
+      "state": "Kerala",
+      "lat": 9.9312,
+      "lon": 76.2673,
+      "radius": 0.15
+    },
+    {
+      "slug": "thiruvananthapuram",
+      "name": "Thiruvananthapuram",
+      "state": "Kerala",
+      "lat": 8.5241,
+      "lon": 76.9366,
+      "radius": 0.15
+    },
+    {
+      "slug": "coimbatore",
+      "name": "Coimbatore",
+      "state": "Tamil Nadu",
+      "lat": 11.0168,
+      "lon": 76.9558,
+      "radius": 0.15
+    },
+    {
+      "slug": "madurai",
+      "name": "Madurai",
+      "state": "Tamil Nadu",
+      "lat": 9.9252,
+      "lon": 78.1198,
+      "radius": 0.16
+    },
+    {
+      "slug": "visakhapatnam",
+      "name": "Visakhapatnam",
+      "state": "Andhra Pradesh",
+      "lat": 17.6868,
+      "lon": 83.2185,
+      "radius": 0.18
+    },
+    {
+      "slug": "vijayawada",
+      "name": "Vijayawada",
+      "state": "Andhra Pradesh",
+      "lat": 16.5062,
+      "lon": 80.648,
+      "radius": 0.16
+    },
+    {
+      "slug": "rajkot",
+      "name": "Rajkot",
+      "state": "Gujarat",
+      "lat": 22.3039,
+      "lon": 70.8022,
+      "radius": 0.15
+    },
+    {
+      "slug": "vadodara",
+      "name": "Vadodara",
+      "state": "Gujarat",
+      "lat": 22.3072,
+      "lon": 73.1812,
+      "radius": 0.15
+    },
+    {
+      "slug": "udaipur",
+      "name": "Udaipur",
+      "state": "Rajasthan",
+      "lat": 24.5854,
+      "lon": 73.7125,
+      "radius": 0.15
+    },
+    {
+      "slug": "jodhpur",
+      "name": "Jodhpur",
+      "state": "Rajasthan",
+      "lat": 26.2389,
+      "lon": 73.0243,
+      "radius": 0.16
+    },
+    {
+      "slug": "amritsar",
+      "name": "Amritsar",
+      "state": "Punjab",
+      "lat": 31.634,
+      "lon": 74.8723,
+      "radius": 0.16
+    },
+    {
+      "slug": "ludhiana",
+      "name": "Ludhiana",
+      "state": "Punjab",
+      "lat": 30.901,
+      "lon": 75.8573,
+      "radius": 0.16
+    },
+    {
+      "slug": "mysuru",
+      "name": "Mysuru",
+      "state": "Karnataka",
+      "lat": 12.2958,
+      "lon": 76.6394,
+      "radius": 0.15
+    },
+    {
+      "slug": "jammu",
+      "name": "Jammu",
+      "state": "Jammu and Kashmir",
+      "lat": 32.7266,
+      "lon": 74.857,
+      "radius": 0.16
+    }
+  ]
+}
