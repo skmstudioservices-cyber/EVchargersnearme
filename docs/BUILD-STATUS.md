@@ -72,13 +72,19 @@ Reporting rules:
 - GSC in the current connector is daily, not hourly. Do not infer time-of-day patterns from GSC.
 - GA4 organic traffic is reported separately in the property's configured timezone; the connected OpenSEO GA4 reports currently provide daily/weekly, not hour-of-day, breakdowns.
 
+## Global scope update
+
+The product is now global by design. India remains the first detailed dataset; the current 43 target city areas and 329 OSM points are not worldwide coverage. The homepage is being shifted to a global discovery proposition while retaining explicit current-coverage disclosures. International data ingestion must use source/licence-aware adapters, a normalized country-aware schema and last-good-data preservation.
+
+See [GLOBAL-ROADMAP.md](./GLOBAL-ROADMAP.md) for the global data model, source strategy, international route plan, UX, acceptance gates and delivery phases.
+
 ## Remaining work — in the agreed order
 
-1. **India-wide data enrichment:** 12 of 43 target areas currently contain mapped points; enrich verified attributes without inventing connectors, power, pricing or availability.
+1. **Global data enrichment:** retain India as launch coverage and pilot a second country using licensed Open Charge Map open data and/or a vetted OSM extract; add regions only with proven source quality and coverage.
 2. **Moderation dashboard:** build the admin approval/rejection interface and audit trail; submissions must remain pending until approved.
 3. **City and charging-guide content:** expand useful coverage, informed by GSC query/page demand; avoid thin or doorway pages.
 4. **TypeScript, linting and browser automation:** add strict checks and test map, filters, report submission and PWA behaviour.
 5. **Lighthouse and production QA:** measure mobile/desktop performance, Core Web Vitals, accessibility and deployed-page behaviour.
-6. **Monetization last:** complete operator leads and sponsored listings only after the discovery and moderation foundation is reliable.
+6. **Family-safe monetization last:** avoid push notification ads, popunders and redirects; prefer labelled, vetted static sponsorships after moderation and global discovery are reliable.
 
 The five utility/directory pages (`about`, `privacy`, `digipin`, `sitemap`, and the station directory) remain separate legacy/static implementations and should be assessed individually before replacing their specialised behaviour.
