@@ -72,6 +72,8 @@
       '</form></div>';
     document.body.appendChild(overlay);
     var form=overlay.querySelector("#ev-report-form");
+    var typeSelect=form.querySelector('select[name="report_type"]');
+    if(typeSelect&&opts.report_type)typeSelect.value=opts.report_type;
     var error=overlay.querySelector(".ev-report-error");
     overlay.querySelector(".ev-report-close").onclick=function(){overlay.remove();};
     overlay.addEventListener("click",function(e){if(e.target===overlay)overlay.remove();});
