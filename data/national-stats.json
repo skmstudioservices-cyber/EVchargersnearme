@@ -31,6 +31,16 @@
       "scope": "Includes 1,139 battery-swapping station chargers; this is a different measure from public charging-station locations.",
       "source": "Press Information Bureau, Ministry of Heavy Industries, 12 August 2026",
       "source_url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2298052&lang=1&reg=48"
+    },
+    {
+      "id": "pmedrive_approved",
+      "label": "Chargers approved for deployment under PM E-DRIVE",
+      "value": 8147,
+      "unit": "approved chargers",
+      "as_of": "2026-09-28",
+      "scope": "₹851 crore approved for deployment to 3 oil marketing companies and 10 states. Approval does not mean installed, open to the public or currently working.",
+      "source": "Press Information Bureau, Ministry of Heavy Industries, 1 October 2026",
+      "source_url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2317890&lang=1&reg=48"
     }
   ],
   "interpretation": "These are dated national government totals, not a live count of working chargers or coordinate-level map pins. Station counts and charger-unit counts are different measures and must not be added together.",
