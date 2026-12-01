@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>EV Chargers Near Me — Live Map of Charging Stations in India (15 Cities)</title>
-<meta name="description" content="Live map of EV charging stations in Delhi, Mumbai, Bengaluru and 12+ more Indian cities. Connector types, operators and directions via DIGIPIN.">
+<meta name="description" content="Explore OpenStreetMap-mapped EV charging locations across 15 Indian cities. Compare connector information, open a route and verify live charger status with the operator before travelling.">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://evchargersnearme.pages.dev/">
 <meta property="og:title" content="EV Chargers Near Me — Live Map of Charging Stations in India (15 Cities)">
@@ -26,6 +26,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <link rel="stylesheet" href="/theme.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"EV Chargers Near Me","url":"https://evchargersnearme.pages.dev/","description":"OpenStreetMap-based directory of EV charging locations across 15 Indian cities, with connector information and route links.","inLanguage":"en-IN","publisher":{"@type":"Organization","name":"SKM Studio Network","url":"https://evchargersnearme.pages.dev/"}}</script>
 </head>
 <body class="map-page">
 <!-- BLOCK:HEADER -->
@@ -50,43 +51,54 @@
 <div id="toast"></div>
 <!-- BLOCK:CONTENT -->
 <main id="block-content">
+<nav class="card" aria-label="On this page">
+  <h2>On this page</h2>
+  <ul class="link-grid">
+    <li><a href="#block-quick-tips">Quick tips</a></li>
+    <li><a href="#block-how-to-find-ev-charging-stations-nearby">Find a charger</a></li>
+    <li><a href="#block-charger-types-in-plain-language">AC and DC charging</a></li>
+    <li><a href="#block-what-does-charging-cost">Charging costs</a></li>
+    <li><a href="#block-frequently-asked-questions">FAQs</a></li>
+    <li><a href="#block-city-guides">City guides</a></li>
+    <li><a href="#block-about-this-data">Data and corrections</a></li>
+  </ul>
+</nav>
 <!-- BLOCK:CARD-quick-tips -->
 <div id="block-quick-tips" class="card tips"><h2 id="block-quick-tips-h2">⚡ Quick tips</h2><ul><li><b>Search "EV charging station near me" on Google Maps</b>, then check the network app for live availability.</li>
-  <li>Match your car's port: most Indian EVs use <b>CCS2</b> for DC fast charging and <b>Type 2</b> for AC.</li>
-  <li>Network apps (Tata Power EZ Charge, Statiq, ChargeZone) show real-time charger status — a Google Maps listing alone doesn't guarantee a working unit.</li>
-  <li>On highways, plan a charging stop roughly every 200–250 km if your EV supports DC fast charging.</li></ul></div>
+  <li>Check your vehicle manual for its supported connector and maximum AC/DC charging rate; compatibility varies by model.</li>
+  <li>Use the charging operator's official app or helpline to confirm live status, access hours and payment options. This directory does not guarantee charger availability.</li>
+  <li>Plan around your vehicle's real-world range, route, terrain and weather. Confirm that the destination charger is accessible and available, and keep a backup stop.</li></ul></div>
 <!-- /BLOCK:CARD-quick-tips -->
 <!-- BLOCK:CARD-how-to-find-ev-charging-stations-nearby -->
 <div id="block-how-to-find-ev-charging-stations-nearby" class="card"><h2 id="block-how-to-find-ev-charging-stations-nearby-h2">🗺 How to find EV charging stations nearby</h2>
-<p>The quickest method: search <b>"EV charging station near me"</b> on Google Maps. You'll see stations with locations and reviews. But before you drive there, <b>check live availability in the network's app</b> — chargers can be occupied, under maintenance, or behind a mall gate that closes at night.</p>
+<p>Use this map or an operator's official app to discover charging options. A map listing can be outdated, occupied, incompatible with your vehicle or behind a gate with limited access. Before driving, confirm the connector, unit status, access hours and payment method with the operator.</p>
 <p>Major charging networks in India each have their own app with live status and payments:</p>
-<ul><li><b>Tata Power EZ Charge</b> — one of the largest networks, AC + DC across cities and highways</li>
-<li><b>Statiq</b> — fast-growing network of DC chargers</li>
+<ul><li><b>Tata Power EZ Charge</b> — check its app for locations and status where available</li>
+<li><b>Statiq</b> — check its app for network-specific details where available</li>
 <li><b>ChargeZone</b> — highway-focused DC fast charging</li>
 <li><b>Reliance bp Pulse</b> — expanding network at Jio-bp outlets</li>
 <li><b>Ather Grid / dealer networks</b> — for two-wheelers</li></ul></div>
 <!-- /BLOCK:CARD-how-to-find-ev-charging-stations-nearby -->
 <!-- BLOCK:CARD-charger-types-in-plain-language -->
 <div id="block-charger-types-in-plain-language" class="card"><h2 id="block-charger-types-in-plain-language-h2">🔌 Charger types in plain language</h2>
-<h3>Slow (AC, ~2–3 kW)</h3><p>Your home wall socket — overnight charging, 8–12 hours for a typical EV.</p>
-<h3>Fast (AC, 7–22 kW)</h3><p>Found at malls, offices and hotels. Adds meaningful range in 2–4 hours. Connector: <b>Type 2</b>.</p>
-<h3>Rapid (DC, 25–60 kW)</h3><p>Highway and city fast chargers that charge a typical EV to 80% in about 45–60 minutes. Connector: <b>CCS2</b> on most Indian cars (some older/imported models use CHAdeMO or Bharat DC001).</p>
-<p><b>Rule of thumb:</b> AC for where you park long, DC for when you're on the move.</p></div>
+<h3>AC charging</h3><p>Common at homes, workplaces and destinations where a vehicle is parked for longer. Charging speed depends on the supply, charging equipment and the vehicle's onboard charger. Use a compatible EVSE installed according to the manufacturer's instructions.</p>
+<h3>DC fast charging</h3><p>Designed for shorter stops on suitable routes. Actual power and charging time depend on the vehicle, battery temperature and condition, starting charge level and the charger's output.</p>
+<p><b>Connector check:</b> confirm the connector listed at the station matches your vehicle. AC and DC connectors are not interchangeable; use the vehicle manual and operator information.</p></div>
 <!-- /BLOCK:CARD-charger-types-in-plain-language -->
 <!-- BLOCK:CARD-what-does-charging-cost -->
 <div id="block-what-does-charging-cost" class="card"><h2 id="block-what-does-charging-cost-h2">💰 What does charging cost?</h2>
 <p>Public charging in India is billed <b>per unit (kWh)</b>, and rates vary by network, state and charger speed. DC fast charging costs noticeably more than AC. Home charging remains by far the cheapest option for daily use.</p>
-<p>Payments happen through each network's app or RFID card — almost all support UPI. Some state discoms also run subsidised public chargers.</p></div>
+<p>Payment options differ by operator and station. Check the app, RFID or payment instructions shown at the charger before starting a session. Tariffs and any parking or idle fees can vary by location and operator.</p></div>
 <!-- /BLOCK:CARD-what-does-charging-cost -->
 <!-- BLOCK:CARD-frequently-asked-questions -->
-<div id="block-frequently-asked-questions" class="card"><h2 id="block-frequently-asked-questions-h2">❓ Frequently asked questions</h2><details><summary>How do I find a working EV charger near me?</summary><p>Search 'EV charging station near me' on Google Maps, then confirm live availability in the network's app (Tata Power EZ Charge, Statiq, ChargeZone) before driving there.</p></details><details><summary>What is the difference between AC and DC charging?</summary><p>AC chargers (Type 2) are slower and best where you park for hours; DC fast chargers (CCS2) charge a typical EV to 80% in under an hour and are meant for quick stops.</p></details><details><summary>Which apps show EV charging stations in India?</summary><p>Tata Power EZ Charge, Statiq, ChargeZone and Google Maps together cover most public chargers in India.</p></details><details><summary>How much does public EV charging cost in India?</summary><p>Public charging is billed per kWh and varies by network, charger speed and state — DC fast charging costs more than AC. Home charging is the cheapest for daily use.</p></details></div>
+<div id="block-frequently-asked-questions" class="card"><h2 id="block-frequently-asked-questions-h2">❓ Frequently asked questions</h2><details><summary>How do I find a working EV charger near me?</summary><p>Use the directory to find a candidate location, then confirm connector compatibility and current status through the operator's official app or support channel. Keep a backup station for longer trips.</p></details><details><summary>What is the difference between AC and DC charging?</summary><p>AC charging is generally suited to longer parking periods; DC charging is designed for shorter stops where compatible. Time varies with the vehicle, charger output, battery temperature and starting charge level. Always check your vehicle's supported connector and charging limits.</p></details><details><summary>Which apps show EV charging stations in India?</summary><p>There is no single directory that guarantees complete coverage. Compare the operator apps relevant to your route and verify the selected station before travelling.</p></details><details><summary>How much does public EV charging cost in India?</summary><p>Public charging tariffs vary by operator, site, region and charger type. Check the current rate and any additional parking or idle fee before starting. Home charging costs depend on your electricity tariff, equipment and usage.</p></details></div>
 <!-- /BLOCK:CARD-frequently-asked-questions -->
 <!-- BLOCK:CARD-city-guides -->
 <div id="block-city-guides" class="card"><h2 id="block-city-guides-h2">🗺 City guides</h2><p>Live maps and area-wise guides for 15 Indian cities:</p><div class="cities"><a href="/delhi/">Delhi</a><a href="/mumbai/">Mumbai</a><a href="/bengaluru/">Bengaluru</a><a href="/hyderabad/">Hyderabad</a><a href="/chennai/">Chennai</a><a href="/kolkata/">Kolkata</a><a href="/pune/">Pune</a><a href="/ahmedabad/">Ahmedabad</a><a href="/jaipur/">Jaipur</a><a href="/lucknow/">Lucknow</a><a href="/surat/">Surat</a><a href="/indore/">Indore</a><a href="/chandigarh/">Chandigarh</a><a href="/bhopal/">Bhopal</a><a href="/nagpur/">Nagpur</a></div></div>
 <!-- /BLOCK:CARD-city-guides -->
 <!-- BLOCK:CARD-about-this-data -->
 <div id="block-about-this-data" class="card"><h2 id="block-about-this-data-h2">📊 About this data</h2>
-<p>This map is powered by <b>OpenStreetMap</b> — the free, community-maintained map of the world — refreshed <b>monthly</b> for 15 Indian cities. Missing or wrong spot? Use <b>➕ Add a missing spot</b> above: click the location, get its official <b>DIGIPIN</b> (India Post's 4m-precision digital address), and submit the suggestion for review.</p></div>
+<p>This directory uses <b>OpenStreetMap</b> data for 15 Indian cities. The mapped locations are a community-maintained snapshot and are not a real-time charger-health feed. Missing or wrong spot? Use <b>➕ Add a missing spot</b> above: click the location, get its official <b>DIGIPIN</b> (India Post's 4m-precision digital address), and submit the suggestion for review.</p></div>
 <!-- /BLOCK:CARD-about-this-data -->
 </div><!-- BLOCK:CARD-popular-guides -->
 <div id="block-popular-guides" class="card popcard"><h2 id="block-popular-guides-h2">📚 Popular guides</h2><div class="guidebar"><a href="/" class="btnp">🗺 Open the live map</a><a href="/car-charging-stations-near-me/" class="btns">Car charging stations near me</a><a href="/dc-fast-charging-stations-near-me/" class="btns">DC fast charging stations near me</a><a href="/how-to-find-ev-charging-stations/" class="btns">How to find EV charging stations</a><a href="/tata-power-ev-charging-stations-near-me/" class="btns">Tata Power EV charging stations near me</a><a href="/ev-charging-networks-in-india/" class="btns">EV charging networks in India</a><a href="/free-ev-charging-stations-near-me/" class="btns">Free EV charging stations near me</a><a href="/ev-charging-cost-in-india/" class="btns">EV charging cost in India</a><a href="/battery-swapping-stations-near-me/" class="btns">Battery swapping stations near me</a><a href="/highway-ev-charging-stations-in-india/" class="btns">Highway EV charging stations in India</a></div></div>
