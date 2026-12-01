@@ -5,6 +5,17 @@
   var DELAY_MS = 12000;
   var SUPPRESS_MS = 30 * 86400000;
   var card = null;
+  var cornerOpenBeforePrompt = null;
+
+  function setCornerOpen(cluster, open) {
+    if (!cluster) return;
+    cluster.classList.toggle("open", open);
+    var toggle = cluster.querySelector("#cbToggle");
+    if (toggle) {
+      toggle.innerHTML = '<span class="cb-ic">' + (open ? "▾" : "🧰") + '</span>';
+      toggle.setAttribute("aria-expanded", String(open));
+    }
+  }
 
   function read(key) {
     try { return localStorage.getItem(key); } catch (e) { return null; }
@@ -24,6 +35,10 @@
   function close() {
     if (card) card.remove();
     card = null;
+    if (cornerOpenBeforePrompt !== null) {
+      setCornerOpen(document.getElementById("cornerCluster"), cornerOpenBeforePrompt);
+      cornerOpenBeforePrompt = null;
+    }
   }
   function choose(intent) {
     write(KEY, intent);
@@ -65,6 +80,11 @@
       '<button type="button" data-intent="compare"><span>⚡</span><b>Compare charging options</b></button>' +
       '<button type="button" data-intent="contribute"><span>➕</span><b>Add or correct a charger</b></button>' +
       '</div><p class="ev-intent-note">Optional. Your choice is saved on this device to make the next visit more useful.</p>';
+    var corner = document.getElementById("cornerCluster");
+    if (corner) {
+      cornerOpenBeforePrompt = corner.classList.contains("open");
+      setCornerOpen(corner, false);
+    }
     document.body.appendChild(card);
 
     card.querySelector(".ev-intent-close").addEventListener("click", function () {
