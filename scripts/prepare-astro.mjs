@@ -98,15 +98,16 @@ function makeCityData(city,features){
  const named=props.filter(function(p){return p.name;}).length;
  const count=features.length;
  const parts=[
+  '<nav class="ev-city-toc card" aria-label="On this page"><b>On this page</b><a href="#ev-city-data">Coverage overview</a><a href="#ev-city-connectors">Connectors</a><a href="#ev-city-operators">Operators</a><a href="#ev-city-areas">Areas</a><a href="#ev-city-named">Named locations</a><a href="#ev-city-use">How to use the map</a></nav>',
   '<section class="ev-city-data card" id="ev-city-data">',
   '<h2>'+esc(city.name)+' EV charging data snapshot</h2>',
   '<p>The map currently contains <strong>'+count.toLocaleString("en-IN")+' OpenStreetMap charging-station points</strong> in the '+esc(city.name)+' search area. This is a community-mapped directory snapshot, not a live count of working or available chargers.</p>',
   '<div class="ev-city-stats"><div><b>'+count.toLocaleString("en-IN")+'</b><span>mapped points</span></div><div><b>'+named.toLocaleString("en-IN")+'</b><span>with a name tag</span></div><div><b>'+operators.length.toLocaleString("en-IN")+'</b><span>operator/brand labels shown</span></div><div><b>'+power.toLocaleString("en-IN")+'</b><span>with power details tagged</span></div></div>',
-  '<h3>Connector details</h3><p>'+(connectors.length?connectors.map(esc).join(", "):"Connector tags are not available for this city snapshot. Confirm the connector with the operator before travelling.")+'</p>',
-  operators.length?'<h3>Operator or brand labels in mapped records</h3><ul>'+htmlList(operators)+'</ul>':'',
-  areas.length?'<h3>Areas represented by address tags</h3><p>'+areas.map(esc).join(", ")+'</p>':'<p>Street and neighbourhood tags are incomplete in this snapshot. Use the map pin and confirm the exact address with the operator.</p>',
-  names.length?'<h3>Named locations found in source data</h3><ul>'+names.map(function(p){return "<li>"+esc(p.name)+(p.operator?" — "+esc(p.operator):"")+"</li>";}).join("")+'</ul>':'',
-  '<h3>How to use this city map</h3><ol><li>Search by locality, station name or operator where those details are recorded.</li><li>Filter by connector or kW only when that specification is present in source data.</li><li>Open a pin to inspect its recorded operator, connector, hours and fee details where available.</li><li>Confirm current status, access and pricing with the operator before making a dedicated trip.</li></ol>',
+  '<h3 id="ev-city-connectors">Connector details</h3><p>'+(connectors.length?connectors.map(esc).join(", "):"Connector tags are not available for this city snapshot. Confirm the connector with the operator before travelling.")+'</p>',
+  operators.length?'<h3 id="ev-city-operators">Operator or brand labels in mapped records</h3><ul>'+htmlList(operators)+'</ul>':'',
+  areas.length?'<h3 id="ev-city-areas">Areas represented by address tags</h3><p>'+areas.map(esc).join(", ")+'</p>':'<p>Street and neighbourhood tags are incomplete in this snapshot. Use the map pin and confirm the exact address with the operator.</p>',
+  names.length?'<h3 id="ev-city-named">Named locations found in source data</h3><ul>'+names.map(function(p){return "<li>"+esc(p.name)+(p.operator?" — "+esc(p.operator):"")+"</li>";}).join("")+'</ul>':'',
+  '<h3 id="ev-city-use">How to use this city map</h3><ol><li>Search by locality, station name or operator where those details are recorded.</li><li>Filter by connector or kW only when that specification is present in source data.</li><li>Open a pin to inspect its recorded operator, connector, hours and fee details where available.</li><li>Confirm current status, access and pricing with the operator before making a dedicated trip.</li></ol>',
   '<p class="ev-data-note">Source: OpenStreetMap contributors, ODbL. '+(MANIFEST.generated?"Snapshot refreshed "+esc(MANIFEST.generated)+".":"Refresh date not available.")+' Blank fields mean “not recorded”, not “not supported”.</p>',
   '</section>'
  ];
@@ -135,6 +136,8 @@ const stats=NATIONAL.metrics||[];
 const fmt=function(n){return Number(n).toLocaleString("en-IN");};
 const statsBlock='<section class="card ev-national-context" id="india-charging-context"><h2>India EV charging infrastructure — government-reported figures</h2><p>These national figures provide context; they are not a live count of map pins or working chargers.</p><div class="ev-national-grid">'+stats.map(function(x){return '<div class="ev-national-stat"><b>'+fmt(x.value)+'</b><span>'+esc(x.label)+'</span><small>As of '+esc(x.as_of)+' · '+esc(x.unit)+'</small></div>';}).join("")+'</div><p class="ev-data-note">Source: Ministry of Heavy Industries / Press Information Bureau, dated releases. A public charging-station location and an installed charger unit are different measures. The fast-charger station count is a subset of the public-station total.</p></section>';
 if(!home.includes('id="india-charging-context"'))home=home.replace(/<!-- BLOCK:CARD-popular-guides -->/,statsBlock+'\n<!-- BLOCK:CARD-popular-guides -->');
+const cityCollectionSchema={"@context":"https://schema.org","@type":"CollectionPage","name":"EV charging stations across 43 Indian cities","description":"Browse mapped EV charging points by city, with connector and power information where available.","url":"https://evchargersnearme.pages.dev/","mainEntity":{"@type":"ItemList","numberOfItems":cityRows.length,"itemListElement":cityRows.map(function(c,i){return {"@type":"ListItem","position":i+1,"name":c.name+" EV charging map","url":"https://evchargersnearme.pages.dev/"+c.slug+"/"};})}};
+if(!home.includes('"@type":"CollectionPage"'))home=home.replace(/<\/head>/i,'<script type="application/ld+json">'+JSON.stringify(cityCollectionSchema).replace(/</g,"\\u003c")+'</script>\n</head>');
 const guideLinks='<a href="/guides/60kw-ev-charger-near-me/" class="btns">60 kW EV chargers near me</a><a href="/guides/ac-charging-station-near-me/" class="btns">AC charging stations near me</a>';
 home=home.replace(/<div class="guidebar">/, '<div class="guidebar">'+guideLinks);
 home=injectCityConfig(home);
