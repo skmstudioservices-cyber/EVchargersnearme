@@ -129,7 +129,6 @@ Stop and fix before production if: build fails; a route disappears; meaningful p
 - Automated/browser acceptance: not yet run.
 - Production deployment: not performed.
 
-
 ## Phase 8 — Remove unnecessary code and reduce attack surface
 This is an evidence-led cleanup, not a blind deletion exercise. The current package.json lists Astro as its only direct dependency; do not add utility packages unless the implementation needs them.
 
@@ -175,7 +174,6 @@ No rebuild can guarantee a Google top-three position. Rankings depend on competi
 ## Scope clarification
 The new branch currently contains the migration plan only. No application code has been migrated, no package has been removed, no security scan/build/browser test has yet been run, and no deployment has occurred. These are explicit gates, not assumed successes.
 
-
 ## Phase 11 — Google Search Console-led query and page strategy
 Use the connected first-party Search Console property `https://evchargersnearme.pages.dev/` as the primary source for existing query demand and ranking protection. OpenSEO saved-keyword storage is currently empty; Search Console is connected and is therefore the stronger starting dataset.
 
@@ -209,3 +207,53 @@ Search type: Web. Window returned by Google: 28 Aug 2026–28 Nov 2026 (Pacific 
 
 ### Interpretation guardrails
 Average position is an aggregate across searches, locations, devices and result layouts; it is not a guaranteed live rank. Very low impression counts can produce apparent positions 1–3 that are not statistically stable. The three-month baseline currently shows substantial impressions but low clicks and low average positions for several major URLs, so the claim that most important terms are already top three must be validated against the complete query export and the exact target market/device before changing content.
+
+## Phase 12 — Monetization and conversion architecture (from Notion research, 1 Dec 2026)
+This site is not intended to be an ads-only directory. Its commercial role is to turn verified charger discovery and useful EV information into measurable operator, site-host and driver actions. Build the following in stages; do not invent pricing, promise operator revenue, or divert the product into a full payments marketplace before partnerships are validated.
+
+### Evidence and decisions found in Notion
+- EV charging stations were ranked a build-now niche (score 79; demand 4/5, crowdsourcing fit 5/5, monetization fit 4/5). The research specifically says live status, broken chargers and queues are where crowdsourcing can differentiate the product.
+- The EV charger city pages are intended to become a CPO (charge-point operator) partnership and sponsored-placement channel. The proposed money path is charger discovery → operator page → “claim this charger”.
+- A highway-landowner concept specifies a lead-generation form on EVchargersnearme highway pages → charge-point-operator partnerships. Collect district, highway number, plot size and power availability. The target audience includes dhaba, hotel and petrol-pump owners with land along highways. Do not promise returns, subsidies or lease rates; attribute policy claims and distinguish proposals from approved policy.
+- A planned “which app pays at this charger?” feature maps each operator/network to supported payment apps and fallbacks (UPI, RFID, operator app). The page-level payment badge is intended as a driver retention/usefulness feature and a basis for operator relationships. Timestamp every payment instruction and cite the operator's own source; never claim support without verification.
+- A planned India EV capacity index filters chargers by kW/capacity and vehicle suitability, using attributed, dated registry data joined to mapped locations. The commercial path noted in Notion is operator listing in SKM Maps and a “claim this charger” handoff; do not imply that every listed charger is operational.
+- The wider platform plan is cost-conscious: static Astro/Cloudflare Pages for SEO pages, Supabase/PostGIS as the source of truth for geo/crowd submissions where needed, small Worker/API endpoints and edge caching for live reads. Do not introduce paid infrastructure or client-side privileged credentials.
+
+### Monetization implementation stages
+1. **Trust and conversion foundation (first):** retain accurate station/operator/connector/kW/location data; show source and last-checked date; add “report incorrect details”, “report not working”, “claim this charger” and clear operator/contact CTAs. Keep submissions moderated and record provenance, timestamps and approval status. Do not label a charger “live/available” without a reliable, fresh source.
+2. **CPO claim and sponsored listings (next):** create operator profile pages and a claim workflow for individual stations or operator groups. Add a clearly labelled sponsored placement slot, separated from organic ranking and map relevance. Store sponsorship status, start/end dates, operator, destination URL and disclosure; provide a simple operator enquiry form. Measure impressions, detail views, directions/call/website clicks and qualified enquiries. Pricing and packages remain experiments until operators are interviewed and conversion is proven.
+3. **Highway landowner lead generation:** publish a substantive highway charging opportunity guide and only the location pages supported by real mapped coverage-gap data. Form fields: district, highway/road number, plot size, land type, power availability, contact preference and consent. Route qualified leads to participating CPOs only with clear consent; retain source attribution and lead status. Never guarantee ROI, subsidy eligibility, operator acceptance or lease rates.
+4. **Payment compatibility utility:** build an operator-to-payment-method matrix, fallback instructions and a “payment options checked on” date. Show a small badge on station cards/detail views. Add correction/report links because payment support changes. Treat this as a usefulness/retention feature first; pursue partnerships only after the data is dependable.
+5. **Capacity and route-intent pages:** add useful filters for AC/DC, connector, kW band and vehicle suitability where data supports them. Develop the capacity index and highway/route guides with methodology, dated source attribution and genuine local station coverage. Link naturally to relevant operator pages and claim flow.
+6. **Advertising (supporting revenue, not the core product):** retain existing Monetag integration only after auditing current placements and performance. Remove intrusive full-screen/interstitial behavior from thin or unproven pages; ads must not obscure the map, search, directions or report/claim actions. Delay ad scripts until after critical content/first paint, lazy-load where supported and measure Core Web Vitals, bounce/engagement and ad revenue. Do not add more ad networks until policy, consent and UX impact are checked. AdSense is a possible later option, not an assumed approval or revenue source.
+7. **Affiliate/referral links (selective):** test relevant EV accessories, charging cables/adapters, home-charger installation enquiries or operator/app referrals only where a genuine, current partner programme exists and the link directly helps the user. Disclose affiliate relationships, verify availability/terms and track outbound conversions. Do not invent partners, commission rates or product compatibility.
+8. **Future provider tools (only after validation):** if operators show demand, offer a lightweight claimed-listing dashboard for station details, hours, connector/power updates, issue responses and analytics. Start with manual onboarding and confirmation; do not build subscriptions, booking or payment processing until repeated operator demand justifies it.
+
+### Data and backend requirements
+- [ ] Inspect current Supabase/Cloudflare schemas and repo integrations before creating or altering tables. Existing architecture notes are proposals, not proof that EV-specific tables or workflows already exist.
+- [ ] Design additive entities only after live-schema verification: operator, station_claim, sponsorship/placement, operator_enquiry, landowner_lead, payment_method_support, report/submission, moderation/audit event and outbound_click/conversion event as required.
+- [ ] Use server-side Worker/API routes for privileged writes; never expose service-role keys or secret tokens in browser code or Git.
+- [ ] Apply least-privilege RLS, spam/rate controls, validation, audit history and moderation. Preserve consent and data-minimisation requirements for personal contact information.
+- [ ] Keep public SEO pages statically generated from approved data; use cached API reads for fresh operational fields. Avoid a database read on every static page view.
+- [ ] Keep ads and sponsored results explicitly disclosed; organic map/search ranking must not be secretly sold or manipulated.
+- [ ] Add event measurement for claim starts/completions, enquiry submissions, qualified leads, outbound clicks, map directions and report resolutions. Avoid collecting unnecessary personal data.
+
+### Monetization acceptance gates
+- [ ] Driver journeys remain usable without login/payment: find, filter, inspect, navigate and report.
+- [ ] Every sponsored listing is labelled and never misrepresented as an organic recommendation.
+- [ ] Claim, report and lead forms validate input, provide clear consent and confirmation, and are protected against spam.
+- [ ] Every payment/availability claim has a trustworthy source and last-checked timestamp.
+- [ ] Lead routing is consent-based, auditable and restricted to the intended recipient.
+- [ ] Ad placements do not block primary actions or cause unacceptable CLS/LCP/INP regressions.
+- [ ] Pricing is not hard-coded until validated with real CPO/operator interviews.
+- [ ] No new paid service is introduced without an explicit cost/free-tier review.
+
+### Rollout order
+Trustworthy station data + moderated crowdsourcing → operator claim/enquiry → sponsored placements → highway landowner leads → payment compatibility badges → capacity/route content → selective affiliates and provider tools. Ads remain secondary and non-intrusive.
+
+### Source Notion records
+- [EV charging stations — niche score](https://app.notion.com/p/3efd732a925f810e8f12fb6d3b2ae739)
+- [Near-Me platform architecture and free-tier decisions](https://app.notion.com/p/3efd732a925f816bac40ee4b299c1243)
+- [Highway landowner lead-generation concept](https://app.notion.com/p/424d732a925f81478406cca0fc2a8989)
+- [Unified EV charging payment-app mapping concept](https://app.notion.com/p/424d732a925f8150ba44ef345257f562)
+- [India EV capacity index concept](https://app.notion.com/p/423d732a925f8173ba58e41935e7298a)
