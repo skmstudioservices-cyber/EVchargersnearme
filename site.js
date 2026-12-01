@@ -6,7 +6,7 @@
 window.SITE={
   name: "EV Chargers Near Me",
   shortName: "EV Near Me",
-  tagline: "India EV charging map · reviewed community reports · DIGIPIN directions",
+  tagline: "Global EV charging discovery · source-backed locations",
   brand: { ac: "#10B981", ac2: "#34D399" },
   ga: "G-ZE1GR23S8E",
   db: {
@@ -24,12 +24,11 @@ window.SITE={
   /* Ads are CONDITIONAL: the Monetag tag is injected only when enabled AND the page is
      either in `pages` (allowlist, refreshed weekly from GA4 >= minMonthlyViews) or testMode.
      No ad markup on other pages -> keeps indexing safe on a fresh domain. */
-  ads: { enabled: true, minMonthlyViews: 50, testMode: true, pages: ["/"] },
+  ads: { enabled: false, minMonthlyViews: 50, testMode: false, pages: [] },
   /* Monetag Multitag (docs: help.monetag.com -> Multitag). Tag zone + push SW zone. */
-  monetag: { tagSrc: "https://quge5.com/88/tag.min.js", tagZoneId: "289165",
-             swDomain: "3nbf4.com", swZoneId: 11929785 },
+  monetag: { tagSrc: "", tagZoneId: "", swDomain: "", swZoneId: 0 },
   /* Monetag Vignette (in-page interstitial). Same conditional gate as the Multitag. */
-  vignette: { src: "https://n6wxm.com/vignette.min.js", zoneId: "11934430" },
+  vignette: { src: "", zoneId: "" },
   paths: { privacy: "/privacy/", about: "/about/", map: "/" }
 };
 /* ===== BLOCK:ADS (Monetag Multitag, conditional) =====
