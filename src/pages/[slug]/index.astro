@@ -58,10 +58,6 @@ const breadcrumbSchema = {
     {"@type":"ListItem","position":2,"name":city.name+" EV charging stations","item":pageUrl}
   ]
 };
-const faqSchema = {
-  "@context":"https://schema.org","@type":"FAQPage",
-  "mainEntity":faq.map((x)=>({"@type":"Question","name":x.q,"acceptedAnswer":{"@type":"Answer","text":x.a}}))
-};
 const config = {
   cities:Object.fromEntries(targets.map((c)=>[c.slug,{name:c.name,state:c.state,lat:c.lat,lon:c.lon}])),
   startCity:city.slug,
@@ -103,7 +99,6 @@ const json = (v) => JSON.stringify(v).replace(/</g,"\\u003c");
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script type="application/ld+json" set:html={json(pageSchema)}></script>
   <script type="application/ld+json" set:html={json(breadcrumbSchema)}></script>
-  <script type="application/ld+json" set:html={json(faqSchema)}></script>
 </head>
 <body class="map-page">
   <header class="wrap" style="display:flex;align-items:center;gap:12px;padding:14px 0">
