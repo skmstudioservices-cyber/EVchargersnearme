@@ -41,10 +41,10 @@ for(const marker of ['id="map"','id="count"','id="q"','id="locbtn"','id="filters
 }
 if(!home.includes('src="/city-config.js"'))throw new Error("Homepage missing city configuration.");
 
-const homepageTitle=home.match(/<title>([\\s\\S]*?)<\\/title>/i)?.[1]||"";
+const homepageTitle=home.match(/<title>([\s\S]*?)<\/title>/i)?.[1]||"";
 if(!homepageTitle.includes("India EV Charging Map"))throw new Error("Homepage title does not describe the India EV charging map.");
 if(home.includes("Live maps and area-wise guides for 15 Indian cities:"))throw new Error("Homepage still claims the outdated 15-city coverage.");
-const jsonLdBlocks=[...home.matchAll(/<script\\b[^>]*type=["']application\\/ld\\+json["'][^>]*>([\\s\\S]*?)<\\/script>/gi)];
+const jsonLdBlocks=[...home.matchAll(/<script\b[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)];
 if(!jsonLdBlocks.length)throw new Error("Homepage is missing JSON-LD structured data.");
 for(const block of jsonLdBlocks){try{JSON.parse(block[1]);}catch(error){throw new Error("Invalid homepage JSON-LD: "+error.message);}}
 
@@ -60,7 +60,7 @@ if(targets.length!==43)throw new Error("Expected 43 target cities.");
 const expectedCoverageCopy="Browse "+targets.length+" target city areas; "+covered+" currently contain mapped charging points.";
 if(!home.includes(expectedCoverageCopy))throw new Error("Homepage city coverage copy is out of sync with the data manifest.");
 const cityConfigText=await readFile(path.join(DIST,"city-config.js"),"utf8");
-const metaMatch=cityConfigText.match(/window\\.EV_DATASET_META=(\\{[\\s\\S]*?\\});/);
+const metaMatch=cityConfigText.match(/window\.EV_DATASET_META=(\{[\s\S]*?\});/);
 if(!metaMatch)throw new Error("Generated city configuration is missing dataset metadata.");
 const datasetMeta=JSON.parse(metaMatch[1]);
 if(datasetMeta.total_features!==totalPoints||datasetMeta.city_count_with_points!==covered||datasetMeta.target_city_count!==targets.length)throw new Error("Generated city dataset counters do not match the GeoJSON files.");
@@ -69,7 +69,7 @@ for(const city of targets){
  const cityHtmlPath=path.join(DIST,city.slug,"index.html");
  if(await exists(cityHtmlPath)){
   const cityHtml=await readFile(cityHtmlPath,"utf8");
-  const countMatch=cityHtml.match(/<span\\b[^>]*id=["']citycount["'][^>]*>([\\s\\S]*?)<\\/span>/i);
+  const countMatch=cityHtml.match(/<span\b[^>]*id=["']citycount["'][^>]*>([\s\S]*?)<\/span>/i);
   if(countMatch){
    const rendered=Number(countMatch[1].replace(/[^0-9]/g,""));
    if(rendered!==cityData.features.length)throw new Error("City count mismatch on /"+city.slug+"/: "+rendered+" vs "+cityData.features.length);
