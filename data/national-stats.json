@@ -1,0 +1,38 @@
+{
+  "updated_at": "2026-12-01",
+  "title": "Government-reported EV charging infrastructure in India",
+  "metrics": [
+    {
+      "id": "public_stations",
+      "label": "Public charging stations",
+      "value": 52718,
+      "unit": "stations",
+      "as_of": "2026-07-21",
+      "scope": "BHEL portal count reported by the Ministry of Heavy Industries.",
+      "source": "Press Information Bureau, Ministry of Heavy Industries, 21 July 2026",
+      "source_url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2287125&lang=2&reg=48"
+    },
+    {
+      "id": "fast_stations",
+      "label": "Public stations equipped with fast EV chargers for cars",
+      "value": 16561,
+      "unit": "stations",
+      "as_of": "2026-07-21",
+      "scope": "Subset of the 52,718 public charging stations; not an additional total.",
+      "source": "Press Information Bureau, Ministry of Heavy Industries, 21 July 2026",
+      "source_url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2287125&lang=2&reg=48"
+    },
+    {
+      "id": "installed_chargers",
+      "label": "EV chargers installed across States and Union Territories",
+      "value": 67657,
+      "unit": "chargers",
+      "as_of": "2026-08-07",
+      "scope": "Includes 1,139 battery-swapping station chargers; this is a different measure from public charging-station locations.",
+      "source": "Press Information Bureau, Ministry of Heavy Industries, 12 August 2026",
+      "source_url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2298052&lang=1&reg=48"
+    }
+  ],
+  "interpretation": "These are dated national government totals, not a live count of working chargers or coordinate-level map pins. Station counts and charger-unit counts are different measures and must not be added together.",
+  "map_data_note": "The site's map points are sourced from OpenStreetMap and are a separate community-maintained dataset. A missing record does not prove that a charger is absent."
+}
