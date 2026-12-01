@@ -6,7 +6,7 @@
 window.SITE={
   name: "EV Chargers Near Me",
   shortName: "EV Near Me",
-  tagline: "live OSM data · DIGIPIN directions",
+  tagline: "India EV charging map · reviewed community reports · DIGIPIN directions",
   brand: { ac: "#10B981", ac2: "#34D399" },
   ga: "G-ZE1GR23S8E",
   db: {
