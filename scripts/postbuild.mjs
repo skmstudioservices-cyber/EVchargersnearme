@@ -55,6 +55,17 @@ if(!stationPage.includes("const escapeHtml =")||!stationPage.includes("escapeHtm
 if(!stationPage.includes("Data source: OpenStreetMap-derived station snapshot"))throw new Error("Station directory is missing its source and freshness disclosure.");
 const stationData=JSON.parse(await readFile(path.join(DIST,"data/stations.json"),"utf8"));
 if(!Array.isArray(stationData.stations)||stationData.count!==stationData.stations.length)throw new Error("Station directory data count does not match its records.");
+if(!stationPage.includes("encodeURIComponent(s.id)"))throw new Error("Station directory cards do not link to station detail pages.");
+let stationDetailPages=0;
+for(const station of stationData.stations){
+ const detailPath=path.join(DIST,"stations",station.id,"index.html");
+ if(!await exists(detailPath))throw new Error("Missing station detail page: "+station.id);
+ const detailHtml=await readFile(detailPath,"utf8");
+ const meaningfulFields=["operator","connectors","power_kw","address","access","hours","amenities","price"].filter((key)=>String(station[key]||"").trim()).length;
+ if(meaningfulFields<2&&!isNoindex(detailHtml))throw new Error("Thin station detail page must be noindex: "+station.id);
+ if(!detailHtml.includes('<link rel="canonical" href="'+ORIGIN+"/stations/"+encodeURIComponent(station.id)+'/">'))throw new Error("Incorrect station detail canonical: "+station.id);
+ stationDetailPages++;
+}
 
 let totalPoints=0,covered=0,empty=0;
 for(const city of targets){
@@ -127,7 +138,7 @@ JSON.parse(await readFile(path.join(DIST,"manifest.webmanifest"),"utf8"));
 const newCitySlugs=targets.filter(function(c){return !["delhi","mumbai","bengaluru","hyderabad","chennai","kolkata","pune","ahmedabad","jaipur","lucknow","surat","indore","chandigarh","bhopal","nagpur"].includes(c.slug);});
 const generatedCityPages=newCitySlugs.filter(function(c){return urls.includes(ORIGIN+"/"+c.slug+"/");}).length;
 console.log(JSON.stringify({
- build:"PASS",astro:"7.4.13",htmlFiles:htmlFiles.length,indexableSitemapUrls:urls.length,
+ build:"PASS",astro:"7.4.13",htmlFiles:htmlFiles.length,indexableSitemapUrls:urls.length,stationDetailPages,
  duplicates:0,offHost:0,canonicalAdded,omittedNoindex,omittedRedirect,omittedInvalid,
  targetCities:targets.length,citiesWithPoints:covered,emptyCityLayers:empty,
  geoJsonPoints:totalPoints,generatedCityPages,coreMapUI:"PASS",JS:"PASS",PWA:"PASS"
