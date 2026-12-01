@@ -125,8 +125,9 @@ home=home.replace(/<title>[^<]*<\/title>/i,'<title>EV Chargers Near Me — India
 home=home.replace(/<meta name="description" content="[^"]*">/i,'<meta name="description" content="Explore mapped EV charging locations in '+populatedCityCount+' Indian cities, with directory coverage planned across '+TARGETS.length+' city areas. Check recorded connector and power details, and submit corrections for review.">');
 home=home.replace(/<meta property="og:title" content="[^"]*">/i,'<meta property="og:title" content="EV Chargers Near Me — India EV Charging Map for '+populatedCityCount+' Cities">');
 home=home.replace(/<meta property="og:description" content="[^"]*">/i,'<meta property="og:description" content="Search mapped EV charging locations in '+populatedCityCount+' Indian cities. Directory coverage is planned across '+TARGETS.length+' city areas; connector and power details appear only when recorded.">');
-home=home.replace(/"description":"[^"]*"/,'\\"description\\":\\"OpenStreetMap-based EV charging directory with mapped points in '+populatedCityCount+' Indian cities and planned coverage across '+TARGETS.length+' city areas.\\"');
+home=home.replace(/"description":"[^"]*"/,'"description":"OpenStreetMap-based EV charging directory with mapped points in '+populatedCityCount+' Indian cities and planned coverage across '+TARGETS.length+' city areas."');
 home=home.replace(/<p>Every mapped charger on one map[^<]*<\/p>/,'<p>Search mapped EV charging locations in '+populatedCityCount+' Indian cities, with directory coverage planned across '+TARGETS.length+' city areas. Filter by recorded connector and power details, open a route and send a correction for review. This directory is not a live charger-status feed.</p>');
+home=home.replace('Live maps and area-wise guides for 15 Indian cities:','Browse '+TARGETS.length+' target city areas; '+populatedCityCount+' currently contain mapped charging points.');
 const cityLinks=cityRows.map(function(c){
  const suffix=c.count?" — "+c.count.toLocaleString("en-IN")+" mapped":" — coverage pending";
  return '<a href="/'+c.slug+'/">'+esc(c.name)+suffix+'</a>';
