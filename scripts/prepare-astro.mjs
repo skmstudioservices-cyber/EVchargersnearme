@@ -142,7 +142,7 @@ const statsBlock='<section class="card ev-national-context" id="india-charging-c
 if(!home.includes('id="india-charging-context"'))home=home.replace(/<!-- BLOCK:CARD-popular-guides -->/,statsBlock+'\n<!-- BLOCK:CARD-popular-guides -->');
 const cityCollectionSchema={"@context":"https://schema.org","@type":"CollectionPage","name":"India EV charging map — "+populatedCityCount+" cities with mapped points","description":"Browse mapped EV charging points in cities with current directory data. Coverage expands as verified source records become available.","url":"https://evchargersnearme.pages.dev/","mainEntity":{"@type":"ItemList","numberOfItems":indexableCityRows.length,"itemListElement":indexableCityRows.map(function(c,i){return {"@type":"ListItem","position":i+1,"name":c.name+" EV charging map","url":"https://evchargersnearme.pages.dev/"+c.slug+"/"};})}};
 if(!home.includes('"@type":"CollectionPage"'))home=home.replace(/<\/head>/i,'<script type="application/ld+json">'+JSON.stringify(cityCollectionSchema).replace(/</g,"\\u003c")+'</script>\n</head>');
-const guideLinks='<a href="/guides/60kw-ev-charger-near-me/" class="btns">60 kW EV chargers near me</a><a href="/guides/ac-charging-station-near-me/" class="btns">AC charging stations near me</a>';
+const guideLinks='<a href="/guides/60kw-ev-charger-near-me/" class="btns">60 kW EV chargers near me</a><a href="/guides/ac-charging-station-near-me/" class="btns">AC charging stations near me</a><a href="/stations/" class="btns">Browse the full station directory</a>';
 home=home.replace(/<div class="guidebar">/, '<div class="guidebar">'+guideLinks);
 home=injectCityConfig(home);
 if(!home.includes("city-directory.js"))home=home.replace(/<\/body>/i,'<script src="/city-directory.js" defer></script>\n</body>');
