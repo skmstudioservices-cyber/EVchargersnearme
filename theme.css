@@ -335,3 +335,7 @@ html[data-theme="dark"] .ev-charger-marker img{border-color:#e2e8f0}
 .ev-national-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.ev-national-stat{min-width:0}.ev-stat-scope{font-size:.74rem;line-height:1.45;color:var(--muted);margin:6px 0}.ev-national-stat>a{font-size:.72rem;font-weight:700;text-decoration:none}.ev-national-stat>a:hover{text-decoration:underline}
 @media(max-width:760px){.ev-national-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:420px){.ev-national-grid{grid-template-columns:1fr}}
+
+
+/* EV charging cost estimator */
+.ev-cost-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:14px 0}.ev-cost-fields label{display:grid;gap:6px;font-size:.82rem;font-weight:700;color:var(--text2)}.ev-cost-fields input{width:100%;min-width:0;padding:10px 11px;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--text);font:inherit}.ev-cost-result{padding:12px 14px;background:var(--acsoft);border:1px solid var(--ac);border-radius:10px;color:var(--text);font-size:.92rem}@media(max-width:700px){.ev-cost-fields{grid-template-columns:1fr}}
