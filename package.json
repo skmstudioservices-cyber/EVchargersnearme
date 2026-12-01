@@ -1,0 +1,12 @@
+{
+  "name": "evchargersnearme",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/prepare-astro.mjs && astro build && node scripts/postbuild.mjs"
+  },
+  "dependencies": {
+    "astro": "7.4.13"
+  }
+}
