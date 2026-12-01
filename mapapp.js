@@ -81,7 +81,7 @@ if(!mcReady()){
 map=L_.map(mapEl);
 if(C.startCity&&C.cities[C.startCity])map.setView([C.cities[C.startCity].lat,C.cities[C.startCity].lon],11);
 else if(EMBED){var dk=C.def||Object.keys(C.cities)[0];map.setView([C.cities[dk].lat,C.cities[dk].lon],11);}
-else map.setView([22.8,79],4);
+else map.setView([20,0],2);
 /* ===== BLOCK:JS-MAP-THEME =====
    Real dark basemap (CartoDB dark) instead of an invert filter, plus an INDEPENDENT
    map light/dark control (site theme and map theme are separate). */
@@ -252,7 +252,7 @@ function showResults(list,cb,inp){
   resultsEl.style.width=Math.max(260,r.width)+"px";
 }
 function geocode(term,cb,isPostal){
-  var u="https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&countrycodes=in&"+(isPostal?("postalcode="+encodeURIComponent(term)):("q="+encodeURIComponent(term)));
+  var u="https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&"+(isPostal?("postalcode="+encodeURIComponent(term)):("q="+encodeURIComponent(term)));
   fetch(u,{headers:{Accept:"application/json"}}).then(function(r){return r.json();}).then(function(d){
     cb((d||[]).map(function(x){return{label:x.display_name,lat:+x.lat,lon:+x.lon};}));
   }).catch(function(){cb([]);});
