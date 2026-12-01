@@ -65,11 +65,13 @@ jobs:
           page.on('pageerror',e=>errors.push(String(e)));
           await page.goto(base+'/',{waitUntil:'domcontentloaded',timeout:60000});
           await page.waitForTimeout(14000);
-          const mobile=await page.evaluate(()=>({width:document.documentElement.clientWidth,scrollWidth:document.documentElement.scrollWidth,mapHeight:document.querySelector('#map')?.getBoundingClientRect().height||0,leaflet:!!document.querySelector('#map.leaflet-container'),cornerOpen:document.querySelector('#cornerCluster')?.classList.contains('open'),cornerActions:['cbMapTheme','cbFav','cbReport','cbFeedback','cbTheme'].every(id=>!!document.getElementById(id)),cityBrowser:!!document.querySelector('#chipsBlock'),bottomTabs:!!document.querySelector('#pwaTabs'),intentPrompt:!!document.querySelector('#ev-intent-card')}));
+          const mobile=await page.evaluate(()=>({width:document.documentElement.clientWidth,scrollWidth:document.documentElement.scrollWidth,mapHeight:document.querySelector('#map')?.getBoundingClientRect().height||0,leaflet:!!document.querySelector('#map.leaflet-container'),cornerOpen:document.querySelector('#cornerCluster')?.classList.contains('open'),cornerActions:['cbMapTheme','cbFav','cbReport','cbFeedback','cbTheme'].every(id=>!!document.getElementById(id)),cityBrowser:!!document.querySelector('#chipsBlock'),bottomTabs:!!document.querySelector('#pwaTabs'),intentPrompt:!!document.querySelector('#ev-intent-card'),cornerCollapsedForPrompt:!document.querySelector('#cornerCluster')?.classList.contains('open')}));
           await page.screenshot({path:'preview-mobile.png',fullPage:true});
           if(mobile.scrollWidth-mobile.width>1) throw new Error('Mobile horizontal overflow: '+JSON.stringify(mobile));
           if(mobile.mapHeight<250) throw new Error('Map too short on mobile: '+JSON.stringify(mobile));
-          if(!mobile.cornerOpen||!mobile.cornerActions||!mobile.cityBrowser||!mobile.bottomTabs||!mobile.intentPrompt) throw new Error('Expected onboarding/navigation controls missing: '+JSON.stringify(mobile));
+          if(!mobile.cornerActions||!mobile.cityBrowser||!mobile.bottomTabs||!mobile.intentPrompt||!mobile.cornerCollapsedForPrompt) throw new Error('Expected onboarding/navigation controls missing: '+JSON.stringify(mobile));
+          await page.locator('.ev-intent-close').click();
+          if(!await page.locator('#cornerCluster').evaluate(el=>el.classList.contains('open'))) throw new Error('Map tools were not restored after dismissing the intent prompt');
           await page.locator('#cbToggle').click();
           if(await page.locator('#cornerCluster').evaluate(el=>el.classList.contains('open'))) throw new Error('Corner tools did not collapse');
           await page.locator('#cbToggle').click();
