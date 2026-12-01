@@ -1,0 +1,7 @@
+---
+const { sections = [] } = Astro.props;
+---
+{sections.map((section) => <section id={section.id} class="guide-section scroll-mt-6">
+  <h2>{section.heading}</h2><p>{section.body}</p>
+  {section.points?.length > 0 && <ul>{section.points.map((point) => <li>{point}</li>)}</ul>}
+</section>)}
