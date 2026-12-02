@@ -266,7 +266,7 @@ function makeCityData(city,features){
   areas.length?'<h3 id="ev-city-areas">Areas represented by address tags</h3><p>'+areas.map(esc).join(", ")+'</p>':'<p>Street and neighbourhood tags are incomplete in this snapshot. Use the map pin and confirm the exact address with the operator.</p>',
   names.length?'<h3 id="ev-city-named">Named locations found in source data</h3><ul>'+names.map(function(p){return "<li>"+esc(p.name)+(p.operator?" — "+esc(p.operator):"")+"</li>";}).join("")+'</ul>':'',
   '<h3 id="ev-city-use">How to use this city map</h3><ol><li>Search by locality, station name or operator where those details are recorded.</li><li>Filter by connector or kW only when that specification is present in source data.</li><li>Open a pin to inspect its recorded operator, connector, hours and fee details where available.</li><li>Confirm current status, access and pricing with the operator before making a dedicated trip.</li></ol>',
-  '<p class="ev-data-note">Source: OpenStreetMap contributors, ODbL. '+(MANIFEST.generated?"Snapshot refreshed "+esc(MANIFEST.generated)+".":"Refresh date not available.")+' Blank fields mean “not recorded”, not “not supported”.</p>',
+  '<p class="ev-data-note">Source: OpenStreetMap contributors, ODbL. '+(citySnapshotDate?"Last successful city refresh: "+esc(citySnapshotDate)+".":"Refresh date not available.")+(citySnapshotStale?" This area is using its last-good snapshot because the latest refresh failed.":"")+' Blank fields mean “not recorded”, not “not supported”.</p>',
   '</section>'
  ];
  return parts.join("\n");
