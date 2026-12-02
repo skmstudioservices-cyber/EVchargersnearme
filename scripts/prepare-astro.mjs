@@ -206,7 +206,7 @@ function esc(s){
 function quote(s){return JSON.stringify(s).replace(/</g,"\\u003c");}
 const cityRows=TARGETS.map(function(city){
  const m=CITIES[city.slug]||{};
- return {slug:city.slug,name:city.name,state:city.state,lat:city.lat,lon:city.lon,count:Number(m.n||0),stats:m.stats||{},refresh_status:m.refresh_status||"unknown",last_successful_refresh:m.last_successful_refresh||MANIFEST.generated||null};
+ return {slug:city.slug,name:city.name,state:city.state,lat:city.lat,lon:city.lon,count:Number(m.n||0),osm_count:Number(m.osm_n||m.n||0),community_count:Number(m.approved_community_reports||0),stats:m.stats||{},refresh_status:m.refresh_status||"unknown",last_successful_refresh:m.last_successful_refresh||MANIFEST.generated||null};
 });
 const populatedCityCount=cityRows.filter(function(c){return c.count>0;}).length;
 const indexableCityRows=cityRows.filter(function(c){return c.count>=5;});
