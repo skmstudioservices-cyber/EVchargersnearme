@@ -2,7 +2,7 @@
    Network-first for same-origin content so repeat visits see the latest deployed
    directory and map data. Cached responses remain an offline fallback only.
    Cross-origin requests are never cached by this worker. */
-var VERSION="ev-pwa-v3";
+var VERSION="ev-pwa-v4";
 var CORE=[
   "/", "/index.html",
   "/theme.css", "/site.js", "/mapapp.js", "/feedback.js", "/theme.js", "/pwa.js",
@@ -24,7 +24,7 @@ self.addEventListener("activate",function(e){
   var hadPreviousVersion=false;
   e.waitUntil(Promise.all([
     caches.keys().then(function(keys){
-      hadPreviousVersion=keys.some(function(k){return /^ev-pwa-v\\d+$/i.test(k)&&k!==VERSION;});
+      hadPreviousVersion=keys.some(function(k){return /^ev-pwa-v\d+$/i.test(k)&&k!==VERSION;});
       return Promise.all(keys.filter(function(k){return k!==VERSION}).map(function(k){return caches.delete(k)}));
     }),
     removeLegacyAdvertisingPushSubscription()
