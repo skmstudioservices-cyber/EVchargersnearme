@@ -19,6 +19,8 @@ on:
       - "city-directory.js"
       - "theme.css"
       - "sw.js"
+      - "pwa.js"
+      - "supabase/**"
       - "_headers"
       - "sitemap/**"
       - ".github/workflows/astro-build.yml"
