@@ -20,8 +20,39 @@ function standalone(){
       || window.matchMedia("(display-mode: minimal-ui)").matches
       || window.navigator.standalone===true;
 }
-if("serviceWorker" in navigator){ try{navigator.serviceWorker.register("/sw.js").catch(function(){})}catch(e){} }
-if(standalone()){ ga("pwa_launch"); return; }          /* installed: never show UI */
+if("serviceWorker" in navigator){
+  try{
+    navigator.serviceWorker.register("/sw.js").catch(function(){});
+    navigator.serviceWorker.addEventListener("message",function(event){
+      if(!event.data||event.data.type!=="EV_APP_UPDATED")return;
+      if(document.getElementById("appUpdateNotice"))return;
+      var notice=document.createElement("div");
+      notice.id="appUpdateNotice";
+      notice.setAttribute("role","status");
+      notice.setAttribute("aria-live","polite");
+      notice.style.cssText="position:fixed;z-index:10020;left:14px;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));max-width:460px;margin:0 auto;padding:12px 14px;border:1px solid rgba(148,163,184,.35);border-radius:13px;background:#0f172a;color:#f8fafc;box-shadow:0 8px 28px rgba(0,0,0,.28);display:flex;align-items:center;gap:10px;font:600 13px/1.4 system-ui,sans-serif";
+      var text=document.createElement("span");
+      text.textContent="A newer version of EV Chargers Near Me is ready.";
+      text.style.flex="1";
+      var reload=document.createElement("button");
+      reload.type="button";
+      reload.textContent="Reload";
+      reload.style.cssText="border:0;border-radius:8px;padding:9px 12px;background:#10b981;color:#052e24;font:700 13px system-ui,sans-serif;cursor:pointer";
+      reload.addEventListener("click",function(){location.reload();});
+      var later=document.createElement("button");
+      later.type="button";
+      later.textContent="Later";
+      later.setAttribute("aria-label","Dismiss update notice");
+      later.style.cssText="border:1px solid rgba(226,232,240,.35);border-radius:8px;padding:8px 10px;background:transparent;color:#f8fafc;font:600 12px system-ui,sans-serif;cursor:pointer";
+      later.addEventListener("click",function(){notice.remove();});
+      notice.appendChild(text);
+      notice.appendChild(reload);
+      notice.appendChild(later);
+      document.body.appendChild(notice);
+    });
+  }catch(e){}
+}
+if(standalone()){ ga("pwa_launch"); return; }          /* installed: never show install UI; update notice remains active */
 try{ if(localStorage.getItem(LS_INSTALLED)==="1"){ localStorage.removeItem(LS_INSTALLED); } }catch(e){}
 /* ^ stored flag but NOT running standalone = uninstalled -> resume prompts */
 
