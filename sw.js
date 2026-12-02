@@ -21,12 +21,23 @@ function removeLegacyAdvertisingPushSubscription(){
   }catch(error){return Promise.resolve();}
 }
 self.addEventListener("activate",function(e){
+  var hadPreviousVersion=false;
   e.waitUntil(Promise.all([
     caches.keys().then(function(keys){
+      hadPreviousVersion=keys.some(function(k){return /^ev-pwa-v\\d+$/i.test(k)&&k!==VERSION;});
       return Promise.all(keys.filter(function(k){return k!==VERSION}).map(function(k){return caches.delete(k)}));
     }),
     removeLegacyAdvertisingPushSubscription()
-  ]).then(function(){return self.clients.claim()}));
+  ]).then(function(){
+    return self.clients.claim();
+  }).then(function(){
+    if(!hadPreviousVersion)return;
+    return self.clients.matchAll({type:"window",includeUncontrolled:true}).then(function(windows){
+      windows.forEach(function(client){
+        try{client.postMessage({type:"EV_APP_UPDATED",version:VERSION});}catch(error){}
+      });
+    });
+  }));
 });
 self.addEventListener("fetch",function(e){
   if(e.request.method!=="GET")return;
