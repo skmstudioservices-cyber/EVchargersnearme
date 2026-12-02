@@ -77,7 +77,7 @@ for (const f of htmls) {
   const html = await readFile(f, "utf8");
   const t = (html.match(/<title[^>]*>([\s\S]*?)<\/title>/i) || [])[1];
   if (!t || !t.trim()) noTitle.push(path.relative(DIST, f)); else titles.set(t.trim(), (titles.get(t.trim()) || 0) + 1);
-  if (!/<meta[^>]+name=["']description["'][^>]+content=["'][^"']{20,}/i.test(html)) noDesc.push(path.relative(DIST, f));
+  if (!/<meta\\b[^>]*\\bname=(?:"description"|'description'|description)(?:\\s|>)[^>]*\\bcontent=(?:"[^"]{20,}"|'[^']{20,}'|[^\\s>]{20,})/i.test(html)) noDesc.push(path.relative(DIST, f));
 }
 ok("every page has a non-empty <title>", noTitle.length === 0, noTitle.slice(0, 5).join(","));
 ok("every page has a meta description of 20+ chars", noDesc.length === 0, noDesc.slice(0, 5).join(","));
@@ -88,9 +88,10 @@ ok("titles are unique across indexable pages", dupes.length === 0, dupes.slice(0
 let canonBad = [];
 for (const f of htmls) {
   const html = await readFile(f, "utf8");
-  const m = html.match(/<link[^>]+rel=["']canonical["'][^>]+href=["']([^"']+)["']/i);
+  const m = html.match(/<link\\b[^>]*\\brel=(?:"canonical"|'canonical'|canonical)(?:\\s|>)[^>]*\\bhref=(?:"([^"]+)"|'([^']+)'|([^\\s>]+))/i);
+  const canonicalHref = m && (m[1] || m[2] || m[3]);
   if (!m) { canonBad.push("missing:" + path.relative(DIST, f)); continue; }
-  if (!m[1].startsWith(BASE)) { canonBad.push("relative:" + m[1]); continue; }
+  if (!canonicalHref.startsWith(BASE)) { canonBad.push("relative:" + canonicalHref); continue; }
   const rel = path.relative(DIST, f).split(path.sep).join("/");
   const expect = BASE + "/" + rel.replace(/index\.html$/, "").replace(/\.html$/, "");
   if (m[1] !== expect && m[1] !== expect.replace(/\/$/, "")) canonBad.push(rel + " -> " + m[1]);
