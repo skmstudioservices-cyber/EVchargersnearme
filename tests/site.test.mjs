@@ -48,6 +48,8 @@ ok("thin or duplicate keyword routes are marked noindex", missingNoindexTags.len
 
 const files = await walk(DIST);
 const htmls = files.filter((f) => f.endsWith(".html"));
+const sitemapLanding = await readFile(path.join(DIST, "sitemap", "index.html"), "utf8");
+ok("HTML sitemap landing page has description and canonical", /name=description/.test(sitemapLanding) && /rel=canonical/.test(sitemapLanding));
 
 // ---- 2. every city route exists -----------------------------------------
 const targets = JSON.parse(await readFile(path.join(ROOT, "data/city-targets.json"), "utf8")).cities;
