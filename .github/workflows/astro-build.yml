@@ -21,6 +21,7 @@ on:
       - "sw.js"
       - "sitemap/**"
       - ".github/workflows/astro-build.yml"
+      - ".github/workflows/sitemap-page.yml"
   workflow_dispatch:
 
 permissions:
