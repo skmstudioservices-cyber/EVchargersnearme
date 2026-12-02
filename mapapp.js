@@ -305,7 +305,10 @@ function loadObservationSummary(panel){
         label.textContent=OBS_LABELS[name]||name;
         var detail=document.createElement("span");
         var reportCount=Number(item.reports_30d||0);
-        detail.textContent=reportCount+" report"+(reportCount===1?"":"s")+" · latest: "+String(item.latest_value||"unknown").replace(/_/g," ")+" · "+obsAgo(item.last_reported_at);
+        var valueCounts=item.values||{};
+        var valueNames=Object.keys(valueCounts);
+        var mixed=valueNames.length>1?" · mixed: "+valueNames.map(function(v){return v.replace(/_/g," ")+" "+valueCounts[v];}).join(", "):"";
+        detail.textContent=reportCount+" report"+(reportCount===1?"":"s")+" · latest report: "+String(item.latest_value||"unknown").replace(/_/g," ")+" · "+obsAgo(item.last_reported_at)+mixed;
         line.appendChild(label);line.appendChild(detail);
         if(!item.fresh){
           var stale=document.createElement("small");
@@ -371,6 +374,9 @@ map.on("popupopen",function(e){
   }
 });
 map.on("popupclose",function(){activeObservationPanel=null;});
+window.setInterval(function(){
+  if(activeObservationPanel&&document.visibilityState==="visible")loadObservationSummary(activeObservationPanel);
+},120000);
 /* ===== END COMMUNITY-OBSERVATIONS ===== */
 
 /* ===== BLOCK:JS-RENDER ===== */
