@@ -190,6 +190,7 @@ for city in targets:
     slug=city["slug"]
     layer=existing[slug]
     record=city_stats.setdefault(slug,{"name":city["name"],"state":city["state"]})
+    record["osm_n"]=int(record.get("n",record.get("osm_n",0)))
     record["n"]=len(layer)
     record["approved_community_reports"]=by_city.get(slug,0)
     record["approved_community_corrections"]=corrections_by_city.get(slug,0)
