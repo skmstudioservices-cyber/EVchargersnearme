@@ -2,7 +2,9 @@ name: Sitemap page
 on:
   push:
     branches: [main]
-    paths: ["sitemap.xml"]
+    paths:
+      - "sitemap.xml"
+      - ".github/workflows/sitemap-page.yml"
   workflow_dispatch:
   schedule:
     - cron: "17 3 * * *"
