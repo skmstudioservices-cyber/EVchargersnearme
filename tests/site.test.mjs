@@ -193,6 +193,7 @@ ok("legacy advertising push subscription is removed on activation", /pushManager
 const pwaSource = await readFile(path.join(DIST, "pwa.js"), "utf8");
 ok("service worker notifies existing tabs when a new version activates", sw.includes("EV_APP_UPDATED") && sw.includes("hadPreviousVersion"));
 ok("PWA offers an optional reload action for the new version", pwaSource.includes("EV_APP_UPDATED") && pwaSource.includes("A newer version of EV Chargers Near Me is ready.") && pwaSource.includes("location.reload()"));
+ok("PWA avoids prompting tabs already running the new app version", pwaSource.includes('APP_VERSION="ev-pwa-v4"') && pwaSource.includes("event.data.version===APP_VERSION"));
 const themeCSS = await readFile(path.join(DIST, "theme.css"), "utf8");
 ok("shared typography restores heading weight and line-height", /h1,h2,h3,h4,h5,h6/.test(themeCSS) && /font-weight:700/.test(themeCSS) && /line-height:1\.22/.test(themeCSS));
 ok("hero chips retain dark-background contrast", /\.hero \.chip/.test(themeCSS));
