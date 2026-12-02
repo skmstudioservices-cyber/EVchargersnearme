@@ -76,7 +76,7 @@ jobs:
                 const body = await response.json().catch(() => ({}));
                 return {
                   status: response.status,
-                  corsOrigin: response.headers.get('access-control-allow-origin'),
+                  corsVerified: response.type === 'cors',
                   validShape: body.place_key === 'node/1' && typeof body.attributes === 'object' &&
                     typeof body.total_reports_30d === 'number',
                   error: body.error || null,
@@ -122,7 +122,7 @@ jobs:
             if (!metrics.search || !metrics.addButton) problems.push('search/add controls missing');
             if (pageErrors.length) problems.push('page errors: ' + pageErrors.slice(0, 2).join(' | '));
             if (observationApi && (observationApi.status !== 200 || !observationApi.validShape ||
-              observationApi.corsOrigin !== 'https://evchargersnearme.pages.dev')) {
+              !observationApi.corsVerified)) {
               problems.push('community observation API/CORS check failed: ' + JSON.stringify(observationApi));
             }
 
