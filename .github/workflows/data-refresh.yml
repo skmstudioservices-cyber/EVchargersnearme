@@ -30,17 +30,31 @@ jobs:
         with:
           python-version: "3.12"
       - name: Validate refresh and community merger scripts
-        run: python3 -m py_compile scripts/fetch_data.py scripts/merge_approved_reports.py
+        run: |
+          python3 - <<'PY'
+          import ast
+          from pathlib import Path
+          for name in ("scripts/fetch_data.py", "scripts/merge_approved_reports.py"):
+              ast.parse(Path(name).read_text(encoding="utf-8"), filename=name)
+              print("Python syntax OK:", name)
+          PY
       - name: Refresh OpenStreetMap data
         run: python3 scripts/fetch_data.py
       - name: Merge approved community reports
         run: python3 scripts/merge_approved_reports.py
-      - name: Install dependencies and verify static Astro build
+      - name: Install locked dependencies and verify static Astro build
         run: |
-          npm install --no-audit --no-fund
+          npm ci --no-audit --no-fund
           npm run build
+          if ! git diff --quiet -- package.json package-lock.json; then
+            echo "Build changed dependency manifests; refusing to publish a non-reproducible refresh."
+            git diff -- package.json package-lock.json
+            exit 1
+          fi
       - name: Commit validated city data
         run: |
+          rm -rf scripts/__pycache__
+          git status --short
           git config user.name "osm-data-bot"
           git config user.email "osm-data-bot@users.noreply.github.com"
           git add data
@@ -48,6 +62,7 @@ jobs:
             echo "No data changes"
           else
             git commit -m "data: refresh 43-city OSM and approved EV charger reports"
-            git pull --rebase origin main
+            git fetch origin main
+            git rebase origin/main
             git push origin main
           fi
