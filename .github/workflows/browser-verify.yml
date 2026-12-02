@@ -105,6 +105,12 @@ jobs:
                   const root = document.querySelector('#cornerCluster');
                   return root ? [...root.querySelectorAll('.cbtn')].filter(node => getComputedStyle(node).display !== 'none').length : 0;
                 })(),
+                cornerToggleRect: (() => {
+                  const node = document.querySelector('#cbToggle');
+                  if (!node) return null;
+                  const rect = node.getBoundingClientRect();
+                  return { width: Math.round(rect.width), height: Math.round(rect.height), top: Math.round(rect.top), left: Math.round(rect.left) };
+                })(),
                 search: !!document.querySelector('input[type="search"]'),
                 addButton: !!document.querySelector('#addbtn'),
               };
@@ -119,6 +125,7 @@ jobs:
             if (/^0 charging stations in view/.test(metrics.countText)) problems.push('initial view shows no locations despite populated India pilot data');
             if (!metrics.toolToggle || !metrics.cornerTools || !metrics.cornerInsideMap) problems.push('map tool controls are missing or detached from map');
             if (vp.width <= 700 && metrics.cornerActionsVisible !== 1) problems.push('mobile tool panel should start collapsed');
+            if (vp.width <= 700 && (!metrics.cornerToggleRect || metrics.cornerToggleRect.width < 40 || metrics.cornerToggleRect.height < 40)) problems.push('mobile map tools toggle is too small or missing');
             if (!metrics.search || !metrics.addButton) problems.push('search/add controls missing');
             if (pageErrors.length) problems.push('page errors: ' + pageErrors.slice(0, 2).join(' | '));
             if (observationApi && (observationApi.status !== 200 || !observationApi.validShape ||
