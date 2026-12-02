@@ -2,6 +2,7 @@
 """Merge only super-admin-approved community EV reports into city GeoJSON layers."""
 from __future__ import annotations
 import json, math, sys, urllib.request
+from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -204,5 +205,6 @@ for city in targets:
     }
 manifest["total_approved_community_corrections"]=corrections
 manifest["approved_community_corrections_by_city"]=corrections_by_city
+manifest["data_updated_at"]=datetime.now(timezone.utc).isoformat()
 manifest_file.write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
 print(json.dumps({"approvedFetched":len(approved),"added":added,"correctionsApplied":corrections,"duplicatesSkipped":duplicates,"outsideTargets":outside,"totalFeatures":total,"citiesWithPoints":covered,"byCity":by_city,"correctionsByCity":corrections_by_city}))
