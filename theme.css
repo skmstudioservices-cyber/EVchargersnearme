@@ -364,14 +364,18 @@ details p{font-size:.95rem;line-height:1.68}
 #map{border-radius:16px;overflow:hidden}
 .legend{font-size:.78rem;line-height:1.5}
 @media(max-width:700px){
-  .hero{padding:28px 0 20px}
+  .hero{padding:18px 0 14px}
   .hero h1{font-size:clamp(1.65rem,6vw,2.05rem);line-height:1.16}
-  .hero p{font-size:.96rem;line-height:1.62}
-  .search{display:grid;grid-template-columns:minmax(0,1fr);gap:9px}
-  .search input{width:100%;min-width:0;min-height:48px;font-size:1rem}
-  .search button{width:100%;min-height:46px;font-size:.96rem}
+  .hero p{font-size:.92rem;line-height:1.48;margin-top:6px}
+  .search{display:grid;grid-template-columns:minmax(0,1fr) 104px;gap:8px;margin-top:11px}
+  .search input{width:100%;min-width:0;min-height:48px;font-size:.94rem;padding:10px 11px}
+  .search button{width:100%;min-width:0;min-height:48px;font-size:.88rem;padding:10px 7px}
   #map{height:56svh;min-height:340px;border-radius:12px}
-  .mapbar{align-items:stretch;gap:7px}
+  .mapbar{align-items:stretch;gap:6px;padding:8px 0}
+  #count{flex:1 1 100%;font-size:.82rem;line-height:1.32}
+  #filters{display:flex;flex:1 1 100%;flex-wrap:nowrap;gap:6px;max-width:100%;overflow-x:auto;white-space:nowrap;padding:1px 1px 5px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  #filters::-webkit-scrollbar{display:none}
+  #filters .fbtn{flex:0 0 auto;white-space:nowrap;min-height:34px;padding:5px 9px;font-size:.76rem}
   #addbtn{margin-left:0;min-height:40px}
   .card{padding:18px;margin:14px 0;border-radius:14px}
   .card h2{font-size:1.18rem}
