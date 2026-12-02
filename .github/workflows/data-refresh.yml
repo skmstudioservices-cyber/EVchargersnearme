@@ -29,6 +29,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Validate refresh and community merger scripts
+        run: python3 -m py_compile scripts/fetch_data.py scripts/merge_approved_reports.py
       - name: Refresh OpenStreetMap data
         run: python3 scripts/fetch_data.py
       - name: Merge approved community reports
