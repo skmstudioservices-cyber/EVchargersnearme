@@ -1,4 +1,5 @@
 import { cp, mkdir, readFile, readdir, rm, stat, writeFile } from "node:fs/promises";
+import { createHash } from "node:crypto";
 import path from "node:path";
 
 const ROOT=process.cwd();
@@ -46,6 +47,33 @@ async function copyTree(src,dst,top){
  }
 }
 await copyTree(ROOT,PUBLIC,true);
+
+// Give every deployed app build a matching service-worker and client version.
+// Cloudflare Pages exposes CF_PAGES_COMMIT_SHA; GitHub Actions exposes GITHUB_SHA.
+// Local builds use a deterministic hash of the runtime assets.
+const commitFingerprint = String(process.env.CF_PAGES_COMMIT_SHA || process.env.GITHUB_SHA || "").replace(/[^a-f0-9]/gi, "");
+let runtimeFingerprint = commitFingerprint;
+if (runtimeFingerprint.length < 12) {
+ const hash = createHash("sha256");
+ for (const file of ["mapapp.js", "site.js", "pwa.js", "theme.css", "sw.js"]) {
+  try { hash.update(await readFile(path.join(PUBLIC, file))); } catch {}
+ }
+ runtimeFingerprint = hash.digest("hex");
+}
+const appVersion = "ev-pwa-" + runtimeFingerprint.slice(0, 12);
+for (const [file, marker] of [
+ ["sw.js", /var VERSION="ev-pwa-[a-z0-9-]+"/i],
+ ["pwa.js", /var APP_VERSION="ev-pwa-[a-z0-9-]+"/i],
+]) {
+ const target = path.join(PUBLIC, file);
+ const source = await readFile(target, "utf8");
+ if (!marker.test(source)) throw new Error("Could not find app version marker in " + file);
+ const updated = source.replace(marker, file === "sw.js"
+  ? 'var VERSION="' + appVersion + '"'
+  : 'var APP_VERSION="' + appVersion + '"');
+ await writeFile(target, updated, "utf8");
+}
+console.log("PWA build version: " + appVersion);
 
 function decodeHtml(value){
  return String(value||"")
