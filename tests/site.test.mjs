@@ -223,6 +223,8 @@ ok("no service-role key or token in dist", leaks.length === 0, leaks.slice(0, 5)
 const freshMapCacheChecks = sw.includes('ev-pwa-v3') && sw.includes('fetch(networkRequest)') && sw.includes('cache.match(request)');
 ok("service worker uses versioned network-first caching with offline fallback", freshMapCacheChecks);
 ok("map data fetch bypasses stale browser HTTP cache", (mapSource.match(/cache:"no-store"/g) || []).length >= 2);
+const headersFile = await readFile(path.join(DIST, "_headers"), "utf8");
+ok("charger snapshots have a short Cloudflare edge cache window", /\/data\/\*[\s\S]*?max-age=0, s-maxage=60, stale-while-revalidate=120/.test(headersFile));
 ok("station popups offer timestamped community observations", mapSource.includes("data-ev-observation") && mapSource.includes("ev-station-observations"));
 ok("open map refreshes newer charger snapshots automatically", mapSource.includes("window.setInterval(refreshMapData,5*60*1000)") && mapSource.includes('document.addEventListener("visibilitychange"'));
 ok("partial refresh age is visible in map status", mapSource.includes("last-good snapshot"));
