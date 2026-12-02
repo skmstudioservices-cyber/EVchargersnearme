@@ -186,6 +186,7 @@ const mapJS = await readFile(path.join(DIST, "mapapp.js"), "utf8");
 ok("place search is not restricted to India", !/countrycodes=in/i.test(mapJS));
 const homeHtml = await readFile(path.join(DIST, "index.html"), "utf8");
 ok("homepage presents worldwide discovery with explicit coverage limits", /Global EV Charger Map/.test(homeHtml) && /additional countries are being added/.test(homeHtml));
+ok("global search placeholder uses location-neutral wording", /placeholder="Search city, locality, charger or coordinates/.test(homeHtml) && !/placeholder="[^"]*(pincode|DIGIPIN)/i.test(homeHtml));
 const sw = await readFile(path.join(DIST, "sw.js"), "utf8");
 ok("service worker registers a fetch or install handler", /addEventListener\(["'](install|fetch)["']/.test(sw));
 ok("Monetag remote push worker is absent", !/3nbf4\.com|service-worker\.min\.js|zoneId/.test(sw));
