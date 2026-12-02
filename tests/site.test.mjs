@@ -241,7 +241,9 @@ ok("open map refreshes newer charger snapshots automatically", mapSource.include
 ok("initial map view shows current populated pilot data while keeping global search", mapSource.includes("map.setView([22.8,79],4)") && !/countrycodes=in/i.test(mapSource));
 ok("map action controls live inside the map and cannot cover search/filter bars", mapSource.includes("mapEl.appendChild(cl)") && themeCSS.includes(".cornerCluster{position:absolute") && themeCSS.includes("#map{position:relative"));
 ok("mobile map action tools start collapsed on fresh visits", mapSource.includes('window.matchMedia("(max-width:700px)")') && mapSource.includes('mobileDefault?"closed":"open"'));
-ok("partial refresh age is visible in map status", mapSource.includes("last-good snapshot"));
+ok("mobile search and near-me control share a compact row", themeCSS.includes("grid-template-columns:minmax(0,1fr) 104px") && themeCSS.includes(".search button{width:100%;min-width:0;min-height:48px"));
+ok("mobile charger filters remain in one horizontally scrollable row", themeCSS.includes("#filters{display:flex;flex:1 1 100%;flex-wrap:nowrap") && themeCSS.includes("overflow-x:auto"));
+ok("partial refresh age is visible in map status", mapSource.includes("last good") && mapSource.includes("areas stale"));
 const observationFunction = await readFile(path.join(ROOT, "supabase/functions/ev-station-observations/index.ts"), "utf8");
 const observationMigration = await readFile(path.join(ROOT, "supabase/migrations/20261202152043_create_ev_station_observations.sql"), "utf8");
 const observationRateMigration = await readFile(path.join(ROOT, "supabase/migrations/20261202154100_add_ev_observation_ip_rate_limit_hash.sql"), "utf8");
