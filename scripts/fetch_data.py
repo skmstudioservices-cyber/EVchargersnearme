@@ -26,14 +26,16 @@ ENDPOINTS = [
     "https://overpass.kumi.systems/api/interpreter",
     "https://overpass.private.coffee/api/interpreter",
 ]
-CHUNK_SIZE = 6
-CHUNK_RETRIES = 5
-OVERPASS_TIMEOUT = 150
-REQUEST_TIMEOUT = 180
+CHUNK_SIZE = 4
+CHUNK_RETRIES = 3
+OVERPASS_TIMEOUT = 60
+REQUEST_TIMEOUT = 75
 MIN_TOTAL = 200
 MIN_PREVIOUS_RATIO = 0.65
 USER_AGENT = "SKM-EV-Charger-Map/2.0 (OpenStreetMap data refresh)"
 FAILED_CITIES: set[str] = set()
+GLOBAL_FAILURE_STREAK = 0
+GLOBAL_UNAVAILABLE = False
 
 # Keep core directory fields and all connector/payment/authentication tags.
 KEEP_EXACT = {
@@ -85,6 +87,12 @@ def build_query(cities: list[dict]) -> str:
     return f'[out:json][timeout:{OVERPASS_TIMEOUT}];(' + "".join(parts) + ");out center tags;"
 
 def fetch_chunk(cities: list[dict], chunk_no: int) -> list[dict]:
+    global GLOBAL_FAILURE_STREAK, GLOBAL_UNAVAILABLE
+    if GLOBAL_UNAVAILABLE:
+        for city in cities:
+            FAILED_CITIES.add(str(city["slug"]))
+        print("CIRCUIT OPEN: preserving last-good data for " + ", ".join(c["slug"] for c in cities))
+        return []
     query = build_query(cities)
     last_error = None
     for attempt in range(CHUNK_RETRIES):
@@ -106,6 +114,7 @@ def fetch_chunk(cities: list[dict], chunk_no: int) -> list[dict]:
             if not isinstance(elements, list):
                 raise RuntimeError("Overpass response did not contain an elements array")
             print(f"chunk {chunk_no + 1}: {len(elements)} elements from {endpoint}")
+            GLOBAL_FAILURE_STREAK = 0
             return elements
         except Exception as exc:
             last_error = exc
@@ -113,10 +122,13 @@ def fetch_chunk(cities: list[dict], chunk_no: int) -> list[dict]:
                 f"chunk {chunk_no + 1}, attempt {attempt + 1}/{CHUNK_RETRIES} "
                 f"failed at {endpoint}: {str(exc)[:180]}"
             )
-            time.sleep(6 * (attempt + 1))
-    # Large multi-city queries can time out even when the endpoint is healthy.
-    # Split a failed batch into smaller requests before failing the whole refresh.
-    # Data files are written only after every batch succeeds and the safety floor passes.
+            # A failed multi-city query is probably too expensive. Try a second
+            # mirror, then split rather than spending all retries on the large query.
+            if len(cities) > 1 and attempt >= 1:
+                print(f"chunk {chunk_no + 1}: splitting after two failed mirror attempts")
+                break
+            time.sleep(3 * (attempt + 1))
+    # Large multi-city queries can time out even when smaller city queries work.
     if len(cities) > 1:
         midpoint = len(cities) // 2
         left, right = cities[:midpoint], cities[midpoint:]
@@ -126,8 +138,13 @@ def fetch_chunk(cities: list[dict], chunk_no: int) -> list[dict]:
         )
         return fetch_chunk(left, chunk_no * 2) + fetch_chunk(right, chunk_no * 2 + 1)
     if len(cities) == 1:
-        FAILED_CITIES.add(str(cities[0]["slug"]))
-        print(f"STALE FALLBACK: {cities[0]['slug']} could not be refreshed; retaining last-good data.")
+        slug = str(cities[0]["slug"])
+        FAILED_CITIES.add(slug)
+        GLOBAL_FAILURE_STREAK += 1
+        print(f"STALE FALLBACK: {slug} could not be refreshed; retaining last-good data.")
+        if GLOBAL_FAILURE_STREAK >= 3:
+            GLOBAL_UNAVAILABLE = True
+            print("CIRCUIT OPEN: three consecutive city failures; remaining cities will use last-good snapshots.")
         return []
     raise RuntimeError(f"Overpass chunk {chunk_no + 1} failed after retries: {last_error}")
 
