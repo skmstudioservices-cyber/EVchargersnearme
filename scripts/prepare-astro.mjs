@@ -189,6 +189,9 @@ const combinedGeoJSON={
  type:"FeatureCollection",
  name:"India EV charging locations",
  generated:MANIFEST.generated||null,
+ generated_at:MANIFEST.generated_at||MANIFEST.generated||null,
+ refresh_status:MANIFEST.refresh_status||"unknown",
+ stale_city_count:Number(MANIFEST.stale_city_count||0),
  source:"OpenStreetMap contributors",
  license:"ODbL-1.0",
  target_city_count:TARGETS.length,
@@ -203,7 +206,7 @@ function esc(s){
 function quote(s){return JSON.stringify(s).replace(/</g,"\\u003c");}
 const cityRows=TARGETS.map(function(city){
  const m=CITIES[city.slug]||{};
- return {slug:city.slug,name:city.name,state:city.state,lat:city.lat,lon:city.lon,count:Number(m.n||0),stats:m.stats||{}};
+ return {slug:city.slug,name:city.name,state:city.state,lat:city.lat,lon:city.lon,count:Number(m.n||0),stats:m.stats||{},refresh_status:m.refresh_status||"unknown",last_successful_refresh:m.last_successful_refresh||MANIFEST.generated||null};
 });
 const populatedCityCount=cityRows.filter(function(c){return c.count>0;}).length;
 const indexableCityRows=cityRows.filter(function(c){return c.count>=5;});
@@ -220,7 +223,7 @@ const popup=[
  {k:"socket:type2",l:"Type 2 (tagged)"},{k:"socket:chademo",l:"CHAdeMO (tagged)"},
  {k:"opening_hours",l:"Opening hours (tagged)"},{k:"fee",l:"Fee information (tagged)"},{k:"source",l:"Data source"},{k:"verification_status",l:"Review status"}
 ];
-const meta={generated:MANIFEST.generated||null,source:"OpenStreetMap",license:"ODbL-1.0",total_features:Number(MANIFEST.total_features??totalOsmFeatures),target_city_count:TARGETS.length,city_count_with_points:Number(MANIFEST.city_count_with_points??populatedCityCount),indexable_city_count:indexableCityRows.length,note:MANIFEST.data_note||"Directory snapshot, not live charger availability."};
+const meta={generated:MANIFEST.generated||null,generated_at:MANIFEST.generated_at||MANIFEST.generated||null,refresh_status:MANIFEST.refresh_status||"unknown",stale_city_count:Number(MANIFEST.stale_city_count||0),source:"OpenStreetMap",license:"ODbL-1.0",total_features:Number(MANIFEST.total_features??totalOsmFeatures),target_city_count:TARGETS.length,city_count_with_points:Number(MANIFEST.city_count_with_points??populatedCityCount),indexable_city_count:indexableCityRows.length,note:MANIFEST.data_note||"Directory snapshot, not live charger availability."};
 const cityConfig=[
  "/* Generated from data/city-targets.json and data/manifest.json. */",
  "(function(){",
