@@ -242,6 +242,7 @@ ok("initial map view shows current populated pilot data while keeping global sea
 ok("map action controls live inside the map and cannot cover search/filter bars", mapSource.includes("mapEl.appendChild(cl)") && themeCSS.includes(".cornerCluster{position:absolute") && themeCSS.includes("#map{position:relative"));
 ok("mobile action cluster is not pinned over the mapbar or bottom navigation", !themeCSS.includes(".cornerCluster{bottom:78px}"));
 ok("mobile map action tools start collapsed on fresh visits", mapSource.includes('window.matchMedia("(max-width:700px)")') && mapSource.includes('mobileDefault?"closed":"open"'));
+ok("map tool toggle has high contrast on dark map tiles", themeCSS.includes(".cbtoggle{background:var(--ac);color:#052e2b") && themeCSS.includes("border:2px solid #fff"));
 ok("mobile search and near-me control share a compact row", themeCSS.includes("grid-template-columns:minmax(0,1fr) 104px") && themeCSS.includes(".search button{width:100%;min-width:0;min-height:48px"));
 ok("mobile charger filters remain in one horizontally scrollable row", themeCSS.includes("#filters{display:flex;flex:1 1 100%;flex-wrap:nowrap") && themeCSS.includes("overflow-x:auto"));
 ok("empty route-information badge does not leave a blank pill in the mapbar", themeCSS.includes("#routeinfo:empty{display:none}"));
