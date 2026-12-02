@@ -201,8 +201,7 @@ for city in targets:
         "power_tagged":sum(1 for p in props if p.get("maxpower") or p.get("max_power") or p.get("output:power") or p.get("charging_station:output")),
         "opening_hours_tagged":sum(1 for p in props if p.get("opening_hours"))
     }
-manifest_file.write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
 manifest["total_approved_community_corrections"]=corrections
 manifest["approved_community_corrections_by_city"]=corrections_by_city
-manifest_file.write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+"\\n",encoding="utf-8")
+manifest_file.write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
 print(json.dumps({"approvedFetched":len(approved),"added":added,"correctionsApplied":corrections,"duplicatesSkipped":duplicates,"outsideTargets":outside,"totalFeatures":total,"citiesWithPoints":covered,"byCity":by_city,"correctionsByCity":corrections_by_city}))
