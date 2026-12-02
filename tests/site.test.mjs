@@ -233,6 +233,12 @@ ok("community observation API validates origin and rate-limits contributions", o
 ok("community observation API returns aggregates without contributor hashes", observationFunction.includes("reports_30d") && !/select\([^)]*reporter_hash/.test(observationFunction));
 ok("observation storage denies public raw-table access and prevents daily duplicates", observationMigration.includes("enable row level security") && observationMigration.includes("revoke all on table public.ev_station_observations from public, anon, authenticated") && observationMigration.includes("unique (place_key, attribute, reporter_hash, report_day)"));
 ok("privacy policy explains optional community observations and pseudonymous abuse prevention", privacyPage.includes("Community station observations") && privacyPage.includes("raw network address and browser ID are not stored"));
+const approvedMerger = await readFile(path.join(ROOT, "scripts/merge_approved_reports.py"), "utf8");
+const approvedFeed = await readFile(path.join(ROOT, "supabase/functions/ev-approved-chargers/index.ts"), "utf8");
+const dataPrep = await readFile(path.join(ROOT, "scripts/prepare-astro.mjs"), "utf8");
+ok("approved place corrections update a nearby existing charger instead of being discarded", approvedMerger.includes("apply_approved_correction") && approvedMerger.includes('"details_correction","location_issue","status_issue"') && approvedMerger.includes("community_original"));
+ok("approved feed carries report type so the merger distinguishes new places from corrections", approvedFeed.includes("report_type") && approvedFeed.includes("r.report_type"));
+ok("city pages keep OSM and approved community counts distinct", dataPrep.includes("osm_count") && dataPrep.includes("community_count"));
 
 // ---- 14. Tailwind actually emitted --------------------------------------
 const cssFiles = files.filter((f) => f.endsWith(".css"));
