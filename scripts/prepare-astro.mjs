@@ -250,6 +250,9 @@ function injectCityConfig(html){
 }
 function htmlList(items){return items.map(function(x){return "<li>"+esc(x)+"</li>";}).join("");}
 function makeCityData(city,features){
+ const cityManifest=CITIES[city.slug]||{};
+ const citySnapshotDate=cityManifest.last_successful_refresh||MANIFEST.generated||null;
+ const citySnapshotStale=cityManifest.refresh_status==="stale_last_good";
  const props=features.map(function(f){return f.properties||{};});
  const names=props.filter(function(p){return p.name;}).slice(0,6);
  const operators=Array.from(new Set(props.map(function(p){return p.operator||p.brand;}).filter(Boolean))).sort().slice(0,8);
