@@ -57,7 +57,7 @@ async function reporterHash(ip: string, clientId: string): Promise<string> {
     "raw", new TextEncoder().encode(SERVICE_KEY),
     { name: "HMAC", hash: "SHA-256" }, false, ["sign"]
   );
-  const sig = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(ip + "|" + clientId));
+  const sig = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(ip + "|" + clientId + "|" + new Date().toISOString().slice(0, 10)));
   return Array.from(new Uint8Array(sig)).map(x => x.toString(16).padStart(2, "0")).join("");
 }
 function getClientIp(req: Request): string {
@@ -114,8 +114,11 @@ Deno.serve(async (req: Request) => {
 
     const contentLength = Number(req.headers.get("content-length") || "0");
     if (contentLength > 2048) return response(origin, { error: "Request is too large" }, 413);
-    const body = await req.json().catch(() => null) as Record<string, unknown> | null;
-    if (!body) return response(origin, { error: "Invalid JSON body" }, 400);
+    const rawBody = await req.text();
+    if (rawBody.length > 2048) return response(origin, { error: "Request is too large" }, 413);
+    let body: Record<string, unknown> | null = null;
+    try { body = JSON.parse(rawBody); } catch { body = null; }
+    if (!body || typeof body !== "object" || Array.isArray(body)) return response(origin, { error: "Invalid JSON body" }, 400);
     const placeKey = body.place_key;
     const placeName = typeof body.place_name === "string" ? body.place_name.trim() : "";
     const citySlug = typeof body.city_slug === "string" ? body.city_slug : null;
