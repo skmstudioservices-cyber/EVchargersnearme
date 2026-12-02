@@ -1,12 +1,8 @@
 /* sw.js — service worker for EV Chargers Near Me.
-   Third-party advertising push notifications are intentionally disabled.
-   Strategy:
-   - Core assets + city data (same-origin): stale-while-revalidate -> instant loads,
-     works offline after first visit, quietly refreshes in the background.
-   - HTML pages: network-first (fresh content), cache fallback offline.
-   - Cross-origin (unpkg, OSM tiles, Nominatim/OSRM, Supabase): straight to network,
-     never cached. */
-var VERSION="ev-pwa-v2";
+   Network-first for same-origin content so repeat visits see the latest deployed
+   directory and map data. Cached responses remain an offline fallback only.
+   Cross-origin requests are never cached by this worker. */
+var VERSION="ev-pwa-v3";
 var CORE=[
   "/", "/index.html",
   "/theme.css", "/site.js", "/mapapp.js", "/feedback.js", "/theme.js", "/pwa.js",
@@ -35,27 +31,19 @@ self.addEventListener("activate",function(e){
 self.addEventListener("fetch",function(e){
   if(e.request.method!=="GET")return;
   var url=new URL(e.request.url);
-  if(url.origin!==location.origin)return;               /* cross-origin: pass through */
-  if(url.pathname.indexOf("/data/")===0){               /* city data: stale-while-revalidate */
-    e.respondWith(caches.open(VERSION).then(function(c){
-      return c.match(e.request).then(function(hit){
-        var net=fetch(e.request).then(function(r){ if(r.ok)c.put(e.request,r.clone()); return r; }).catch(function(){return hit});
-        return hit||net;
+  if(url.origin!==location.origin)return;
+  e.respondWith(caches.open(VERSION).then(function(cache){
+    var request=e.request;
+    var networkRequest=new Request(request,{cache:"no-store"});
+    return fetch(networkRequest).then(function(response){
+      if(response&&response.ok)cache.put(request,response.clone()).catch(function(){});
+      return response;
+    }).catch(function(){
+      return cache.match(request).then(function(hit){
+        if(hit)return hit;
+        if(request.mode==="navigate")return cache.match("/index.html");
+        return Response.error();
       });
-    }));return;
-  }
-  if(/\.(css|js|png|svg|webmanifest|ico|json)$/.test(url.pathname)||url.pathname==="/"){
-    e.respondWith(caches.open(VERSION).then(function(c){
-      return c.match(e.request).then(function(hit){
-        var net=fetch(e.request).then(function(r){ if(r.ok)c.put(e.request,r.clone()); return r; }).catch(function(){return hit});
-        return hit||net;
-      });
-    }));return;
-  }
-  /* HTML pages: network-first */
-  e.respondWith(fetch(e.request).then(function(r){
-    var cp=r.clone();caches.open(VERSION).then(function(c){c.put(e.request,cp)});return r;
-  }).catch(function(){
-    return caches.match(e.request).then(function(h){return h||caches.match("/index.html")});
+    });
   }));
 });
