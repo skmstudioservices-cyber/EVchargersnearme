@@ -223,6 +223,16 @@ ok("no service-role key or token in dist", leaks.length === 0, leaks.slice(0, 5)
 const freshMapCacheChecks = sw.includes('ev-pwa-v3') && sw.includes('fetch(networkRequest)') && sw.includes('cache.match(request)');
 ok("service worker uses versioned network-first caching with offline fallback", freshMapCacheChecks);
 ok("map data fetch bypasses stale browser HTTP cache", (mapSource.match(/cache:"no-store"/g) || []).length >= 2);
+ok("station popups offer timestamped community observations", mapSource.includes("data-ev-observation") && mapSource.includes("ev-station-observations"));
+ok("open map refreshes newer charger snapshots automatically", mapSource.includes("window.setInterval(refreshMapData,5*60*1000)") && mapSource.includes('document.addEventListener("visibilitychange"'));
+ok("partial refresh age is visible in map status", mapSource.includes("last-good snapshot"));
+const observationFunction = await readFile(path.join(ROOT, "supabase/functions/ev-station-observations/index.ts"), "utf8");
+const observationMigration = await readFile(path.join(ROOT, "supabase/migrations/20261202152043_create_ev_station_observations.sql"), "utf8");
+const privacyPage = await readFile(path.join(ROOT, "privacy/index.html"), "utf8");
+ok("community observation API validates origin and rate-limits contributions", observationFunction.includes("allowedOrigin") && observationFunction.includes("reporterHash") && observationFunction.includes("count || 0) >= 15"));
+ok("community observation API returns aggregates without contributor hashes", observationFunction.includes("reports_30d") && !/select\([^)]*reporter_hash/.test(observationFunction));
+ok("observation storage denies public raw-table access and prevents daily duplicates", observationMigration.includes("enable row level security") && observationMigration.includes("revoke all on table public.ev_station_observations from public, anon, authenticated") && observationMigration.includes("unique (place_key, attribute, reporter_hash, report_day)"));
+ok("privacy policy explains optional community observations and pseudonymous abuse prevention", privacyPage.includes("Community station observations") && privacyPage.includes("raw network address and browser ID are not stored"));
 
 // ---- 14. Tailwind actually emitted --------------------------------------
 const cssFiles = files.filter((f) => f.endsWith(".css"));
