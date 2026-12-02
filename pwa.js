@@ -11,6 +11,7 @@
    GA events: pwa_launch | pwa_prompt_shown | pwa_install_click | pwa_install_ok | pwa_dismiss */
 (function(){
 "use strict";
+var APP_VERSION="ev-pwa-v4";
 var S=window.SITE&&window.SITE.pwa||{};
 var MIN=(S.minDays||7)*86400000, MAX=(S.maxDays||30)*86400000;
 var LS_PROMPT="pwaPromptAt", LS_INSTALLED="pwaInstalled";
@@ -24,7 +25,7 @@ if("serviceWorker" in navigator){
   try{
     navigator.serviceWorker.register("/sw.js").catch(function(){});
     navigator.serviceWorker.addEventListener("message",function(event){
-      if(!event.data||event.data.type!=="EV_APP_UPDATED")return;
+      if(!event.data||event.data.type!=="EV_APP_UPDATED"||event.data.version===APP_VERSION)return;
       if(document.getElementById("appUpdateNotice"))return;
       var notice=document.createElement("div");
       notice.id="appUpdateNotice";
