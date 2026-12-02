@@ -302,7 +302,7 @@ function loadObservationSummary(panel){
   var key=panel.getAttribute("data-place-key");
   var summary=panel.querySelector(".ev-observation-summary");
   if(!key||!summary)return;
-  fetch(OBS_ENDPOINT+"?place_key="+encodeURIComponent(key),{headers:obsHeaders(),cache:"no-store"})
+  fetch(OBS_ENDPOINT+"?place_key="+encodeURIComponent(key),{cache:"no-store"})
     .then(function(r){if(!r.ok)throw new Error("unavailable");return r.json();})
     .then(function(data){
       if(!panel.isConnected)return;
