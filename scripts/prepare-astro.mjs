@@ -210,7 +210,7 @@ const cityRows=TARGETS.map(function(city){
 });
 const populatedCityCount=cityRows.filter(function(c){return c.count>0;}).length;
 const indexableCityRows=cityRows.filter(function(c){return c.count>=5;});
-const totalOsmFeatures=cityRows.reduce(function(sum,c){return sum+c.count;},0);
+const totalOsmFeatures=cityRows.reduce(function(sum,c){return sum+c.osm_count;},0);
 const cityMap={};
 cityRows.forEach(function(c){cityMap[c.slug]={name:c.name,state:c.state,lat:c.lat,lon:c.lon,count:c.count};});
 const filters=[
@@ -265,7 +265,7 @@ function makeCityData(city,features){
   '<nav class="ev-city-toc card" aria-label="On this page"><b>On this page</b><a href="#ev-city-data">Coverage overview</a><a href="#ev-city-connectors">Connectors</a><a href="#ev-city-operators">Operators</a><a href="#ev-city-areas">Areas</a><a href="#ev-city-named">Named locations</a><a href="#ev-city-use">How to use the map</a></nav>',
   '<section class="ev-city-data card" id="ev-city-data">',
   '<h2>'+esc(city.name)+' EV charging data snapshot</h2>',
-  '<p>The map currently contains <strong>'+count.toLocaleString("en-IN")+' OpenStreetMap charging-station points</strong> in the '+esc(city.name)+' search area. This is a community-mapped directory snapshot, not a live count of working or available chargers.</p>',
+  '<p>The map currently contains <strong>'+count.toLocaleString("en-IN")+' mapped charger locations</strong> in the '+esc(city.name)+' search area. This is a combined directory snapshot, not a live count of working or available chargers.</p>',
   '<div class="ev-city-stats"><div><b>'+count.toLocaleString("en-IN")+'</b><span>mapped points</span></div><div><b>'+named.toLocaleString("en-IN")+'</b><span>with a name tag</span></div><div><b>'+operators.length.toLocaleString("en-IN")+'</b><span>operator/brand labels shown</span></div><div><b>'+power.toLocaleString("en-IN")+'</b><span>with power details tagged</span></div></div>',
   '<h3 id="ev-city-connectors">Connector details</h3><p>'+(connectors.length?connectors.map(esc).join(", "):"Connector tags are not available for this city snapshot. Confirm the connector with the operator before travelling.")+'</p>',
   operators.length?'<h3 id="ev-city-operators">Operator or brand labels in mapped records</h3><ul>'+htmlList(operators)+'</ul>':'',
