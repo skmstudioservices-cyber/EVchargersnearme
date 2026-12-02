@@ -264,7 +264,7 @@ ok("city pages keep OSM and approved community counts distinct", dataPrep.includ
 const overpassSource = await readFile(path.join(ROOT, "scripts/fetch_data.py"), "utf8");
 ok("Overpass refresh has three independent global data providers", overpassSource.includes("https://maps.mail.ru/osm/tools/overpass/api/interpreter") && overpassSource.includes("https://overpass.private.coffee/api/interpreter") && overpassSource.includes("https://overpass-api.de/api/interpreter") && !overpassSource.includes("overpass.kumi.systems"));
 ok("Overpass refresh tries all independent providers before splitting batches", overpassSource.includes("all {CHUNK_RETRIES} independent providers failed") && overpassSource.includes("5 * (2 ** attempt)"));
-ok("map status keeps the snapshot date visible after view-count updates", mapSource.includes("function datasetFreshnessNote()") && mapSource.includes("+datasetFreshnessNote()+"));
+ok("map status keeps the snapshot date visible after view-count updates", mapSource.includes("function datasetFreshnessNote()") && mapSource.includes('total"+datasetFreshnessNote()'));
 ok("Overpass refresh opens a circuit breaker and preserves last-good city data", overpassSource.includes("GLOBAL_UNAVAILABLE") && overpassSource.includes("three consecutive city failures") && overpassSource.includes("STALE FALLBACK"));
 
 // ---- 14. Tailwind actually emitted --------------------------------------
