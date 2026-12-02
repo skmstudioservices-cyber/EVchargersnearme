@@ -249,7 +249,9 @@ ok("approved place corrections update a nearby existing charger instead of being
 ok("approved feed carries report type so the merger distinguishes new places from corrections", approvedFeed.includes("report_type") && approvedFeed.includes("r.report_type"));
 ok("city pages keep OSM and approved community counts distinct", dataPrep.includes("osm_count") && dataPrep.includes("community_count"));
 const overpassSource = await readFile(path.join(ROOT, "scripts/fetch_data.py"), "utf8");
-ok("Overpass refresh splits oversized batches before exhausting retries", overpassSource.includes("CHUNK_SIZE = 4") && overpassSource.includes("splitting after two failed mirror attempts"));
+ok("Overpass refresh has three independent global data providers", overpassSource.includes("https://maps.mail.ru/osm/tools/overpass/api/interpreter") && overpassSource.includes("https://overpass.private.coffee/api/interpreter") && overpassSource.includes("https://overpass-api.de/api/interpreter") && !overpassSource.includes("overpass.kumi.systems"));
+ok("Overpass refresh tries all independent providers before splitting batches", overpassSource.includes("all {CHUNK_RETRIES} independent providers failed") && overpassSource.includes("5 * (2 ** attempt)"));
+ok("map status keeps the snapshot date visible after view-count updates", mapSource.includes("function datasetFreshnessNote()") && mapSource.includes("+datasetFreshnessNote()+"));
 ok("Overpass refresh opens a circuit breaker and preserves last-good city data", overpassSource.includes("GLOBAL_UNAVAILABLE") && overpassSource.includes("three consecutive city failures") && overpassSource.includes("STALE FALLBACK"));
 
 // ---- 14. Tailwind actually emitted --------------------------------------
