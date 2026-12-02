@@ -162,10 +162,11 @@ function validCombinedData(g){
 }
 function applyCombinedData(g,keys,silent){
   if(!validCombinedData(g))throw new Error("Combined charger snapshot is invalid");
-  var stamp=String(g.generated||"")+"|"+g.features.length;
-  var changed=latestDatasetStamp&&stamp!==latestDatasetStamp;
-  latestDatasetStamp=stamp;
+  var stamp=String(g.generated_at||g.generated||"")+"|"+g.features.length;
   lastDatasetCheck=Date.now();
+  if(latestDatasetStamp===stamp)return;
+  var changed=!!latestDatasetStamp;
+  latestDatasetStamp=stamp;
   all=g.features.map(function(f){
     var p=f.properties||{};
     f._city=p._city||f._city||"";
