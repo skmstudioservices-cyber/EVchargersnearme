@@ -132,12 +132,12 @@ function datasetFreshnessNote(){
   var stamp=new Date(raw);
   if(!Number.isFinite(stamp.getTime()))return " · snapshot date unavailable";
   var ageDays=Math.max(0,Math.floor((Date.now()-stamp.getTime())/86400000));
-  var note=" · data snapshot "+stamp.toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"});
-  if(ageDays>0)note+=" · "+ageDays+" day"+(ageDays===1?"":"s")+" old";
+  var note=" · snapshot "+stamp.toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"});
+  if(ageDays>0)note+=" ("+ageDays+"d old)";
   if(meta.refresh_status==="partial"&&Number(meta.stale_city_count||0)>0){
-    note+=" · partial refresh: "+Number(meta.stale_city_count)+" city areas use last-good data";
+    note+=" · "+Number(meta.stale_city_count)+" areas stale";
   }else if(ageDays>7){
-    note+=" · last-good snapshot";
+    note+=" · last good";
   }
   return note;
 }
@@ -145,9 +145,8 @@ function updateLoadStatus(keys){
   var mappedCities={};
   all.forEach(function(f){if(f._city)mappedCities[f._city]=true;});
   if(count){
-    count.textContent=all.length.toLocaleString("en-IN")+" mapped charging points across "+
-      Object.keys(mappedCities).length+" cities with data · "+keys.length+
-      " target city areas"+datasetFreshnessNote()+" · © OpenStreetMap";
+    count.textContent=all.length.toLocaleString("en-IN")+" mapped · "+
+      Object.keys(mappedCities).length+"/"+keys.length+" city areas with data"+datasetFreshnessNote();
   }
   var cc=document.getElementById("citycount");
   if(cc&&C.startCity){
@@ -415,7 +414,7 @@ function updateCount(){
     var la=all[i].geometry.coordinates[1],lo=all[i].geometry.coordinates[0];
     if(b.contains([la,lo]))n++;
   }
-  count.textContent=n.toLocaleString("en-IN")+" "+C.poiname+"s in view · total "+all.length.toLocaleString("en-IN")+datasetFreshnessNote()+" · © OpenStreetMap";
+  count.textContent=n.toLocaleString("en-IN")+" in view · "+all.length.toLocaleString("en-IN")+" total"+datasetFreshnessNote();
 }
 map.on("moveend zoomend",updateCount);
 
