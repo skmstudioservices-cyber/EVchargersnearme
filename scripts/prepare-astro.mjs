@@ -189,7 +189,7 @@ const combinedGeoJSON={
  type:"FeatureCollection",
  name:"India EV charging locations",
  generated:MANIFEST.generated||null,
- generated_at:MANIFEST.generated_at||MANIFEST.generated||null,
+ generated_at:MANIFEST.data_updated_at||MANIFEST.generated_at||MANIFEST.generated||null,
  refresh_status:MANIFEST.refresh_status||"unknown",
  stale_city_count:Number(MANIFEST.stale_city_count||0),
  source:"OpenStreetMap contributors",
@@ -223,7 +223,7 @@ const popup=[
  {k:"socket:type2",l:"Type 2 (tagged)"},{k:"socket:chademo",l:"CHAdeMO (tagged)"},
  {k:"opening_hours",l:"Opening hours (tagged)"},{k:"fee",l:"Fee information (tagged)"},{k:"source",l:"Data source"},{k:"verification_status",l:"Review status"}
 ];
-const meta={generated:MANIFEST.generated||null,generated_at:MANIFEST.generated_at||MANIFEST.generated||null,refresh_status:MANIFEST.refresh_status||"unknown",stale_city_count:Number(MANIFEST.stale_city_count||0),source:"OpenStreetMap",license:"ODbL-1.0",total_features:Number(MANIFEST.total_features??totalOsmFeatures),target_city_count:TARGETS.length,city_count_with_points:Number(MANIFEST.city_count_with_points??populatedCityCount),indexable_city_count:indexableCityRows.length,note:MANIFEST.data_note||"Directory snapshot, not live charger availability."};
+const meta={generated:MANIFEST.generated||null,generated_at:MANIFEST.data_updated_at||MANIFEST.generated_at||MANIFEST.generated||null,refresh_status:MANIFEST.refresh_status||"unknown",stale_city_count:Number(MANIFEST.stale_city_count||0),source:"OpenStreetMap",license:"ODbL-1.0",total_features:Number(MANIFEST.total_features??totalOsmFeatures),target_city_count:TARGETS.length,city_count_with_points:Number(MANIFEST.city_count_with_points??populatedCityCount),indexable_city_count:indexableCityRows.length,note:MANIFEST.data_note||"Directory snapshot, not live charger availability."};
 const cityConfig=[
  "/* Generated from data/city-targets.json and data/manifest.json. */",
  "(function(){",
