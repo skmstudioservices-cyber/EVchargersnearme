@@ -81,7 +81,7 @@ if(!mcReady()){
 map=L_.map(mapEl);
 if(C.startCity&&C.cities[C.startCity])map.setView([C.cities[C.startCity].lat,C.cities[C.startCity].lon],11);
 else if(EMBED){var dk=C.def||Object.keys(C.cities)[0];map.setView([C.cities[dk].lat,C.cities[dk].lon],11);}
-else map.setView([20,0],2);
+else map.setView([22.8,79],4); /* India pilot data remains visible; search and pan are worldwide. */
 /* ===== BLOCK:JS-MAP-THEME =====
    Real dark basemap (CartoDB dark) instead of an invert filter, plus an INDEPENDENT
    map light/dark control (site theme and map theme are separate). */
