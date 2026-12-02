@@ -80,6 +80,11 @@ jobs:
                 countText: count?.textContent?.trim() || '',
                 toolToggle: !!document.querySelector('#cbToggle'),
                 cornerTools: !!document.querySelector('#cornerCluster'),
+                cornerInsideMap: !!document.querySelector('#map #cornerCluster'),
+                cornerActionsVisible: (() => {
+                  const root = document.querySelector('#cornerCluster');
+                  return root ? [...root.querySelectorAll('.cbtn')].filter(node => getComputedStyle(node).display !== 'none').length : 0;
+                })(),
                 search: !!document.querySelector('input[type="search"]'),
                 addButton: !!document.querySelector('#addbtn'),
               };
@@ -92,7 +97,8 @@ jobs:
             if (metrics.mapHeight < 250) problems.push('map height too small: ' + metrics.mapHeight);
             if (!metrics.mapReady) problems.push('Leaflet map did not initialise');
             if (/^0 charging stations in view/.test(metrics.countText)) problems.push('initial view shows no locations despite populated India pilot data');
-            if (!metrics.toolToggle || !metrics.cornerTools) problems.push('map tool controls missing');
+            if (!metrics.toolToggle || !metrics.cornerTools || !metrics.cornerInsideMap) problems.push('map tool controls are missing or detached from map');
+            if (vp.width <= 700 && metrics.cornerActionsVisible !== 1) problems.push('mobile tool panel should start collapsed');
             if (!metrics.search || !metrics.addButton) problems.push('search/add controls missing');
             if (pageErrors.length) problems.push('page errors: ' + pageErrors.slice(0, 2).join(' | '));
 
