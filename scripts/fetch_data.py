@@ -21,10 +21,12 @@ DATA_DIR = ROOT / "data"
 TARGETS_FILE = DATA_DIR / "city-targets.json"
 MANIFEST_FILE = DATA_DIR / "manifest.json"
 
+# Three independent operators. kumi.systems was the former hostname
+# for Private.coffee, so listing both names would not add real redundancy.
 ENDPOINTS = [
-    "https://overpass-api.de/api/interpreter",
-    "https://overpass.kumi.systems/api/interpreter",
+    "https://maps.mail.ru/osm/tools/overpass/api/interpreter",
     "https://overpass.private.coffee/api/interpreter",
+    "https://overpass-api.de/api/interpreter",
 ]
 CHUNK_SIZE = 4
 CHUNK_RETRIES = 3
@@ -32,7 +34,7 @@ OVERPASS_TIMEOUT = 60
 REQUEST_TIMEOUT = 75
 MIN_TOTAL = 200
 MIN_PREVIOUS_RATIO = 0.65
-USER_AGENT = "SKM-EV-Charger-Map/2.0 (OpenStreetMap data refresh)"
+USER_AGENT = "SKM-EV-Charger-Map/2.0 (https://evchargersnearme.pages.dev/; OpenStreetMap data refresh)"
 FAILED_CITIES: set[str] = set()
 GLOBAL_FAILURE_STREAK = 0
 GLOBAL_UNAVAILABLE = False
@@ -122,14 +124,14 @@ def fetch_chunk(cities: list[dict], chunk_no: int) -> list[dict]:
                 f"chunk {chunk_no + 1}, attempt {attempt + 1}/{CHUNK_RETRIES} "
                 f"failed at {endpoint}: {str(exc)[:180]}"
             )
-            # A failed multi-city query is probably too expensive. Try a second
-            # mirror, then split rather than spending all retries on the large query.
-            if len(cities) > 1 and attempt >= 1:
-                print(f"chunk {chunk_no + 1}: splitting after two failed mirror attempts")
-                break
-            time.sleep(3 * (attempt + 1))
+            # Try each independent operator before splitting a large batch.
+            # Back off between providers to avoid hammering a busy public service.
+            if attempt + 1 < CHUNK_RETRIES:
+                time.sleep(5 * (2 ** attempt))
     # Large multi-city queries can time out even when smaller city queries work.
+    # Split only after every independent endpoint has been tried.
     if len(cities) > 1:
+        print(f"chunk {chunk_no + 1}: all {CHUNK_RETRIES} independent providers failed; splitting query")
         midpoint = len(cities) // 2
         left, right = cities[:midpoint], cities[midpoint:]
         print(
