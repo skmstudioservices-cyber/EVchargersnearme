@@ -71,8 +71,7 @@ jobs:
               if (!db.url || !db.key) return { status: 0, error: 'public database config missing' };
               try {
                 const response = await fetch(
-                  db.url + '/functions/v1/ev-station-observations?place_key=node%2F1',
-                  { headers: { apikey: db.key, Authorization: 'Bearer ' + db.key } }
+                  db.url + '/functions/v1/ev-station-observations?place_key=node%2F1'
                 );
                 const body = await response.json().catch(() => ({}));
                 return {
