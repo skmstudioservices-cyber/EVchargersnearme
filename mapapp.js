@@ -143,7 +143,7 @@ function updateLoadStatus(keys){
 function loadCityJsonFallback(keys){
   var done=0;
   keys.forEach(function(city){
-    fetch("/data/"+city+".json",{headers:{Accept:"application/json"},cache:"force-cache"})
+    fetch("/data/"+city+".json",{headers:{Accept:"application/json"},cache:"no-store"})
       .then(function(r){if(!r.ok)throw new Error("City data request failed: "+city);return r.json();})
       .then(function(g){
         (g.features||[]).forEach(function(f){f._city=city;all.push(f);});
@@ -159,7 +159,7 @@ function loadAll(){
   var keys=Object.keys(C.cities||{});
   fetch("/data/india-ev-chargers.geojson",{
     headers:{Accept:"application/geo+json, application/json"},
-    cache:"force-cache"
+    cache:"no-store"
   })
   .then(function(r){
     if(!r.ok)throw new Error("Combined charger snapshot is unavailable");
