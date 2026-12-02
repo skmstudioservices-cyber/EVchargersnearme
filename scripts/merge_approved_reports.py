@@ -34,6 +34,51 @@ def fetch():
         raise RuntimeError("Approved community feed did not return a FeatureCollection")
     return payload.get("features",[]),payload.get("generated_at")
 
+def apply_approved_correction(target, props):
+    """Apply reviewed, non-empty fields to the nearest existing place while preserving original values."""
+    current = target.setdefault("properties", {})
+    candidates = {
+        "name": props.get("name"),
+        "operator": props.get("operator"),
+        "addr:full": props.get("addr:full"),
+        "socket:reported": props.get("socket:reported"),
+        "socket:type2_combo": props.get("socket:type2_combo"),
+        "socket:type2": props.get("socket:type2"),
+        "socket:chademo": props.get("socket:chademo"),
+        "socket:gbt_dc": props.get("socket:gbt_dc"),
+        "socket:gbt_ac": props.get("socket:gbt_ac"),
+        "maxpower": props.get("maxpower"),
+        "opening_hours": props.get("opening_hours"),
+        "access": props.get("access"),
+        "digipin": props.get("digipin"),
+    }
+    changed = []
+    originals = current.setdefault("community_original", {})
+    for key, value in candidates.items():
+        if value in (None, ""):
+            continue
+        if current.get(key) != value:
+            if key in current and current[key] not in (None, "") and key not in originals:
+                originals[key] = current[key]
+            current[key] = value
+            changed.append(key)
+    report_id = str(props.get("community_report_id") or "")
+    history = current.setdefault("community_corrections", [])
+    if report_id and not any(str(item.get("community_report_id")) == report_id for item in history if isinstance(item, dict)):
+        history.append({
+            "community_report_id": report_id,
+            "report_type": props.get("report_type"),
+            "reviewed_at": props.get("reviewed_at"),
+            "updated_fields": changed,
+        })
+        del history[:-10]
+    latest = history[-1] if history else {}
+    current["community_correction"] = latest
+    current["source_type"] = "osm_with_approved_community_correction"
+    current["source"] = "OpenStreetMap + approved community correction"
+    current["verification_status"] = "community_corrected"
+    return changed
+
 try:
     approved,generated_at=fetch()
 except Exception as exc:
@@ -46,8 +91,8 @@ for city in targets:
     payload=json.loads(file.read_text(encoding="utf-8")) if file.exists() else {"type":"FeatureCollection","features":[]}
     existing[city["slug"]]=payload.get("features",[])
 
-added=0;duplicates=0;outside=0;by_city={}
-for feature in approved:
+added=0;duplicates=0;corrections=0;outside=0;by_city={};corrections_by_city={}
+for feature in reversed(approved):
     geom=feature.get("geometry") or {}
     coords=geom.get("coordinates") or []
     if len(coords)<2:continue
@@ -66,17 +111,31 @@ for feature in approved:
     if city is None:
         outside+=1;continue
     features=existing[city["slug"]]
-    duplicate=False
+    nearest=None
+    nearest_distance=35.0
     for old in features:
         og=old.get("geometry") or {}
         oc=og.get("coordinates") or []
         if len(oc)>=2:
             try:
-                if haversine_m((lat,lon),(float(oc[1]),float(oc[0])))<35:
-                    duplicate=True;break
+                distance=haversine_m((lat,lon),(float(oc[1]),float(oc[0])))
+                if distance<nearest_distance:
+                    nearest=old
+                    nearest_distance=distance
             except (TypeError,ValueError):pass
-    if duplicate:
-        duplicates+=1;continue
+    report_type=str(props.get("report_type") or "new_station")
+    if nearest is not None:
+        if report_type in ("details_correction","location_issue","status_issue"):
+            changed=apply_approved_correction(nearest,props)
+            if changed:
+                corrections+=1
+                corrections_by_city[city["slug"]]=corrections_by_city.get(city["slug"],0)+1
+                print(f"CORRECTED {city['slug']} place {nearest.get('id')}: {', '.join(changed)}")
+            else:
+                print(f"NO-OP correction {props.get('community_report_id')} at {city['slug']}: no approved fields differed")
+        else:
+            duplicates+=1
+        continue
     reported = set(str(x).upper() for x in (props.get("socket:reported") or "").split(",") if x.strip())
     socket_tags = {}
     if "CCS2" in reported: socket_tags["socket:type2_combo"] = "yes"
@@ -133,6 +192,7 @@ for city in targets:
     record=city_stats.setdefault(slug,{"name":city["name"],"state":city["state"]})
     record["n"]=len(layer)
     record["approved_community_reports"]=by_city.get(slug,0)
+    record["approved_community_corrections"]=corrections_by_city.get(slug,0)
     props=[f.get("properties") or {} for f in layer]
     record["stats"]={
         "named":sum(1 for p in props if p.get("name")),
@@ -142,4 +202,7 @@ for city in targets:
         "opening_hours_tagged":sum(1 for p in props if p.get("opening_hours"))
     }
 manifest_file.write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
-print(json.dumps({"approvedFetched":len(approved),"added":added,"duplicatesSkipped":duplicates,"outsideTargets":outside,"totalFeatures":total,"citiesWithPoints":covered,"byCity":by_city}))
+manifest["total_approved_community_corrections"]=corrections
+manifest["approved_community_corrections_by_city"]=corrections_by_city
+manifest_file.write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+"\\n",encoding="utf-8")
+print(json.dumps({"approvedFetched":len(approved),"added":added,"correctionsApplied":corrections,"duplicatesSkipped":duplicates,"outsideTargets":outside,"totalFeatures":total,"citiesWithPoints":covered,"byCity":by_city,"correctionsByCity":corrections_by_city}))
