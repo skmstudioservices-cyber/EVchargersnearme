@@ -838,7 +838,10 @@ function suggest(lat,lon){openSuggest(lat,lon);}
   /* corner action cluster - collapsible, one-word labels, open by default for new visitors */
   if(!document.getElementById("cornerCluster")){
     var cl=el("div","cornerCluster");cl.id="cornerCluster";
-    var st=ls("ma_corner","open"); if(st!=="closed")cl.classList.add("open");
+    var st=ls("ma_corner","");
+    var mobileDefault=!!(window.matchMedia&&window.matchMedia("(max-width:700px)").matches);
+    if(!st)st=mobileDefault?"closed":"open";
+    if(st!=="closed")cl.classList.add("open");
     function cbtn(id,icon,label,fn){var b=el("button","cbtn","<span class=\"cb-lb\">"+label+"</span><span class=\"cb-ic\">"+icon+"</span>");b.id=id;b.type="button";b.title=label;b.setAttribute("aria-label",label);b.onclick=fn;return b;}
     cl.appendChild(cbtn("cbMapTheme","\ud83c\udf19","Map colour",cycleMapTheme));
     mapThemeBtn=document.getElementById("cbMapTheme");
@@ -853,11 +856,24 @@ function suggest(lat,lon){openSuggest(lat,lon);}
     cl.appendChild(cbtn("cbReport","\ud83d\udce2","Report",function(){openSuggest();}));
     cl.appendChild(cbtn("cbFeedback","\ud83d\udcac","Feedback",function(){if(window.openFeedback)window.openFeedback();else toast("Feedback: use the popup or email us");}));
     cl.appendChild(cbtn("cbTheme","\ud83d\udca1","Theme",function(){var b=document.getElementById("themeBtn");if(b)b.click();}));
-    var tog=el("button","cbtn cbtoggle","<span class=\"cb-ic\">\u25be</span>");
-    tog.type="button";tog.id="cbToggle";tog.title="Show / hide tools";
-    tog.onclick=function(){var open=cl.classList.toggle("open");lsSet("ma_corner",open?"open":"closed");tog.innerHTML="<span class=\"cb-ic\">"+(open?"\u25be":"\ud83e\uddf0")+"</span>";};
+    var isOpen=cl.classList.contains("open");
+    var tog=el("button","cbtn cbtoggle","<span class=\"cb-ic\">"+(isOpen?"\u25be":"\ud83e\uddf0")+"</span>");
+    tog.type="button";tog.id="cbToggle";tog.title="Show / hide map tools";
+    tog.setAttribute("aria-label","Show / hide map tools");
+    tog.setAttribute("aria-expanded",isOpen?"true":"false");
+    tog.onclick=function(){
+      var open=cl.classList.toggle("open");
+      lsSet("ma_corner",open?"open":"closed");
+      tog.innerHTML="<span class=\"cb-ic\">"+(open?"\u25be":"\ud83e\uddf0")+"</span>";
+      tog.setAttribute("aria-expanded",open?"true":"false");
+    };
     cl.appendChild(tog);
-    document.body.appendChild(cl);
+    if(L_.DomEvent){
+      L_.DomEvent.disableClickPropagation(cl);
+      L_.DomEvent.disableScrollPropagation(cl);
+    }
+    /* Anchor map actions to the map itself so they never cover search or filters. */
+    mapEl.appendChild(cl);
   }
 
   /* PWA bottom tabs (mobile) - app-like bar with a centre circular Add button */
