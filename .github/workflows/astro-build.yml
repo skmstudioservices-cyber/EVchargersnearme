@@ -55,6 +55,8 @@ jobs:
         run: python -m py_compile scripts/fetch_data.py scripts/merge_approved_reports.py
       - name: Build Astro and run SEO acceptance checks
         run: npm run build
+      - name: Check browser JavaScript syntax
+        run: npm run check:js
       - name: Site test suite (routes, canonicals, sitemap, schema, PWA, links, secrets)
         run: npm test
       - name: Upload static production output
