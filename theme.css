@@ -84,6 +84,7 @@ header small{display:block;color:#94a3b8;font-size:.72rem}
 .mapbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 0}
 #count{font-weight:700;font-size:.92rem}
 #routeinfo{font-size:.85rem;font-weight:700;color:#12203a;background:var(--acsoft);border:1px solid var(--ac);padding:6px 12px;border-radius:8px}
+#routeinfo:empty{display:none}
 html[data-theme="dark"] #routeinfo,html[data-theme="auto"] #routeinfo{color:#eafff5}
 .cpl{color:var(--ac);cursor:pointer;font-weight:700;font-size:.72rem}
 .fbtn{padding:5px 12px;border-radius:8px;border:1px solid var(--line);background:var(--surface);font-size:.78rem;font-weight:600;cursor:pointer;color:var(--text2)}
