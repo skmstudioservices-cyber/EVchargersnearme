@@ -33,6 +33,7 @@ REQUEST_TIMEOUT = 180
 MIN_TOTAL = 200
 MIN_PREVIOUS_RATIO = 0.65
 USER_AGENT = "SKM-EV-Charger-Map/2.0 (OpenStreetMap data refresh)"
+FAILED_CITIES: set[str] = set()
 
 # Keep core directory fields and all connector/payment/authentication tags.
 KEEP_EXACT = {
@@ -124,6 +125,10 @@ def fetch_chunk(cities: list[dict], chunk_no: int) -> list[dict]:
             f"({len(left)} + {len(right)} city regions)"
         )
         return fetch_chunk(left, chunk_no * 2) + fetch_chunk(right, chunk_no * 2 + 1)
+    if len(cities) == 1:
+        FAILED_CITIES.add(str(cities[0]["slug"]))
+        print(f"STALE FALLBACK: {cities[0]['slug']} could not be refreshed; retaining last-good data.")
+        return []
     raise RuntimeError(f"Overpass chunk {chunk_no + 1} failed after retries: {last_error}")
 
 def distance(lat: float, lon: float, city: dict) -> float:
@@ -231,6 +236,41 @@ def main() -> None:
             "properties": props,
         })
 
+    # Preserve last-good snapshots for failed or implausibly small city responses.
+    old_manifest = {}
+    try:
+        old_manifest = json.loads(MANIFEST_FILE.read_text(encoding="utf-8"))
+    except Exception:
+        old_manifest = {}
+    old_city_manifest = old_manifest.get("cities") or {}
+    stale_cities: dict[str, str] = {}
+    successful_cities: set[str] = set()
+    for city in cities:
+        slug = city["slug"]
+        old_file = DATA_DIR / f"{slug}.json"
+        old_features = []
+        if old_file.exists():
+            try:
+                old_features = json.loads(old_file.read_text(encoding="utf-8")).get("features") or []
+            except Exception:
+                old_features = []
+        fresh_features = by_city[slug]
+        too_small = bool(old_features) and len(fresh_features) < max(3, int(len(old_features) * MIN_PREVIOUS_RATIO))
+        if slug in FAILED_CITIES or too_small:
+            if old_features:
+                by_city[slug] = old_features
+                stale_cities[slug] = "overpass_failed" if slug in FAILED_CITIES else "below_city_safety_floor"
+                print(f"PRESERVED {slug}: {len(old_features)} last-good points ({stale_cities[slug]}).")
+            elif slug in FAILED_CITIES:
+                stale_cities[slug] = "overpass_failed_no_previous_data"
+                print(f"NO DATA for {slug}: refresh failed and no previous snapshot exists.")
+        else:
+            successful_cities.add(slug)
+
+    if not successful_cities:
+        print("SAFETY STOP: no city refreshed successfully; leaving all data and manifest untouched.")
+        sys.exit(1)
+
     total = sum(len(items) for items in by_city.values())
     old_total = previous_total()
     required_total = max(MIN_TOTAL, int(old_total * MIN_PREVIOUS_RATIO)) if old_total else MIN_TOTAL
@@ -240,6 +280,7 @@ def main() -> None:
         sys.exit(1)
 
     generated = date.today().isoformat()
+    generated_at = datetime.now(timezone.utc).isoformat()
     manifest_cities = {}
     for city in cities:
         slug = city["slug"]
@@ -254,6 +295,8 @@ def main() -> None:
             json.dumps(city_payload, ensure_ascii=False, separators=(",", ":")),
             encoding="utf-8",
         )
+        previous_city = old_city_manifest.get(slug) or {}
+        is_stale = slug in stale_cities
         manifest_cities[slug] = {
             "name": city["name"],
             "state": city["state"],
@@ -262,13 +305,24 @@ def main() -> None:
             "radius": city["radius"],
             "n": len(features),
             "stats": stats,
+            "refresh_status": "stale_last_good" if is_stale else "fresh",
+            "last_successful_refresh": (
+                previous_city.get("last_successful_refresh")
+                or old_manifest.get("generated_at")
+                or old_manifest.get("generated")
+            ) if is_stale else generated_at,
         }
+        if is_stale:
+            manifest_cities[slug]["stale_reason"] = stale_cities[slug]
         print(f"{slug}: {len(features)} points")
 
     manifest = {
         "version": 2,
         "generated": generated,
-        "generated_at": datetime.now(timezone.utc).isoformat(),
+        "generated_at": generated_at,
+        "refresh_status": "partial" if stale_cities else "complete",
+        "stale_city_count": len(stale_cities),
+        "stale_cities": stale_cities,
         "source": "OpenStreetMap",
         "license": "ODbL-1.0",
         "target_city_count": len(cities),
