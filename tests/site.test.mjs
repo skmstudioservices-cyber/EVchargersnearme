@@ -240,6 +240,7 @@ ok("open place popups refresh community observations periodically", mapSource.in
 ok("open map refreshes newer charger snapshots automatically", mapSource.includes("window.setInterval(refreshMapData,5*60*1000)") && mapSource.includes('document.addEventListener("visibilitychange"'));
 ok("initial map view shows current populated pilot data while keeping global search", mapSource.includes("map.setView([22.8,79],4)") && !/countrycodes=in/i.test(mapSource));
 ok("map action controls live inside the map and cannot cover search/filter bars", mapSource.includes("mapEl.appendChild(cl)") && themeCSS.includes(".cornerCluster{position:absolute") && themeCSS.includes("#map{position:relative"));
+ok("mobile action cluster is not pinned over the mapbar or bottom navigation", !themeCSS.includes(".cornerCluster{bottom:78px}"));
 ok("mobile map action tools start collapsed on fresh visits", mapSource.includes('window.matchMedia("(max-width:700px)")') && mapSource.includes('mobileDefault?"closed":"open"'));
 ok("mobile search and near-me control share a compact row", themeCSS.includes("grid-template-columns:minmax(0,1fr) 104px") && themeCSS.includes(".search button{width:100%;min-width:0;min-height:48px"));
 ok("mobile charger filters remain in one horizontally scrollable row", themeCSS.includes("#filters{display:flex;flex:1 1 100%;flex-wrap:nowrap") && themeCSS.includes("overflow-x:auto"));
