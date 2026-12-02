@@ -19,6 +19,7 @@ on:
       - "city-directory.js"
       - "theme.css"
       - "sw.js"
+      - "_headers"
       - "sitemap/**"
       - ".github/workflows/astro-build.yml"
       - ".github/workflows/sitemap-page.yml"
