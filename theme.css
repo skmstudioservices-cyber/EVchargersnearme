@@ -388,3 +388,21 @@ details p{font-size:.95rem;line-height:1.68}
   html{scroll-behavior:auto}
   *,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}
 }
+
+/* BLOCK:COMMUNITY-OBSERVATIONS */
+.ev-observation{margin:12px 0;padding:11px;border:1px solid var(--line);border-radius:11px;background:var(--surface2);color:var(--text);font-size:.78rem}
+.ev-observation>b{display:block;font-size:.86rem;margin-bottom:7px}
+.ev-observation-summary{display:grid;gap:6px;margin:7px 0}
+.ev-observation-line{display:grid;gap:1px;padding:6px 0;border-top:1px solid var(--line)}
+.ev-observation-line b{font-size:.75rem}
+.ev-observation-line span,.ev-observation-line small,.ev-observation>small{color:var(--muted);font-size:.69rem;line-height:1.4}
+.ev-observation details{margin:8px 0 5px;background:var(--surface);border-color:var(--line)}
+.ev-observation details summary{padding:8px 10px;font-size:.75rem}
+.ev-observation-form{padding:0 10px 10px;display:grid;gap:7px}
+.ev-observation-form label{display:grid;gap:3px;color:var(--text2);font-size:.72rem;font-weight:600}
+.ev-observation-form select{width:100%;min-width:0;padding:8px;border:1px solid var(--line);border-radius:7px;background:var(--surface);color:var(--text);font:inherit}
+.ev-observation-submit{padding:9px 12px;border:0;border-radius:8px;background:var(--ac);color:#052e24;font:inherit;font-weight:800;cursor:pointer}
+.ev-observation-submit:disabled{opacity:.55;cursor:wait}
+.ev-observation-message{margin:0;color:var(--text2);font-size:.7rem;line-height:1.4}
+.ev-report-pin{margin-top:5px}
+@media(max-width:480px){.ev-observation{padding:9px}.ev-observation-form select{font-size:16px}}
