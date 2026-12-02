@@ -255,7 +255,14 @@ def main() -> None:
             except Exception:
                 old_features = []
         fresh_features = by_city[slug]
-        too_small = bool(old_features) and len(fresh_features) < max(3, int(len(old_features) * MIN_PREVIOUS_RATIO))
+        old_count = len(old_features)
+        if old_count >= 10:
+            city_safety_floor = max(3, int(old_count * MIN_PREVIOUS_RATIO))
+        else:
+            # Small city layers must not reject a legitimate increase merely
+            # because the old absolute floor of 3 exceeded their prior count.
+            city_safety_floor = max(1, math.ceil(old_count * 0.5))
+        too_small = bool(old_features) and len(fresh_features) < city_safety_floor
         if slug in FAILED_CITIES or too_small:
             if old_features:
                 by_city[slug] = old_features
