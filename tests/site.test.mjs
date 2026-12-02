@@ -223,7 +223,7 @@ for (const f of files.filter((x) => /\.(html|js|json)$/.test(x))) {
 ok("no service-role key or token in dist", leaks.length === 0, leaks.slice(0, 5).join(","));
 
 
-const freshMapCacheChecks = sw.includes('ev-pwa-v3') && sw.includes('fetch(networkRequest)') && sw.includes('cache.match(request)');
+const freshMapCacheChecks = sw.includes('ev-pwa-v4') && sw.includes('fetch(networkRequest)') && sw.includes('cache.match(request)');
 ok("service worker uses versioned network-first caching with offline fallback", freshMapCacheChecks);
 ok("map data fetch bypasses stale browser HTTP cache", (mapSource.match(/cache:"no-store"/g) || []).length >= 2);
 const headersFile = await readFile(path.join(DIST, "_headers"), "utf8");
