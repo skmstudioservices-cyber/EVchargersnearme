@@ -89,7 +89,7 @@ html[data-theme="dark"] #routeinfo,html[data-theme="auto"] #routeinfo{color:#eaf
 .fbtn{padding:5px 12px;border-radius:8px;border:1px solid var(--line);background:var(--surface);font-size:.78rem;font-weight:600;cursor:pointer;color:var(--text2)}
 .fbtn.on{background:var(--acsoft);border-color:var(--ac);color:var(--text)}
 #addbtn{margin-left:auto}
-#map{height:70vh;min-height:420px;border-radius:14px;border:1px solid var(--line);z-index:1}
+#map{position:relative;height:70vh;min-height:420px;border-radius:14px;border:1px solid var(--line);z-index:1}
 #addhint{display:none;background:#fef3c7;border:1px solid #f59e0b;color:#92400e;padding:8px 14px;border-radius:8px;font-size:.85rem;font-weight:600;margin-top:10px}
 .legend{font-size:.75rem;color:var(--muted);margin-top:8px}
 @media(max-width:700px){#map{height:60vh}}
@@ -205,7 +205,7 @@ img,svg,canvas{max-width:100%}
 .chipsblock.cb-closed .cb-more::after{content:""}
 
 /* ================= BLOCK:CORNER-ACTIONS ================= */
-.cornerCluster{position:fixed;right:16px;bottom:74px;z-index:1200;display:flex;flex-direction:column;gap:8px;align-items:flex-end}
+.cornerCluster{position:absolute;top:12px;right:12px;bottom:auto;z-index:1200;display:flex;flex-direction:column;gap:8px;align-items:flex-end;pointer-events:auto}
 .cbtn{display:flex;align-items:center;gap:8px;width:152px;justify-content:space-between;padding:8px 12px;border-radius:22px;border:1px solid var(--line);background:var(--surface);color:var(--text);font-size:1.05rem;line-height:1;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.18);font-family:inherit}
 .cbtn:hover{border-color:var(--ac)}
 .cbtn .cb-lb{font-size:.72rem;font-weight:800;flex:1;text-align:left}
@@ -214,7 +214,7 @@ img,svg,canvas{max-width:100%}
 .cbtoggle .cb-lb{display:none}
 /* collapsed = only the toggle shows */
 .cornerCluster:not(.open) .cbtn:not(.cbtoggle){display:none}
-@media(max-width:700px){.cornerCluster{right:12px;bottom:78px;gap:7px}.cbtn{padding:7px 10px}.cbtn .cb-lb{font-size:.68rem}}
+@media(max-width:700px){.cornerCluster{right:10px;top:10px;bottom:auto;gap:7px}.cbtn{width:140px;padding:7px 10px}.cbtn .cb-lb{font-size:.68rem}}
 
 /* ================= BLOCK:ROUTE-COLOUR picker ================= */
 .rc-wrap{display:flex;align-items:center;gap:6px;font-size:.75rem;color:var(--muted);font-weight:700}
