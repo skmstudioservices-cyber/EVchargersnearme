@@ -50,6 +50,8 @@ jobs:
           python --version
       - name: Install dependencies
         run: npm ci --no-audit --no-fund
+      - name: Validate Python data pipelines
+        run: python -m py_compile scripts/fetch_data.py scripts/merge_approved_reports.py
       - name: Build Astro and run SEO acceptance checks
         run: npm run build
       - name: Site test suite (routes, canonicals, sitemap, schema, PWA, links, secrets)
