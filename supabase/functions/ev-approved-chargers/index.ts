@@ -9,7 +9,7 @@ Deno.serve(async (req:Request)=>{
  try{
   const db=createClient(url,key,{auth:{persistSession:false,autoRefreshToken:false}});
   const {data,error}=await db.from("ev_charger_reports")
-   .select("id,charger_name,operator,lat,lon,city_slug,address,connector_types,power_kw,opening_hours,access_info,digipin,reviewed_at")
+   .select("id,report_type,charger_name,operator,lat,lon,city_slug,address,connector_types,power_kw,opening_hours,access_info,digipin,reviewed_at")
    .eq("status","approved").order("reviewed_at",{ascending:false}).limit(2000);
   if(error)throw error;
   const features=(data||[]).map((r)=>{
@@ -24,7 +24,7 @@ Deno.serve(async (req:Request)=>{
     type:"Feature",id:"community/"+r.id,
     geometry:{type:"Point",coordinates:[Number(r.lon),Number(r.lat)]},
     properties:{
-     name:r.charger_name,operator:r.operator||undefined,city_slug:r.city_slug,
+     name:r.charger_name,report_type:r.report_type,operator:r.operator||undefined,city_slug:r.city_slug,
      "addr:full":r.address||undefined,"socket:reported":connectors.join(", ")||undefined,
      ...socket,maxpower:r.power_kw?String(r.power_kw)+" kW":undefined,
      opening_hours:r.opening_hours||undefined,access:r.access_info||undefined,
