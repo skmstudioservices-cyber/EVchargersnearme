@@ -196,6 +196,7 @@ ok("PWA offers an optional reload action for the new version", pwaSource.include
 const workerVersion = (sw.match(/var VERSION="(ev-pwa-[a-z0-9-]+)"/i) || [])[1];
 const clientVersion = (pwaSource.match(/var APP_VERSION="(ev-pwa-[a-z0-9-]+)"/i) || [])[1];
 ok("PWA service worker and client use the same per-build version", Boolean(workerVersion && clientVersion && workerVersion === clientVersion));
+ok("PWA previous-version detection supports legacy and commit-based cache keys", sw.includes("ev-pwa-(?:v\\d+|[a-f0-9]{12})") && sw.includes("hadPreviousVersion"));
 ok("PWA avoids prompting tabs already running the new app version", Boolean(clientVersion) && pwaSource.includes("event.data.version===APP_VERSION"));
 const buildPrep = await readFile(path.join(ROOT, "scripts/prepare-astro.mjs"), "utf8");
 ok("PWA version changes automatically on each deployment build", buildPrep.includes("CF_PAGES_COMMIT_SHA") && buildPrep.includes("GITHUB_SHA") && buildPrep.includes("PWA build version"));
