@@ -24,7 +24,7 @@ self.addEventListener("activate",function(e){
   var hadPreviousVersion=false;
   e.waitUntil(Promise.all([
     caches.keys().then(function(keys){
-      hadPreviousVersion=keys.some(function(k){return /^ev-pwa-v\d+$/i.test(k)&&k!==VERSION;});
+      hadPreviousVersion=keys.some(function(k){return /^ev-pwa-(?:v\d+|[a-f0-9]{12})$/i.test(k)&&k!==VERSION;});
       return Promise.all(keys.filter(function(k){return k!==VERSION}).map(function(k){return caches.delete(k)}));
     }),
     removeLegacyAdvertisingPushSubscription()
