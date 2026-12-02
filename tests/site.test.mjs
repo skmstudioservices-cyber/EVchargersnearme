@@ -193,7 +193,12 @@ ok("legacy advertising push subscription is removed on activation", /pushManager
 const pwaSource = await readFile(path.join(DIST, "pwa.js"), "utf8");
 ok("service worker notifies existing tabs when a new version activates", sw.includes("EV_APP_UPDATED") && sw.includes("hadPreviousVersion"));
 ok("PWA offers an optional reload action for the new version", pwaSource.includes("EV_APP_UPDATED") && pwaSource.includes("A newer version of EV Chargers Near Me is ready.") && pwaSource.includes("location.reload()"));
-ok("PWA avoids prompting tabs already running the new app version", pwaSource.includes('APP_VERSION="ev-pwa-v4"') && pwaSource.includes("event.data.version===APP_VERSION"));
+const workerVersion = (sw.match(/var VERSION="(ev-pwa-[a-z0-9-]+)"/i) || [])[1];
+const clientVersion = (pwaSource.match(/var APP_VERSION="(ev-pwa-[a-z0-9-]+)"/i) || [])[1];
+ok("PWA service worker and client use the same per-build version", Boolean(workerVersion && clientVersion && workerVersion === clientVersion));
+ok("PWA avoids prompting tabs already running the new app version", Boolean(clientVersion) && pwaSource.includes("event.data.version===APP_VERSION"));
+const buildPrep = await readFile(path.join(ROOT, "scripts/prepare-astro.mjs"), "utf8");
+ok("PWA version changes automatically on each deployment build", buildPrep.includes("CF_PAGES_COMMIT_SHA") && buildPrep.includes("GITHUB_SHA") && buildPrep.includes("PWA build version"));
 const themeCSS = await readFile(path.join(DIST, "theme.css"), "utf8");
 ok("shared typography restores heading weight and line-height", /h1,h2,h3,h4,h5,h6/.test(themeCSS) && /font-weight:700/.test(themeCSS) && /line-height:1\.22/.test(themeCSS));
 ok("hero chips retain dark-background contrast", /\.hero \.chip/.test(themeCSS));
@@ -224,7 +229,7 @@ for (const f of files.filter((x) => /\.(html|js|json)$/.test(x))) {
 ok("no service-role key or token in dist", leaks.length === 0, leaks.slice(0, 5).join(","));
 
 
-const freshMapCacheChecks = sw.includes('ev-pwa-v4') && sw.includes('fetch(networkRequest)') && sw.includes('cache.match(request)');
+const freshMapCacheChecks = Boolean(workerVersion) && sw.includes('fetch(networkRequest)') && sw.includes('cache.match(request)');
 ok("service worker uses versioned network-first caching with offline fallback", freshMapCacheChecks);
 ok("map data fetch bypasses stale browser HTTP cache", (mapSource.match(/cache:"no-store"/g) || []).length >= 2);
 const headersFile = await readFile(path.join(DIST, "_headers"), "utf8");
@@ -232,6 +237,7 @@ ok("charger snapshots have a short Cloudflare edge cache window", /\/data\/\*[\s
 ok("station popups offer timestamped community observations", mapSource.includes("data-ev-observation") && mapSource.includes("ev-station-observations"));
 ok("open place popups refresh community observations periodically", mapSource.includes("120000") && mapSource.includes("loadObservationSummary(activeObservationPanel)"));
 ok("open map refreshes newer charger snapshots automatically", mapSource.includes("window.setInterval(refreshMapData,5*60*1000)") && mapSource.includes('document.addEventListener("visibilitychange"'));
+ok("initial map view shows current populated pilot data while keeping global search", mapSource.includes("map.setView([22.8,79],4)") && !/countrycodes=in/i.test(mapSource));
 ok("partial refresh age is visible in map status", mapSource.includes("last-good snapshot"));
 const observationFunction = await readFile(path.join(ROOT, "supabase/functions/ev-station-observations/index.ts"), "utf8");
 const observationMigration = await readFile(path.join(ROOT, "supabase/migrations/20261202152043_create_ev_station_observations.sql"), "utf8");
