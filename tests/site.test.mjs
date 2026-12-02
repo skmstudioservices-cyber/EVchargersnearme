@@ -244,6 +244,7 @@ ok("mobile action cluster is not pinned over the mapbar or bottom navigation", !
 ok("mobile map action tools start collapsed on fresh visits", mapSource.includes('window.matchMedia("(max-width:700px)")') && mapSource.includes('mobileDefault?"closed":"open"'));
 ok("mobile search and near-me control share a compact row", themeCSS.includes("grid-template-columns:minmax(0,1fr) 104px") && themeCSS.includes(".search button{width:100%;min-width:0;min-height:48px"));
 ok("mobile charger filters remain in one horizontally scrollable row", themeCSS.includes("#filters{display:flex;flex:1 1 100%;flex-wrap:nowrap") && themeCSS.includes("overflow-x:auto"));
+ok("empty route-information badge does not leave a blank pill in the mapbar", themeCSS.includes("#routeinfo:empty{display:none}"));
 ok("partial refresh age is visible in map status", mapSource.includes("last good") && mapSource.includes("areas stale"));
 const observationFunction = await readFile(path.join(ROOT, "supabase/functions/ev-station-observations/index.ts"), "utf8");
 const observationMigration = await readFile(path.join(ROOT, "supabase/migrations/20261202152043_create_ev_station_observations.sql"), "utf8");
