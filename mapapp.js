@@ -129,8 +129,13 @@ function updateLoadStatus(keys){
   var mappedCities={};
   all.forEach(function(f){if(f._city)mappedCities[f._city]=true;});
   if(count){
+    var meta=window.EV_DATASET_META||{};
+    var freshness=meta.generated?" · dataset "+meta.generated:"";
+    if(meta.refresh_status==="partial"&&Number(meta.stale_city_count||0)>0){
+      freshness+=" · partial refresh: "+meta.stale_city_count+" city areas are using their last-good snapshot";
+    }
     count.textContent=all.length.toLocaleString("en-IN")+" mapped charging points across "+
-      Object.keys(mappedCities).length+" cities with data · "+keys.length+" target city areas · © OpenStreetMap";
+      Object.keys(mappedCities).length+" cities with data · "+keys.length+" target city areas"+freshness+" · © OpenStreetMap";
   }
   var cc=document.getElementById("citycount");
   if(cc&&C.startCity){
