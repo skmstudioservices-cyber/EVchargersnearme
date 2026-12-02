@@ -217,6 +217,11 @@ function pp(f){
     h+='<div class="row">'+fld.l+": "+v+'</div>';
   });
   if(p.description)h+='<div class="row">\ud83d\udcd3 '+esc(p.description).slice(0,140)+'</div>';
+  if(p.source_type==="community_approved")h+='<div class="row">Community-submitted location · moderator approved</div>';
+  if(p.community_correction&&p.community_correction.community_report_id){
+    var reviewed=p.community_correction.reviewed_at?new Date(p.community_correction.reviewed_at).toLocaleDateString():"";
+    h+='<div class="row">Approved community correction'+(reviewed?" · reviewed "+esc(reviewed):"")+'</div>';
+  }
   if(C.cities[f._city])h+='<div class="row">\ud83d\udccd <a href="/'+f._city+'/">'+esc(C.cities[f._city].name)+" guide</a></div>";
   var dp=getDigiPin(lat,lon);
   if(dp)h+='<div class="row">\ud83d\uded1 DIGIPIN <b>'+dp+"</b> <span class='cpl' onclick=\"copyT('"+dp+"')\">copy</span></div>";
