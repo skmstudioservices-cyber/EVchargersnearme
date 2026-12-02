@@ -215,7 +215,7 @@ img,svg,canvas{max-width:100%}
 .cbtoggle .cb-lb{display:none}
 /* collapsed = only the toggle shows */
 .cornerCluster:not(.open) .cbtn:not(.cbtoggle){display:none}
-@media(max-width:700px){.cornerCluster{right:10px;top:10px;bottom:auto;gap:7px}.cbtn{width:140px;padding:7px 10px}.cbtn .cb-lb{font-size:.68rem}}
+@media(max-width:700px){.cornerCluster{right:10px;top:10px;bottom:auto;gap:7px}.cbtn{width:140px;padding:7px 10px}.cbtn .cb-lb{font-size:.68rem}.cornerCluster .cbtoggle{width:46px;height:46px;padding:0}}
 
 /* ================= BLOCK:ROUTE-COLOUR picker ================= */
 .rc-wrap{display:flex;align-items:center;gap:6px;font-size:.75rem;color:var(--muted);font-weight:700}
