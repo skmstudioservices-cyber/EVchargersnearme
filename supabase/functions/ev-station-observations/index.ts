@@ -52,13 +52,19 @@ function validPlaceKey(value: unknown): value is string {
     (/^(node|way|relation)\/[1-9][0-9]{0,19}$/.test(value) ||
      /^community\/[0-9a-fA-F-]{36}$/.test(value));
 }
-async function reporterHash(ip: string, clientId: string): Promise<string> {
+async function keyedHash(value: string): Promise<string> {
   const key = await crypto.subtle.importKey(
     "raw", new TextEncoder().encode(SERVICE_KEY),
     { name: "HMAC", hash: "SHA-256" }, false, ["sign"]
   );
-  const sig = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(ip + "|" + clientId + "|" + new Date().toISOString().slice(0, 10)));
+  const sig = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(value));
   return Array.from(new Uint8Array(sig)).map(x => x.toString(16).padStart(2, "0")).join("");
+}
+async function reporterHash(ip: string, clientId: string): Promise<string> {
+  return keyedHash("contributor|" + ip + "|" + clientId + "|" + new Date().toISOString().slice(0, 10));
+}
+async function ipRateHash(ip: string): Promise<string> {
+  return keyedHash("network|" + ip + "|" + new Date().toISOString().slice(0, 10));
 }
 function getClientIp(req: Request): string {
   const cf = req.headers.get("cf-connecting-ip") || "";
@@ -134,15 +140,22 @@ Deno.serve(async (req: Request) => {
     const ip = getClientIp(req);
     if (!ip) return response(origin, { error: "Could not establish a privacy-safe rate-limit key. Try again later." }, 400);
     const hash = await reporterHash(ip, clientId);
+    const networkHash = await ipRateHash(ip);
     const sinceHour = new Date(Date.now() - 60 * 60 * 1000).toISOString();
-    const { count, error: countError } = await db.from(TABLE).select("id", { count: "exact", head: true })
+    const { count: contributorCount, error: contributorError } = await db.from(TABLE)
+      .select("id", { count: "exact", head: true })
       .eq("reporter_hash", hash).gte("created_at", sinceHour);
-    if (countError) throw countError;
-    if ((count || 0) >= 15) return response(origin, { error: "Contribution rate limit reached. Please try again later." }, 429);
+    if (contributorError) throw contributorError;
+    if ((contributorCount || 0) >= 15) return response(origin, { error: "Your contribution rate limit has been reached. Please try again later." }, 429);
+    const { count: networkCount, error: networkError } = await db.from(TABLE)
+      .select("id", { count: "exact", head: true })
+      .eq("rate_limit_hash", networkHash).gte("created_at", sinceHour);
+    if (networkError) throw networkError;
+    if ((networkCount || 0) >= 60) return response(origin, { error: "This network has sent many updates recently. Please try again later." }, 429);
 
     const { data, error } = await db.from(TABLE).insert({
       place_key: placeKey, place_name: placeName, city_slug: citySlug,
-      attribute, value, reporter_hash: hash,
+      attribute, value, reporter_hash: hash, rate_limit_hash: networkHash,
     }).select("id,created_at").single();
     if (error) {
       if (error.code === "23505") return response(origin, { error: "You have already updated this place and detail today." }, 409);
