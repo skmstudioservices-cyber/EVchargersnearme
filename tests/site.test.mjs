@@ -248,6 +248,9 @@ const dataPrep = await readFile(path.join(ROOT, "scripts/prepare-astro.mjs"), "u
 ok("approved place corrections update a nearby existing charger instead of being discarded", approvedMerger.includes("apply_approved_correction") && approvedMerger.includes('"details_correction","location_issue","status_issue"') && approvedMerger.includes("community_original"));
 ok("approved feed carries report type so the merger distinguishes new places from corrections", approvedFeed.includes("report_type") && approvedFeed.includes("r.report_type"));
 ok("city pages keep OSM and approved community counts distinct", dataPrep.includes("osm_count") && dataPrep.includes("community_count"));
+const overpassSource = await readFile(path.join(ROOT, "scripts/fetch_data.py"), "utf8");
+ok("Overpass refresh splits oversized batches before exhausting retries", overpassSource.includes("CHUNK_SIZE = 4") && overpassSource.includes("splitting after two failed mirror attempts"));
+ok("Overpass refresh opens a circuit breaker and preserves last-good city data", overpassSource.includes("GLOBAL_UNAVAILABLE") && overpassSource.includes("three consecutive city failures") && overpassSource.includes("STALE FALLBACK"));
 
 // ---- 14. Tailwind actually emitted --------------------------------------
 const cssFiles = files.filter((f) => f.endsWith(".css"));
