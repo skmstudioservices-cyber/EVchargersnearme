@@ -155,30 +155,46 @@ function loadCityJsonFallback(keys){
       });
   });
 }
-function loadAll(){
-  var keys=Object.keys(C.cities||{});
-  fetch("/data/india-ev-chargers.geojson",{
+var latestDatasetStamp="";
+var lastDatasetCheck=0;
+function validCombinedData(g){
+  return !!(g&&g.type==="FeatureCollection"&&Array.isArray(g.features));
+}
+function applyCombinedData(g,keys,silent){
+  if(!validCombinedData(g))throw new Error("Combined charger snapshot is invalid");
+  var stamp=String(g.generated||"")+"|"+g.features.length;
+  var changed=latestDatasetStamp&&stamp!==latestDatasetStamp;
+  latestDatasetStamp=stamp;
+  lastDatasetCheck=Date.now();
+  all=g.features.map(function(f){
+    var p=f.properties||{};
+    f._city=p._city||f._city||"";
+    return f;
+  });
+  updateLoadStatus(keys);
+  if(changed&&!silent)toast("Charger map data updated");
+}
+function fetchCombinedData(keys,silent){
+  return fetch("/data/india-ev-chargers.geojson",{
     headers:{Accept:"application/geo+json, application/json"},
     cache:"no-store"
-  })
-  .then(function(r){
+  }).then(function(r){
     if(!r.ok)throw new Error("Combined charger snapshot is unavailable");
     return r.json();
-  })
-  .then(function(g){
-    if(!g||g.type!=="FeatureCollection"||!Array.isArray(g.features)){
-      throw new Error("Combined charger snapshot is invalid");
-    }
-    g.features.forEach(function(f){
-      var p=f.properties||{};
-      f._city=p._city||f._city||"";
-      all.push(f);
-    });
-    updateLoadStatus(keys);
-  })
-  .catch(function(){
-    /* Keep the previous per-city JSON path as a resilient fallback. */
-    loadCityJsonFallback(keys);
+  }).then(function(g){applyCombinedData(g,keys,silent);return g;});
+}
+function loadAll(){
+  var keys=Object.keys(C.cities||{});
+  fetchCombinedData(keys,true).catch(function(){loadCityJsonFallback(keys);});
+}
+function refreshMapData(){
+  if(EMBED||document.visibilityState==="hidden"||!navigator.onLine)return;
+  fetchCombinedData(Object.keys(C.cities||{}),false).catch(function(){});
+}
+if(!EMBED){
+  window.setInterval(refreshMapData,5*60*1000);
+  document.addEventListener("visibilitychange",function(){
+    if(document.visibilityState==="visible"&&Date.now()-lastDatasetCheck>60000)refreshMapData();
   });
 }
 
@@ -199,9 +215,152 @@ function pp(f){
   var dp=getDigiPin(lat,lon);
   if(dp)h+='<div class="row">\ud83d\uded1 DIGIPIN <b>'+dp+"</b> <span class='cpl' onclick=\"copyT('"+dp+"')\">copy</span></div>";
   h+='<button class="dirb" onclick="MA.routeTo('+lat+','+lon+')">\ud83e\udded Route to this '+esc(C.poiname)+"</button>";
-  h+='<button class="ev-report-pin" data-ev-report="1" data-lat="'+lat+'" data-lon="'+lon+'" data-name="'+esc(p.name||title)+'" data-operator="'+esc(p.operator||p.brand||'')+'" data-city="'+esc(f._city||'')+'">Report this charger</button></div>';
+  var placeKey=String(f.id||((p.osm_type&&p.osm_id)?p.osm_type+"/"+p.osm_id:""));
+  if(placeKey){
+    h+='<section class="ev-observation" data-ev-observation="1" data-place-key="'+esc(placeKey)+'" data-place-name="'+esc(title)+'" data-city="'+esc(f._city||p.city_slug||'')+'">';
+    h+='<b>Community observations</b><div class="ev-observation-summary" aria-live="polite">Loading recent reports…</div>';
+    h+='<details><summary>Share a quick update</summary><form class="ev-observation-form">';
+    h+='<label>What are you updating?<select name="attribute"><option value="charger_status">Charger working</option><option value="availability">Availability</option><option value="access">Access</option><option value="cleanliness">Cleanliness</option><option value="soap">Soap</option><option value="drinking_water">Drinking water</option><option value="restroom">Restroom</option><option value="lighting">Lighting</option><option value="security">Personal safety</option></select></label>';
+    h+='<label>Your observation<select name="value"><option value="working">Working</option><option value="not_working">Not working</option><option value="partially_working">Partially working</option></select></label>';
+    h+='<button type="submit" class="ev-observation-submit">Send update</button><p class="ev-observation-message" role="status"></p>';
+    h+='</form></details><small>Recent community reports, not official or operator-verified status. One update per place and detail per day.</small></section>';
+  }
+  h+='<button class="ev-report-pin" data-ev-report="1" data-lat="'+lat+'" data-lon="'+lon+'" data-name="'+esc(p.name||title)+'" data-operator="'+esc(p.operator||p.brand||'')+'" data-city="'+esc(f._city||'')+'">Suggest a correction</button></div>';
   return h;
 }
+
+/* ===== BLOCK:COMMUNITY-OBSERVATIONS ===== */
+var OBS_DB=(window.SITE&&window.SITE.db)||{};
+var OBS_ENDPOINT=(OBS_DB.url||"").replace(/\/$/,"")+"/functions/v1/ev-station-observations";
+var OBS_KEY=OBS_DB.key||"";
+var activeObservationPanel=null;
+var OBS_VALUES={
+  charger_status:[["working","Working"],["not_working","Not working"],["partially_working","Partially working"]],
+  availability:[["available","Available"],["occupied","Occupied"],["queue","Queue"]],
+  access:[["open","Open"],["restricted","Restricted"],["closed","Closed"]],
+  cleanliness:[["clean","Clean"],["average","Average"],["dirty","Dirty"]],
+  soap:[["available","Available"],["unavailable","Unavailable"]],
+  drinking_water:[["available","Available"],["unavailable","Unavailable"]],
+  restroom:[["available","Available"],["unavailable","Unavailable"]],
+  lighting:[["good","Good"],["poor","Poor"]],
+  security:[["feels_safe","Feels safe"],["concern","Safety concern"]]
+};
+var OBS_LABELS={
+  charger_status:"Charger working",availability:"Availability",access:"Access",
+  cleanliness:"Cleanliness",soap:"Soap",drinking_water:"Drinking water",
+  restroom:"Restroom",lighting:"Lighting",security:"Personal safety"
+};
+function obsClientId(){
+  var key="ev_obs_client_v1",value="";
+  try{
+    value=localStorage.getItem(key)||"";
+    if(!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value)){
+      value=window.crypto&&crypto.randomUUID?crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,function(c){var r=Math.random()*16|0;return (c==="x"?r:(r&3|8)).toString(16);});
+      localStorage.setItem(key,value);
+    }
+  }catch(e){value="";}
+  return value;
+}
+function obsAgo(value){
+  if(!value)return "time unavailable";
+  var ms=Math.max(0,Date.now()-new Date(value).getTime()),mins=Math.floor(ms/60000);
+  if(mins<1)return "just now";
+  if(mins<60)return mins+" min ago";
+  var hours=Math.floor(mins/60);
+  if(hours<24)return hours+" h ago";
+  return Math.floor(hours/24)+" d ago";
+}
+function obsHeaders(){
+  var h={"Accept":"application/json"};
+  if(OBS_KEY){h.apikey=OBS_KEY;h.Authorization="Bearer "+OBS_KEY;}
+  return h;
+}
+function loadObservationSummary(panel){
+  if(!panel||!OBS_ENDPOINT)return;
+  var key=panel.getAttribute("data-place-key");
+  var summary=panel.querySelector(".ev-observation-summary");
+  if(!key||!summary)return;
+  fetch(OBS_ENDPOINT+"?place_key="+encodeURIComponent(key),{headers:obsHeaders(),cache:"no-store"})
+    .then(function(r){if(!r.ok)throw new Error("unavailable");return r.json();})
+    .then(function(data){
+      if(!panel.isConnected)return;
+      summary.textContent="";
+      var attrs=data.attributes||{},names=Object.keys(attrs);
+      if(!names.length){summary.textContent="No community reports in the last 30 days.";return;}
+      names.forEach(function(name){
+        var item=attrs[name],line=document.createElement("div");
+        line.className="ev-observation-line";
+        var label=document.createElement("b");
+        label.textContent=OBS_LABELS[name]||name;
+        var detail=document.createElement("span");
+        var reportCount=Number(item.reports_30d||0);
+        detail.textContent=reportCount+" report"+(reportCount===1?"":"s")+" · latest: "+String(item.latest_value||"unknown").replace(/_/g," ")+" · "+obsAgo(item.last_reported_at);
+        line.appendChild(label);line.appendChild(detail);
+        if(!item.fresh){
+          var stale=document.createElement("small");
+          stale.textContent="Older than the "+item.freshness_hours+" h freshness window";
+          line.appendChild(stale);
+        }
+        summary.appendChild(line);
+      });
+    })
+    .catch(function(){if(summary)summary.textContent="Community updates could not be loaded right now.";});
+}
+function populateObservationValues(form){
+  var attr=form.querySelector('select[name="attribute"]');
+  var value=form.querySelector('select[name="value"]');
+  if(!attr||!value)return;
+  value.innerHTML="";
+  (OBS_VALUES[attr.value]||[]).forEach(function(pair){
+    var option=document.createElement("option");
+    option.value=pair[0];option.textContent=pair[1];value.appendChild(option);
+  });
+}
+document.addEventListener("change",function(e){
+  var target=e.target;
+  if(target&&target.matches&&target.matches('.ev-observation-form select[name="attribute"]'))populateObservationValues(target.form);
+});
+document.addEventListener("submit",function(e){
+  var form=e.target;
+  if(!form||!form.matches||!form.matches(".ev-observation-form"))return;
+  e.preventDefault();
+  var panel=form.closest("[data-ev-observation]"),message=form.querySelector(".ev-observation-message");
+  var button=form.querySelector('button[type="submit"]');
+  if(!panel||!message||!button)return;
+  if(!OBS_KEY){message.textContent="Community updates are temporarily unavailable.";return;}
+  var clientId=obsClientId();
+  if(!clientId){message.textContent="Please enable first-party site storage to prevent duplicate reports.";return;}
+  var payload={
+    place_key:panel.getAttribute("data-place-key"),
+    place_name:panel.getAttribute("data-place-name")||"EV charging location",
+    city_slug:panel.getAttribute("data-city")||null,
+    attribute:form.querySelector('[name="attribute"]').value,
+    value:form.querySelector('[name="value"]').value,
+    client_id:clientId
+  };
+  button.disabled=true;button.textContent="Sending…";message.textContent="";
+  fetch(OBS_ENDPOINT,{method:"POST",headers:Object.assign({"Content-Type":"application/json"},obsHeaders()),body:JSON.stringify(payload)})
+    .then(function(r){return r.json().catch(function(){return {};}).then(function(data){if(!r.ok){var er=new Error(data.error||"Could not send update.");er.status=r.status;throw er;}return data;});})
+    .then(function(data){
+      message.textContent=data.message||"Update received. Community observation, not official verification.";
+      form.reset();populateObservationValues(form);loadObservationSummary(panel);
+    })
+    .catch(function(error){
+      message.textContent=error.status===409?"You have already updated this detail for this place today.":(error.message||"Update could not be sent. Try again later.");
+    })
+    .finally(function(){button.disabled=false;button.textContent="Send update";});
+});
+map.on("popupopen",function(e){
+  var root=e.popup&&e.popup.getElement?e.popup.getElement():null;
+  activeObservationPanel=root&&root.querySelector("[data-ev-observation]");
+  if(activeObservationPanel){
+    var form=activeObservationPanel.querySelector(".ev-observation-form");
+    if(form)populateObservationValues(form);
+    loadObservationSummary(activeObservationPanel);
+  }
+});
+map.on("popupclose",function(){activeObservationPanel=null;});
+/* ===== END COMMUNITY-OBSERVATIONS ===== */
 
 /* ===== BLOCK:JS-RENDER ===== */
 function render(){
