@@ -235,10 +235,12 @@ ok("open map refreshes newer charger snapshots automatically", mapSource.include
 ok("partial refresh age is visible in map status", mapSource.includes("last-good snapshot"));
 const observationFunction = await readFile(path.join(ROOT, "supabase/functions/ev-station-observations/index.ts"), "utf8");
 const observationMigration = await readFile(path.join(ROOT, "supabase/migrations/20261202152043_create_ev_station_observations.sql"), "utf8");
+const observationRateMigration = await readFile(path.join(ROOT, "supabase/migrations/20261202154100_add_ev_observation_ip_rate_limit_hash.sql"), "utf8");
 const privacyPage = await readFile(path.join(ROOT, "privacy/index.html"), "utf8");
-ok("community observation API validates origin and rate-limits contributions", observationFunction.includes("allowedOrigin") && observationFunction.includes("reporterHash") && observationFunction.includes("count || 0) >= 15"));
+ok("community observation API validates origin and rate-limits contributions", observationFunction.includes("allowedOrigin") && observationFunction.includes("reporterHash") && observationFunction.includes("contributorCount || 0) >= 15") && observationFunction.includes("networkCount || 0) >= 60") && observationFunction.includes("rate_limit_hash"));
 ok("community observation API returns aggregates without contributor hashes", observationFunction.includes("reports_30d") && !/select\([^)]*reporter_hash/.test(observationFunction));
 ok("observation storage denies public raw-table access and prevents daily duplicates", observationMigration.includes("enable row level security") && observationMigration.includes("revoke all on table public.ev_station_observations from public, anon, authenticated") && observationMigration.includes("unique (place_key, attribute, reporter_hash, report_day)"));
+ok("network rate limiting uses a keyed hash and never stores raw IP addresses", observationRateMigration.includes("rate_limit_hash") && observationRateMigration.includes("create index") && observationFunction.includes("network|" + "ip"));
 ok("privacy policy explains optional community observations and pseudonymous abuse prevention", privacyPage.includes("Community station observations") && privacyPage.includes("raw network address and browser ID are not stored"));
 const approvedMerger = await readFile(path.join(ROOT, "scripts/merge_approved_reports.py"), "utf8");
 const approvedFeed = await readFile(path.join(ROOT, "supabase/functions/ev-approved-chargers/index.ts"), "utf8");
