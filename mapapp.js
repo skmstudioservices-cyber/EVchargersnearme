@@ -125,17 +125,29 @@ function mkCluster(){
 cluster=mkCluster();
 
 /* ===== BLOCK:JS-DATA-LOAD ===== */
+function datasetFreshnessNote(){
+  var meta=window.EV_DATASET_META||{};
+  var raw=meta.data_updated_at||meta.generated_at||meta.generated||"";
+  if(!raw)return " · snapshot date unavailable";
+  var stamp=new Date(raw);
+  if(!Number.isFinite(stamp.getTime()))return " · snapshot date unavailable";
+  var ageDays=Math.max(0,Math.floor((Date.now()-stamp.getTime())/86400000));
+  var note=" · data snapshot "+stamp.toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"});
+  if(ageDays>0)note+=" · "+ageDays+" day"+(ageDays===1?"":"s")+" old";
+  if(meta.refresh_status==="partial"&&Number(meta.stale_city_count||0)>0){
+    note+=" · partial refresh: "+Number(meta.stale_city_count)+" city areas use last-good data";
+  }else if(ageDays>7){
+    note+=" · last-good snapshot";
+  }
+  return note;
+}
 function updateLoadStatus(keys){
   var mappedCities={};
   all.forEach(function(f){if(f._city)mappedCities[f._city]=true;});
   if(count){
-    var meta=window.EV_DATASET_META||{};
-    var freshness=meta.generated?" · dataset "+meta.generated:"";
-    if(meta.refresh_status==="partial"&&Number(meta.stale_city_count||0)>0){
-      freshness+=" · partial refresh: "+meta.stale_city_count+" city areas are using their last-good snapshot";
-    }
     count.textContent=all.length.toLocaleString("en-IN")+" mapped charging points across "+
-      Object.keys(mappedCities).length+" cities with data · "+keys.length+" target city areas"+freshness+" · © OpenStreetMap";
+      Object.keys(mappedCities).length+" cities with data · "+keys.length+
+      " target city areas"+datasetFreshnessNote()+" · © OpenStreetMap";
   }
   var cc=document.getElementById("citycount");
   if(cc&&C.startCity){
@@ -403,7 +415,7 @@ function updateCount(){
     var la=all[i].geometry.coordinates[1],lo=all[i].geometry.coordinates[0];
     if(b.contains([la,lo]))n++;
   }
-  count.textContent=n.toLocaleString("en-IN")+" "+C.poiname+"s in view \u00b7 total "+all.length.toLocaleString("en-IN")+" \u00b7 \u00a9 OpenStreetMap";
+  count.textContent=n.toLocaleString("en-IN")+" "+C.poiname+"s in view · total "+all.length.toLocaleString("en-IN")+datasetFreshnessNote()+" · © OpenStreetMap";
 }
 map.on("moveend zoomend",updateCount);
 
