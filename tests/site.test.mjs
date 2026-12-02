@@ -239,6 +239,8 @@ ok("station popups offer timestamped community observations", mapSource.includes
 ok("open place popups refresh community observations periodically", mapSource.includes("120000") && mapSource.includes("loadObservationSummary(activeObservationPanel)"));
 ok("open map refreshes newer charger snapshots automatically", mapSource.includes("window.setInterval(refreshMapData,5*60*1000)") && mapSource.includes('document.addEventListener("visibilitychange"'));
 ok("initial map view shows current populated pilot data while keeping global search", mapSource.includes("map.setView([22.8,79],4)") && !/countrycodes=in/i.test(mapSource));
+ok("map action controls live inside the map and cannot cover search/filter bars", mapSource.includes("mapEl.appendChild(cl)") && themeCSS.includes(".cornerCluster{position:absolute") && themeCSS.includes("#map{position:relative"));
+ok("mobile map action tools start collapsed on fresh visits", mapSource.includes('window.matchMedia("(max-width:700px)")') && mapSource.includes('mobileDefault?"closed":"open"'));
 ok("partial refresh age is visible in map status", mapSource.includes("last-good snapshot"));
 const observationFunction = await readFile(path.join(ROOT, "supabase/functions/ev-station-observations/index.ts"), "utf8");
 const observationMigration = await readFile(path.join(ROOT, "supabase/migrations/20261202152043_create_ev_station_observations.sql"), "utf8");
