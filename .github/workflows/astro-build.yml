@@ -18,6 +18,8 @@ on:
       - "report.js"
       - "city-directory.js"
       - "theme.css"
+      - "sw.js"
+      - "sitemap/**"
       - ".github/workflows/astro-build.yml"
   workflow_dispatch:
 
