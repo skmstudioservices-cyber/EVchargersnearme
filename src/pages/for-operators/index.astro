@@ -1,5 +1,7 @@
 ---
 import SeoHead from "../../components/seo/SeoHead.astro";
+import HomeHeader from "../../components/home/HomeHeader.astro";
+import HomeFooter from "../../components/home/HomeFooter.astro";
 import "../../styles/tailwind.css";
 
 const base = "https://evchargersnearme.pages.dev";
@@ -48,25 +50,23 @@ const faq = [
     <SeoHead title={title} description={description} canonical={canonical} jsonld={jsonld} />
     <link rel="stylesheet" href="/theme.css" />
   </head>
-  <body>
-    <header class="wrap">
-      <nav aria-label="Breadcrumb"><a href="/">Home</a> › <span>For operators</span></nav>
-    </header>
-    <main class="wrap">
+  <body class="map-page home-page operator-page">
+    <HomeHeader mapHref="/#map" />
+    <main class="wrap operator-main">
       <h1>List or claim your EV charging station</h1>
       <p class="lead">
         EV Chargers Near Me maps charging locations across India from OpenStreetMap and approved user
         submissions. Operators can claim a listing, correct details, or add a station that is missing.
       </p>
 
-      <section aria-labelledby="how">
+      <section class="card home-section" data-reveal aria-labelledby="how">
         <h2 id="how">How a listing gets published</h2>
         <ol>
           {steps.map((s) => (<li><strong>{s.t}</strong> — {s.d}</li>))}
         </ol>
       </section>
 
-      <section aria-labelledby="sponsored">
+      <section class="card home-section" data-reveal aria-labelledby="sponsored">
         <h2 id="sponsored">Sponsored placements</h2>
         <p>
           A sponsored placement is a clearly labelled block that an operator pays for. It is rendered
@@ -75,8 +75,8 @@ const faq = [
         </p>
       </section>
 
-      <section aria-labelledby="contact">
-        <h2 id="contact">Claim or submit</h2>
+      <section class="card home-section" data-reveal aria-labelledby="contact">
+        <h2 id="contact">Claim, correct or list a charging station</h2>
         {leadsEnabled ? (
           <form method="post" action="/api/operator-lead" class="card">
             <label>Station or network name <input name="name" required maxlength="120" /></label>
@@ -93,7 +93,7 @@ const faq = [
         )}
       </section>
 
-      <section aria-labelledby="faq">
+      <section class="card home-section" data-reveal aria-labelledby="faq">
         <h2 id="faq">Questions</h2>
         <dl>
           {faq.map((f) => (<><dt>{f.q}</dt><dd>{f.a}</dd></>))}
@@ -102,8 +102,7 @@ const faq = [
 
       <p><a href="/">← Back to the live map</a></p>
     </main>
-    <footer class="wrap">
-      <p>Data © OpenStreetMap contributors (ODbL). Live availability is confirmed only in the operator's own app.</p>
-    </footer>
+    <HomeFooter />
+    <script is:inline src="/js/motion.js" defer></script>
   </body>
 </html>

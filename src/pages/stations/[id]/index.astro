@@ -1,6 +1,7 @@
 ---
 import "../../../styles/tailwind.css";
 import HomeHeader from "../../../components/home/HomeHeader.astro";
+import HomeFooter from "../../../components/home/HomeFooter.astro";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 
@@ -83,9 +84,9 @@ const directions = hasCoordinates ? "https://www.google.com/maps/dir/?api=1&dest
 </head>
 <body class="map-page home-page station-page">
   <HomeHeader mapHref="/#map" />
-  <main class="wrap" style="max-width:900px;padding:22px 20px">
+  <main class="wrap station-main">
     <nav aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/stations/">Charging stations</a> / <span>{stationName}</span></nav>
-    <article class="card" style="margin-top:16px;padding:24px">
+    <article class="card home-section station-detail-card" data-reveal>
       <p class="ev-data-note">{city}{state ? " · " + state : ""} · OpenStreetMap record</p>
       <h1>{stationName}</h1>
       {operator && <p><strong>Operator / brand:</strong> {operator}</p>}
@@ -101,6 +102,7 @@ const directions = hasCoordinates ? "https://www.google.com/maps/dir/?api=1&dest
       <p class="ev-data-note">Source: OpenStreetMap contributors (ODbL). Snapshot date: {generated}. This listing is not live charger-health or availability information. Confirm connector compatibility, access, opening hours and current price with the operator before travelling.</p>
     </article>
   </main>
-  <footer class="wrap site-footer"><span>EV Chargers Near Me · OpenStreetMap contributors (ODbL)</span><a href="/privacy/">Privacy</a><a href="/about/">About</a></footer>
+  <HomeFooter />
+  <script is:inline src="/js/motion.js" defer></script>
 </body>
 </html>
