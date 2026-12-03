@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "generated_for": "India EV charging map expansion",
-  "target_city_count": 43,
+  "generated_for": "Global EV charging directory pilot coverage",
+  "target_city_count": 52,
   "cities": [
     {
       "slug": "delhi",
@@ -9,7 +9,10 @@
       "state": "Delhi (NCT)",
       "lat": 28.61,
       "lon": 77.21,
-      "radius": 0.38
+      "radius": 0.38,
+      "country": "India",
+      "country_slug": "india",
+      "country_code": "IN"
     },
     {
       "slug": "mumbai",
@@ -17,7 +20,10 @@
       "state": "Maharashtra",
       "lat": 19.08,
       "lon": 72.88,
-      "radius": 0.32
+      "radius": 0.32,
+      "country": "India",
+      "country_slug": "india",
+      "country_code": "IN"
     },
     {
       "slug": "bengaluru",
@@ -25,7 +31,10 @@
       "state": "Karnataka",
       "lat": 12.97,
       "lon": 77.59,
-      "radius": 0.3
+      "radius": 0.3,
+      "country": "India",
+      "country_slug": "india",
+      "country_code": "IN"
     },
     {
       "slug": "hyderabad",
@@ -33,7 +42,10 @@
       "state": "Telangana",
       "lat": 17.39,
       "lon": 78.49,
-      "radius": 0.3
+      "radius": 0.3,
+      "country": "India",
+      "country_slug": "india",
+      "country_code": "IN"
     },
     {
       "slug": "chennai",
@@ -41,7 +53,10 @@
       "state": "Tamil Nadu",
       "lat": 13.08,
       "lon": 80.27,
-      "radius": 0.28
+      "radius": 0.28,
+      "country": "India",
+      "country_slug": "india",
+      "country_code": "IN"
     },
     {
       "slug": "kolkata",
@@ -49,7 +64,10 @@
       "state": "West Bengal",
       "lat": 22.57,
       "lon": 88.36,
-      "radius": 0.3
+      "radius": 0.3,
+      "country": "India",
+      "country_slug": "india",
+      "country_code": "IN"
     },
     {
       "slug": "pune",
@@ -57,7 +75,10 @@
       "state": "Maharashtra",
       "lat": 18.52,
       "lon": 73.86,
-      "radius": 0.26
+      "radius": 0.26,
+      "country": "India",
+      "country_slug": "india",
+      "country_code": "IN"
     },
     {
       "slug": "ahmedabad",
@@ -65,7 +86,10 @@
       "state": "Gujarat",
       "lat": 23.03,
       "lon": 72.58,
-      "radius": 0.26
+      "radius": 0.26,
+      "country": "India",
+      "country_slug": "india",
+      "country_code": "IN"
     },
     {
       "slug": "jaipur",
@@ -73,7 +97,10 @@
       "state": "Rajasthan",
       "lat": 26.91,
       "lon": 75.79,
-      "radius": 0.24
+      "radius": 0.24,
+      "country": "India",
+      "country_slug": "india",
+      "country_code": "IN"
     },
     {
       "slug": "lucknow",
@@ -81,7 +108,10 @@
       "state": "Uttar Pradesh",
       "lat": 26.85,
       "lon": 80.95,
-      "radius": 0.24
+      "radius": 0.24,
+      "country": "India",
+      "country_slug": "india",
+      "country_code": "IN"
     },
     {
       "slug": "surat",
@@ -89,7 +119,10 @@
       "state": "Gujarat",
       "lat": 21.17,
       "lon": 72.83,
-      "radius": 0.22
+      "radius": 0.22,
+      "country": "India",
+      "country_slug": "india",
+      "country_code": "IN"
     },
     {
       "slug": "indore",
@@ -97,7 +130,10 @@
       "state": "Madhya Pradesh",
       "lat": 22.72,
       "lon": 75.86,
-      "radius": 0.22
+      "radius": 0.22,
+      "country": "India",
+      "country_slug": "india",
+      "country_code": "IN"
     },
     {
       "slug": "chandigarh",
@@ -105,7 +141,10 @@
       "state": "Chandigarh",
       "lat": 30.73,
       "lon": 76.78,
-      "radius": 0.2
+      "radius": 0.2,
+      "country": "India",
+      "country_slug": "india",
+      "country_code": "IN"
     },
     {
       "slug": "bhopal",
@@ -113,7 +152,10 @@
       "state": "Madhya Pradesh",
       "lat": 23.26,
       "lon": 77.41,
-      "radius": 0.22
+      "radius": 0.22,
+      "country": "India",
+      "country_slug": "india",
+      "country_code": "IN"
     },
     {
       "slug": "nagpur",
@@ -121,7 +163,10 @@
       "state": "Maharashtra",
       "lat": 21.15,
       "lon": 79.09,
-      "radius": 0.22
+      "radius": 0.22,
+      "country": "India",
+      "country_slug": "india",
+      "country_code": "IN"
     },
     {
       "slug": "agra",
@@ -129,7 +174,10 @@
       "state": "Uttar Pradesh",
       "lat": 27.1767,
       "lon": 78.0081,
-      "radius": 0.16
+      "radius": 0.16,
+      "country": "India",
+      "country_slug": "india",
+      "country_code": "IN"
     },
     {
       "slug": "kanpur",
@@ -137,7 +185,10 @@
       "state": "Uttar Pradesh",
       "lat": 26.4499,
       "lon": 80.3319,
-      "radius": 0.18
+      "radius": 0.18,
+      "country": "India",
+      "country_slug": "india",
+      "country_code": "IN"
     },
     {
       "slug": "varanasi",
@@ -145,7 +196,10 @@
       "state": "Uttar Pradesh",
       "lat": 25.3176,
       "lon": 82.9739,
-      "radius": 0.16
+      "radius": 0.16,
+      "country": "India",
+      "country_slug": "india",
+      "country_code": "IN"
     },
     {
       "slug": "ghaziabad",
@@ -153,7 +207,10 @@
       "state": "Uttar Pradesh",
       "lat": 28.6692,
       "lon": 77.4538,
-      "radius": 0.15
+      "radius": 0.15,
+      "country": "India",
+      "country_slug": "india",
+      "country_code": "IN"
     },
     {
       "slug": "noida",
@@ -161,7 +218,10 @@
       "state": "Uttar Pradesh",
       "lat": 28.5355,
       "lon": 77.391,
-      "radius": 0.14
+      "radius": 0.14,
+      "country": "India",
+      "country_slug": "india",
+      "country_code": "IN"
     },
     {
       "slug": "gurugram",
@@ -169,7 +229,10 @@
       "state": "Haryana",
       "lat": 28.4595,
       "lon": 77.0266,
-      "radius": 0.16
+      "radius": 0.16,
+      "country": "India",
+      "country_slug": "india",
+      "country_code": "IN"
     },
     {
       "slug": "faridabad",
@@ -177,7 +240,10 @@
       "state": "Haryana",
       "lat": 28.4089,
       "lon": 77.3178,
-      "radius": 0.16
+      "radius": 0.16,
+      "country": "India",
+      "country_slug": "india",
+      "country_code": "IN"
     },
     {
       "slug": "dehradun",
@@ -185,7 +251,10 @@
       "state": "Uttarakhand",
       "lat": 30.3165,
       "lon": 78.0322,
-      "radius": 0.16
+      "radius": 0.16,
+      "country": "India",
+      "country_slug": "india",
+      "country_code": "IN"
     },
     {
       "slug": "raipur",
@@ -193,7 +262,10 @@
       "state": "Chhattisgarh",
       "lat": 21.2514,
       "lon": 81.6296,
-      "radius": 0.17
+      "radius": 0.17,
+      "country": "India",
+      "country_slug": "india",
+      "country_code": "IN"
     },
     {
       "slug": "ranchi",
@@ -201,7 +273,10 @@
       "state": "Jharkhand",
       "lat": 23.3441,
       "lon": 85.3096,
-      "radius": 0.16
+      "radius": 0.16,
+      "country": "India",
+      "country_slug": "india",
+      "country_code": "IN"
     },
     {
       "slug": "bhubaneswar",
@@ -209,7 +284,10 @@
       "state": "Odisha",
       "lat": 20.2961,
       "lon": 85.8245,
-      "radius": 0.16
+      "radius": 0.16,
+      "country": "India",
+      "country_slug": "india",
+      "country_code": "IN"
     },
     {
       "slug": "patna",
@@ -217,7 +295,10 @@
       "state": "Bihar",
       "lat": 25.5941,
       "lon": 85.1376,
-      "radius": 0.16
+      "radius": 0.16,
+      "country": "India",
+      "country_slug": "india",
+      "country_code": "IN"
     },
     {
       "slug": "guwahati",
@@ -225,7 +306,10 @@
       "state": "Assam",
       "lat": 26.1445,
       "lon": 91.7362,
-      "radius": 0.18
+      "radius": 0.18,
+      "country": "India",
+      "country_slug": "india",
+      "country_code": "IN"
     },
     {
       "slug": "siliguri",
@@ -233,7 +317,10 @@
       "state": "West Bengal",
       "lat": 26.7271,
       "lon": 88.3953,
-      "radius": 0.16
+      "radius": 0.16,
+      "country": "India",
+      "country_slug": "india",
+      "country_code": "IN"
     },
     {
       "slug": "kochi",
@@ -241,7 +328,10 @@
       "state": "Kerala",
       "lat": 9.9312,
       "lon": 76.2673,
-      "radius": 0.15
+      "radius": 0.15,
+      "country": "India",
+      "country_slug": "india",
+      "country_code": "IN"
     },
     {
       "slug": "thiruvananthapuram",
@@ -249,7 +339,10 @@
       "state": "Kerala",
       "lat": 8.5241,
       "lon": 76.9366,
-      "radius": 0.15
+      "radius": 0.15,
+      "country": "India",
+      "country_slug": "india",
+      "country_code": "IN"
     },
     {
       "slug": "coimbatore",
@@ -257,7 +350,10 @@
       "state": "Tamil Nadu",
       "lat": 11.0168,
       "lon": 76.9558,
-      "radius": 0.15
+      "radius": 0.15,
+      "country": "India",
+      "country_slug": "india",
+      "country_code": "IN"
     },
     {
       "slug": "madurai",
@@ -265,7 +361,10 @@
       "state": "Tamil Nadu",
       "lat": 9.9252,
       "lon": 78.1198,
-      "radius": 0.16
+      "radius": 0.16,
+      "country": "India",
+      "country_slug": "india",
+      "country_code": "IN"
     },
     {
       "slug": "visakhapatnam",
@@ -273,7 +372,10 @@
       "state": "Andhra Pradesh",
       "lat": 17.6868,
       "lon": 83.2185,
-      "radius": 0.18
+      "radius": 0.18,
+      "country": "India",
+      "country_slug": "india",
+      "country_code": "IN"
     },
     {
       "slug": "vijayawada",
@@ -281,7 +383,10 @@
       "state": "Andhra Pradesh",
       "lat": 16.5062,
       "lon": 80.648,
-      "radius": 0.16
+      "radius": 0.16,
+      "country": "India",
+      "country_slug": "india",
+      "country_code": "IN"
     },
     {
       "slug": "rajkot",
@@ -289,7 +394,10 @@
       "state": "Gujarat",
       "lat": 22.3039,
       "lon": 70.8022,
-      "radius": 0.15
+      "radius": 0.15,
+      "country": "India",
+      "country_slug": "india",
+      "country_code": "IN"
     },
     {
       "slug": "vadodara",
@@ -297,7 +405,10 @@
       "state": "Gujarat",
       "lat": 22.3072,
       "lon": 73.1812,
-      "radius": 0.15
+      "radius": 0.15,
+      "country": "India",
+      "country_slug": "india",
+      "country_code": "IN"
     },
     {
       "slug": "udaipur",
@@ -305,7 +416,10 @@
       "state": "Rajasthan",
       "lat": 24.5854,
       "lon": 73.7125,
-      "radius": 0.15
+      "radius": 0.15,
+      "country": "India",
+      "country_slug": "india",
+      "country_code": "IN"
     },
     {
       "slug": "jodhpur",
@@ -313,7 +427,10 @@
       "state": "Rajasthan",
       "lat": 26.2389,
       "lon": 73.0243,
-      "radius": 0.16
+      "radius": 0.16,
+      "country": "India",
+      "country_slug": "india",
+      "country_code": "IN"
     },
     {
       "slug": "amritsar",
@@ -321,7 +438,10 @@
       "state": "Punjab",
       "lat": 31.634,
       "lon": 74.8723,
-      "radius": 0.16
+      "radius": 0.16,
+      "country": "India",
+      "country_slug": "india",
+      "country_code": "IN"
     },
     {
       "slug": "ludhiana",
@@ -329,7 +449,10 @@
       "state": "Punjab",
       "lat": 30.901,
       "lon": 75.8573,
-      "radius": 0.16
+      "radius": 0.16,
+      "country": "India",
+      "country_slug": "india",
+      "country_code": "IN"
     },
     {
       "slug": "mysuru",
@@ -337,7 +460,10 @@
       "state": "Karnataka",
       "lat": 12.2958,
       "lon": 76.6394,
-      "radius": 0.15
+      "radius": 0.15,
+      "country": "India",
+      "country_slug": "india",
+      "country_code": "IN"
     },
     {
       "slug": "jammu",
@@ -345,7 +471,109 @@
       "state": "Jammu and Kashmir",
       "lat": 32.7266,
       "lon": 74.857,
+      "radius": 0.16,
+      "country": "India",
+      "country_slug": "india",
+      "country_code": "IN"
+    },
+    {
+      "slug": "london",
+      "name": "London",
+      "state": "Greater London",
+      "country": "United Kingdom",
+      "country_slug": "united-kingdom",
+      "country_code": "GB",
+      "lat": 51.5074,
+      "lon": -0.1278,
+      "radius": 0.23
+    },
+    {
+      "slug": "amsterdam",
+      "name": "Amsterdam",
+      "state": "North Holland",
+      "country": "Netherlands",
+      "country_slug": "netherlands",
+      "country_code": "NL",
+      "lat": 52.3676,
+      "lon": 4.9041,
+      "radius": 0.14
+    },
+    {
+      "slug": "berlin",
+      "name": "Berlin",
+      "state": "Berlin",
+      "country": "Germany",
+      "country_slug": "germany",
+      "country_code": "DE",
+      "lat": 52.52,
+      "lon": 13.405,
+      "radius": 0.22
+    },
+    {
+      "slug": "paris",
+      "name": "Paris",
+      "state": "Île-de-France",
+      "country": "France",
+      "country_slug": "france",
+      "country_code": "FR",
+      "lat": 48.8566,
+      "lon": 2.3522,
+      "radius": 0.18
+    },
+    {
+      "slug": "toronto",
+      "name": "Toronto",
+      "state": "Ontario",
+      "country": "Canada",
+      "country_slug": "canada",
+      "country_code": "CA",
+      "lat": 43.6532,
+      "lon": -79.3832,
+      "radius": 0.22
+    },
+    {
+      "slug": "new-york",
+      "name": "New York",
+      "state": "New York",
+      "country": "United States",
+      "country_slug": "united-states",
+      "country_code": "US",
+      "lat": 40.7128,
+      "lon": -74.006,
+      "radius": 0.2
+    },
+    {
+      "slug": "singapore",
+      "name": "Singapore",
+      "state": "Singapore",
+      "country": "Singapore",
+      "country_slug": "singapore",
+      "country_code": "SG",
+      "lat": 1.3521,
+      "lon": 103.8198,
       "radius": 0.16
+    },
+    {
+      "slug": "sydney",
+      "name": "Sydney",
+      "state": "New South Wales",
+      "country": "Australia",
+      "country_slug": "australia",
+      "country_code": "AU",
+      "lat": -33.8688,
+      "lon": 151.2093,
+      "radius": 0.23
+    },
+    {
+      "slug": "dubai",
+      "name": "Dubai",
+      "state": "Dubai",
+      "country": "United Arab Emirates",
+      "country_slug": "united-arab-emirates",
+      "country_code": "AE",
+      "lat": 25.2048,
+      "lon": 55.2708,
+      "radius": 0.22
     }
   ]
 }

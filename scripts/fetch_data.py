@@ -58,18 +58,18 @@ KEEP_EXACT = {
 def load_targets() -> list[dict]:
     payload = json.loads(TARGETS_FILE.read_text(encoding="utf-8"))
     cities = payload.get("cities") or []
-    if len(cities) != 43:
-        raise RuntimeError(f"Expected 43 city targets, found {len(cities)}")
+    if len(cities) < 43:
+        raise RuntimeError(f"Expected at least 43 city targets, found {len(cities)}")
     seen = set()
     for city in cities:
-        required = ("slug", "name", "state", "lat", "lon", "radius")
+        required = ("slug", "name", "state", "country", "country_slug", "country_code", "lat", "lon", "radius")
         if any(k not in city for k in required):
             raise RuntimeError(f"Incomplete city target: {city}")
         if city["slug"] in seen:
             raise RuntimeError(f"Duplicate city slug: {city['slug']}")
         seen.add(city["slug"])
-        if not (6 <= float(city["lat"]) <= 38 and 68 <= float(city["lon"]) <= 98):
-            raise RuntimeError(f"Out-of-India city centre: {city['slug']}")
+        if not (-85 <= float(city["lat"]) <= 85 and -180 <= float(city["lon"]) <= 180):
+            raise RuntimeError(f"Invalid global city centre: {city['slug']}")
         if not (0.10 <= float(city["radius"]) <= 0.45):
             raise RuntimeError(f"Unexpected radius for {city['slug']}")
     return cities
@@ -152,7 +152,7 @@ def fetch_chunk(cities: list[dict], chunk_no: int) -> list[dict]:
 
 def distance(lat: float, lon: float, city: dict) -> float:
     # Equirectangular approximation is sufficient for choosing a city search tile.
-    return math.hypot(lat - float(city["lat"]), (lon - float(city["lon"])) * 0.78)
+    return math.hypot(lat - float(city["lat"]), (lon - float(city["lon"])) * max(0.12, math.cos(math.radians(float(city["lat"])))))
 
 def locate_city(lat: float, lon: float, cities: list[dict]) -> dict | None:
     candidates = []
@@ -231,7 +231,7 @@ def main() -> None:
         if coords is None:
             continue
         lat, lon = coords
-        if not (6 <= lat <= 38 and 68 <= lon <= 98):
+        if not (-85 <= lat <= 85 and -180 <= lon <= 180):
             continue
         city = locate_city(lat, lon, cities)
         if city is None:
@@ -326,6 +326,9 @@ def main() -> None:
         manifest_cities[slug] = {
             "name": city["name"],
             "state": city["state"],
+            "country": city["country"],
+            "country_slug": city["country_slug"],
+            "country_code": city["country_code"],
             "lat": city["lat"],
             "lon": city["lon"],
             "radius": city["radius"],
@@ -352,6 +355,8 @@ def main() -> None:
         "source": "OpenStreetMap",
         "license": "ODbL-1.0",
         "target_city_count": len(cities),
+        "country_count": len({city["country_slug"] for city in cities}),
+        "countries": sorted({city["country"] for city in cities}),
         "city_count_with_points": sum(1 for v in manifest_cities.values() if v["n"] > 0),
         "total_features": total,
         "data_note": "Directory snapshot, not live charger availability. Missing tags mean unknown, not no.",

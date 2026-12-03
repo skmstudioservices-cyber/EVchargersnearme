@@ -8,7 +8,7 @@ const TARGETS=JSON.parse(await readFile(path.join(ROOT,"data/city-targets.json")
 const MANIFEST=JSON.parse(await readFile(path.join(ROOT,"data/manifest.json"),"utf8").catch(function(){return '{"cities":{},"total_features":0}';}));
 const CITIES=MANIFEST.cities||{};
 const NATIONAL=JSON.parse(await readFile(path.join(ROOT,"data/national-stats.json"),"utf8"));
-if(!Array.isArray(TARGETS)||TARGETS.length!==43)throw new Error("Expected exactly 43 city targets.");
+if(!Array.isArray(TARGETS)||TARGETS.length<43)throw new Error("Expected at least 43 city targets.");
 
 await rm(PUBLIC,{recursive:true,force:true});
 await mkdir(PUBLIC,{recursive:true});
@@ -206,11 +206,14 @@ for(const city of TARGETS){
  }
 }
 const combinedFeatures=[];
+const indiaFeatures=[];
 for(const city of TARGETS){
  const file=path.join(publicData,city.slug+".json");
  const collection=JSON.parse(await readFile(file,"utf8"));
  for(const feature of collection.features){
-  combinedFeatures.push({...feature,properties:{...(feature.properties||{}),_city:city.slug}});
+  const enriched={...feature,properties:{...(feature.properties||{}),_city:city.slug,_country:city.country||"India",_country_code:city.country_code||"IN"}};
+  combinedFeatures.push(enriched);
+  if((city.country_code||"IN")==="IN")indiaFeatures.push(enriched);
  }
 }
 const combinedGeoJSON={
@@ -224,9 +227,11 @@ const combinedGeoJSON={
  license:"ODbL-1.0",
  target_city_count:TARGETS.length,
  city_count_with_points:new Set(combinedFeatures.map(feature=>feature.properties._city)).size,
- features:combinedFeatures
+ features:indiaFeatures
 };
 await writeFile(path.join(publicData,"india-ev-chargers.geojson"),JSON.stringify(combinedGeoJSON),"utf8");
+const globalGeoJSON={...combinedGeoJSON,name:"Global EV charging locations",target_country_count:new Set(TARGETS.map(city=>city.country_slug||"india")).size,city_count_with_points:new Set(combinedFeatures.map(feature=>feature.properties._city)).size,features:combinedFeatures};
+await writeFile(path.join(publicData,"global-ev-chargers.geojson"),JSON.stringify(globalGeoJSON),"utf8");
 
 function esc(s){
  return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});
@@ -234,13 +239,13 @@ function esc(s){
 function quote(s){return JSON.stringify(s).replace(/</g,"\\u003c");}
 const cityRows=TARGETS.map(function(city){
  const m=CITIES[city.slug]||{};
- return {slug:city.slug,name:city.name,state:city.state,lat:city.lat,lon:city.lon,count:Number(m.n||0),osm_count:Number(m.osm_n||m.n||0),community_count:Number(m.approved_community_reports||0),stats:m.stats||{},refresh_status:m.refresh_status||"unknown",last_successful_refresh:m.last_successful_refresh||MANIFEST.generated||null};
+ return {slug:city.slug,name:city.name,state:city.state,country:city.country||"India",country_slug:city.country_slug||"india",country_code:city.country_code||"IN",lat:city.lat,lon:city.lon,count:Number(m.n||0),osm_count:Number(m.osm_n||m.n||0),community_count:Number(m.approved_community_reports||0),stats:m.stats||{},refresh_status:m.refresh_status||"unknown",last_successful_refresh:m.last_successful_refresh||MANIFEST.generated||null};
 });
 const populatedCityCount=cityRows.filter(function(c){return c.count>0;}).length;
 const indexableCityRows=cityRows.filter(function(c){return c.count>=5;});
 const totalOsmFeatures=cityRows.reduce(function(sum,c){return sum+c.osm_count;},0);
 const cityMap={};
-cityRows.forEach(function(c){cityMap[c.slug]={name:c.name,state:c.state,lat:c.lat,lon:c.lon,count:c.count};});
+cityRows.forEach(function(c){cityMap[c.slug]={name:c.name,state:c.state,country:c.country,country_slug:c.country_slug,country_code:c.country_code,lat:c.lat,lon:c.lon,count:c.count};});
 const filters=[
  {k:"power60",l:"60 kW+ tagged",t:"Number(String(p.maxpower||p.max_power||p['output:power']||p['charging_station:output']||'').replace(/[^0-9.]/g,'')) >= 60"},
  {k:"power120",l:"120 kW+ tagged",t:"Number(String(p.maxpower||p.max_power||p['output:power']||p['charging_station:output']||'').replace(/[^0-9.]/g,'')) >= 120"}
@@ -319,9 +324,9 @@ home=home.replace(/<p>Every mapped charger on one map[^<]*<\/p>/,'<p>Search mapp
 home=home.replace('Live maps and area-wise guides for 15 Indian cities:','Browse '+TARGETS.length+' target city areas; '+populatedCityCount+' currently contain mapped charging points.');
 const cityLinks=cityRows.map(function(c){
  const suffix=c.count?" — "+c.count.toLocaleString("en-IN")+" mapped":" — coverage pending";
- return '<a href="/'+c.slug+'/">'+esc(c.name)+suffix+'</a>';
+ return '<a href="/'+c.slug+'/"><b>'+esc(c.name)+'</b><span>'+suffix+'</span><small>'+esc(c.country)+'</small></a>';
 }).join("");
-const cityBlock='<label class="ev-city-search">Find a city map<input type="search" id="city-directory-search" placeholder="Search city or state" aria-label="Search EV charging city maps"></label><div class="cities ev-cities" data-city-directory>'+cityLinks+'</div>';
+const cityBlock='<label class="ev-city-search">Find a city map<input type="search" id="city-directory-search" placeholder="Search city, state or country" aria-label="Search EV charging city maps by city, state or country"></label><div class="cities ev-cities" data-city-directory>'+cityLinks+'</div>';
 home=home.replace(/<div class="cities">[\s\S]*?<\/div>/,cityBlock);
 const aboutText='<p>The directory targets '+TARGETS.length+' city areas; the current OpenStreetMap snapshot contains mapped points in '+populatedCityCount+' of them. Map points are a community-maintained snapshot, not a live charger-health feed. Connector, power, hours and fee details appear only when present in source tags. Missing fields mean “not recorded”, not “not available”. Report a correction or missing charger using the map button; public submissions remain pending until reviewed.</p>';
 home=home.replace(/<div id="block-about-this-data"[\s\S]*?<\/div>\s*<!-- \/BLOCK:CARD-about-this-data -->/,'<div id="block-about-this-data" class="card"><h2 id="block-about-this-data-h2">📊 About this data</h2>'+aboutText+'</div>\n<!-- /BLOCK:CARD-about-this-data -->');
@@ -360,10 +365,10 @@ for(const city of TARGETS){
    else html=html.replace(/<head>/i,'<head>\n<meta name="robots" content="noindex,follow">');
   }
   const cityPageUrl="https://evchargersnearme.pages.dev/"+city.slug+"/";
-  const cityPageTitle="EV Charging Stations in "+city.name+" — Map, Connectors & Directions";
-  const cityPageDescription="Explore "+features.length.toLocaleString("en-IN")+" mapped EV charging points in "+city.name+", "+city.state+". Check recorded connector and power details, and confirm current status with the operator.";
+  const cityPageTitle="EV Charging Stations in "+city.name+", "+(city.country||"India")+" — Map & Directions";
+  const cityPageDescription="Explore "+features.length.toLocaleString("en-IN")+" mapped EV charging points in "+city.name+", "+(city.country||"India")+". Check recorded connector and power details, and confirm current status with the operator.";
   if(!html.includes('"@type":"BreadcrumbList"')){
-   const pageSchema={"@context":"https://schema.org","@type":"WebPage","name":cityPageTitle,"description":cityPageDescription,"url":cityPageUrl,"inLanguage":"en-IN","isPartOf":{"@type":"WebSite","name":"EV Chargers Near Me","url":"https://evchargersnearme.pages.dev/"}};
+   const pageSchema={"@context":"https://schema.org","@type":"WebPage","name":cityPageTitle,"description":cityPageDescription,"url":cityPageUrl,"inLanguage":city.country_code==="GB"?"en-GB":city.country_code==="US"?"en-US":city.country_code==="AU"?"en-AU":city.country_code==="CA"?"en-CA":city.country_code==="IN"?"en-IN":"en","isPartOf":{"@type":"WebSite","name":"EV Chargers Near Me","url":"https://evchargersnearme.pages.dev/"}};
    const breadcrumbSchema={"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://evchargersnearme.pages.dev/"},{"@type":"ListItem","position":2,"name":city.name+" EV charging stations","item":cityPageUrl}]};
    const schemas=[pageSchema,breadcrumbSchema].map(function(v){return '<script type="application/ld+json">'+JSON.stringify(v).replace(/</g,"\\u003c")+'</script>';}).join("\n");
    html=html.replace(/<\/head>/i,schemas+"\n</head>");
