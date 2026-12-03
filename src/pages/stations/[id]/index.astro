@@ -1,11 +1,10 @@
 ---
-import "../../../styles/tailwind.css";
+import BaseLayout from "../../../layouts/BaseLayout.astro";
 import HomeHeader from "../../../components/home/HomeHeader.astro";
 import HomeFooter from "../../../components/home/HomeFooter.astro";
+import Breadcrumbs from "../../../components/Breadcrumbs.astro";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
-
-const root = process.cwd();
 
 export async function getStaticPaths() {
   const payload = JSON.parse(await readFile(path.join(process.cwd(), "data/stations.json"), "utf8"));
@@ -24,6 +23,7 @@ const operator = station.operator || station.brand || "";
 const lat = Number(station.lat);
 const lng = Number(station.lng);
 const hasCoordinates = Number.isFinite(lat) && Number.isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180;
+const routeHref = hasCoordinates ? "/?to=" + lat + "," + lng + "#map" : "/#map";
 const meaningfulFields = ["operator", "connectors", "power_kw", "address", "access", "hours", "amenities", "price"]
   .filter((key) => String(station[key] || "").trim()).length;
 const noindex = meaningfulFields < 2;
@@ -60,49 +60,34 @@ const breadcrumbSchema = {
     {"@type": "ListItem", "position": 3, "name": stationName, "item": canonical}
   ]
 };
-const json = (value) => JSON.stringify(value).replace(/</g, "\\u003c");
-const directions = hasCoordinates ? "https://www.google.com/maps/dir/?api=1&destination=" + lat + "," + lng : "";
 ---
-<!doctype html>
-<html lang="en-IN">
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>{title} | EV Chargers Near Me</title>
-  <meta name="description" content={description} />
-  <meta name="robots" content={noindex ? "noindex,follow" : "index,follow"} />
-  <link rel="canonical" href={canonical} />
-  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-  <link rel="stylesheet" href="/theme.css" />
-  <meta property="og:type" content="website" />
-  <meta property="og:title" content={title} />
-  <meta property="og:description" content={description} />
-  <meta property="og:url" content={canonical} />
-  <meta name="twitter:card" content="summary" />
-  <script type="application/ld+json" set:html={json(placeSchema)}></script>
-  <script type="application/ld+json" set:html={json(breadcrumbSchema)}></script>
-</head>
-<body class="map-page home-page station-page">
+<BaseLayout title={title + " | EV Chargers Near Me"} description={description} canonical={canonical} jsonld={[placeSchema,breadcrumbSchema]} noindex={noindex} bodyClass="map-page home-page station-page">
   <HomeHeader mapHref="/#map" />
   <main class="wrap station-main">
-    <nav aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/stations/">Charging stations</a> / <span>{stationName}</span></nav>
+    <Breadcrumbs items={[{label:"Home",href:"/"},{label:"Charging stations",href:"/stations/"},{label:stationName}]} />
     <article class="card home-section station-detail-card" data-reveal>
       <p class="ev-data-note">{city}{state ? " · " + state : ""} · OpenStreetMap record</p>
       <h1>{stationName}</h1>
       {operator && <p><strong>Operator / brand:</strong> {operator}</p>}
       <p>{description}</p>
       <h2>Recorded station details</h2>
-      {details.length > 0 ? <dl>{details.map(([label, value]) => <div style="display:grid;grid-template-columns:minmax(130px, .7fr) 1.3fr;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)"><dt><strong>{label}</strong></dt><dd style="margin:0">{value}</dd></div>)}</dl> : <p>Additional connector, power, access and pricing details are not present in this snapshot. They have not been inferred.</p>}
+      {details.length > 0
+        ? <dl>{details.map(([label, value])=><div class="station-detail-row"><dt><strong>{label}</strong></dt><dd>{value}</dd></div>)}</dl>
+        : <p>Additional connector, power, access and pricing details are not present in this snapshot. They have not been inferred.</p>}
       {hasCoordinates && <p><strong>Map coordinates:</strong> {lat.toFixed(6)}, {lng.toFixed(6)}</p>}
       <div class="map-callout__links">
-        {directions && <a class="btnp" href={directions} target="_blank" rel="noopener noreferrer">Get directions</a>}
-        <a class="btns" href={"/" + (station.city || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") + "/"}>Open city map</a>
+        {hasCoordinates && <a class="btnp" href={routeHref}>Plan route on this map ↗</a>}
+        <a class="btns" href={"/" + String(station.city || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") + "/"}>Open city map</a>
         <a class="btns" href="/stations/">Browse all mapped stations</a>
       </div>
       <p class="ev-data-note">Source: OpenStreetMap contributors (ODbL). Snapshot date: {generated}. This listing is not live charger-health or availability information. Confirm connector compatibility, access, opening hours and current price with the operator before travelling.</p>
     </article>
   </main>
   <HomeFooter />
-  <script is:inline src="/js/motion.js" defer></script>
-</body>
-</html>
+</BaseLayout>
+
+<style>
+.station-detail-row{display:grid;grid-template-columns:minmax(130px,.7fr) 1.3fr;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}
+.station-detail-row dd{margin:0;color:var(--text2)}
+@media(max-width:560px){.station-detail-row{grid-template-columns:1fr;gap:2px}}
+</style>
