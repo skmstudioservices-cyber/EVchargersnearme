@@ -93,6 +93,12 @@ jobs:
               return {
                 title: document.title,
                 h1: document.querySelector('h1')?.textContent?.trim() || '',
+                heroImage: (() => {
+                  const img = document.querySelector('.hero-visual img');
+                  return { present: !!img, loaded: !!img && img.complete && img.naturalWidth > 0, alt: img?.getAttribute('alt')?.trim() || '' };
+                })(),
+                mapHeading: document.querySelector('.map-intro h2')?.textContent?.trim() || '',
+                navLinks: [...document.querySelectorAll('.home-nav a')].map(a => a.textContent.trim()),
                 overflow: Math.max(0, document.documentElement.scrollWidth - document.documentElement.clientWidth),
                 mapWidth: rect ? Math.round(rect.width) : 0,
                 mapHeight: rect ? Math.round(rect.height) : 0,
@@ -118,6 +124,9 @@ jobs:
 
             const problems = [];
             if (!metrics.h1) problems.push('missing homepage heading');
+            if (!metrics.heroImage.present || !metrics.heroImage.loaded || !metrics.heroImage.alt) problems.push('hero image missing, not loaded or missing alt text');
+            if (!metrics.mapHeading) problems.push('map section heading missing');
+            if (!metrics.navLinks.some(link => /map/i.test(link)) || !metrics.navLinks.some(link => /city/i.test(link))) problems.push('primary navigation is incomplete');
             if (metrics.overflow > 2) problems.push('horizontal overflow ' + metrics.overflow + 'px');
             if (metrics.mapWidth < vp.width * 0.75) problems.push('map width too small: ' + metrics.mapWidth);
             if (metrics.mapHeight < 250) problems.push('map height too small: ' + metrics.mapHeight);
