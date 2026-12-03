@@ -1,0 +1,44 @@
+---
+import InfoPageLayout from "../../components/InfoPageLayout.astro";
+import InfoCard from "../../components/InfoCard.astro";
+import DigipinTool from "../../components/DigipinTool.astro";
+const title="DIGIPIN — What It Is and How to Use It for EV Charger Directions";
+const description="Understand India's DIGIPIN digital address code, convert coordinates to a DIGIPIN, decode a code to its cell-centre coordinates and open the result on the EV Chargers Near Me map.";
+const canonical="https://evchargersnearme.pages.dev/digipin/";
+const faq=[
+ {"@type":"Question","name":"What is DIGIPIN?","acceptedAnswer":{"@type":"Answer","text":"DIGIPIN is a 10-character alphanumeric digital address code for locations in India."}},
+ {"@type":"Question","name":"Is DIGIPIN the same as a postal PIN code?","acceptedAnswer":{"@type":"Answer","text":"No. A postal PIN code identifies a postal delivery area; DIGIPIN is a finer grid-based location code."}},
+ {"@type":"Question","name":"Can I use DIGIPIN for EV charger directions?","acceptedAnswer":{"@type":"Answer","text":"Decode a DIGIPIN to its cell-centre coordinates, open the location on the EV Chargers Near Me map and select a mapped charger as your destination."}}
+];
+const schemas=[{"@context":"https://schema.org","@type":"WebPage","name":title,"description":description,"url":canonical},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":faq}];
+---
+<InfoPageLayout title={title} description={description} canonical={canonical} heading="DIGIPIN — the 4-metre address code for finding an EV charger" updated="India location tool · no device location required" jsonld={schemas}>
+  <DigipinTool title="Convert coordinates and DIGIPIN codes" />
+  <InfoCard title="🧭 What DIGIPIN does">
+    <p>DIGIPIN is a 10-character alphanumeric code used to identify a small grid cell in India. It can make a location easier to read aloud or share than a long latitude/longitude pair. The converter returns the centre of the encoded cell; it is not a survey of a specific charger bay or entrance.</p>
+    <p>The code is different from the six-digit postal PIN code. A postal PIN code identifies a delivery area, while DIGIPIN is intended for finer location addressing.</p>
+  </InfoCard>
+  <InfoCard title="⚡ Use DIGIPIN with an EV charger map">
+    <ol>
+      <li>Open a charging location on the map and inspect the recorded station details.</li>
+      <li>Use the coordinates or DIGIPIN shown for a location where available.</li>
+      <li>Paste a DIGIPIN into the converter above to decode its cell-centre coordinates.</li>
+      <li>Open the decoded location on the EV Chargers Near Me map. Choose a charger pin and plan a route on this site.</li>
+    </ol>
+    <p>Charger compatibility, site access and live availability still need to be confirmed with the operator.</p>
+    <a class="btnp" href="/#map">Open the EV charging map</a>
+  </InfoCard>
+  <InfoCard title="DIGIPIN, postal PIN and coordinates">
+    <ul>
+      <li><strong>DIGIPIN:</strong> a compact alphanumeric grid reference for a precise location in India.</li>
+      <li><strong>Postal PIN code:</strong> a code used by India Post to identify postal delivery areas.</li>
+      <li><strong>Latitude and longitude:</strong> numeric coordinates understood by map software and GPS receivers.</li>
+    </ul>
+    <p>A decoded DIGIPIN is a useful location reference, but always verify the real entrance and charger position before travelling.</p>
+  </InfoCard>
+  <InfoCard title="Common DIGIPIN questions">
+    <details><summary>Is DIGIPIN the same as a postal PIN code?</summary><p>No. They serve different purposes: the postal PIN identifies a delivery area, while DIGIPIN identifies a much smaller grid cell.</p></details>
+    <details><summary>Does this tool request my current location?</summary><p>No. You enter coordinates or a DIGIPIN manually. The tool does not request browser geolocation.</p></details>
+    <details><summary>Does a decoded point guarantee a charger entrance?</summary><p>No. It represents the centre of the encoded grid cell. Check the real site entrance and station pin before travelling.</p></details>
+  </InfoCard>
+</InfoPageLayout>
