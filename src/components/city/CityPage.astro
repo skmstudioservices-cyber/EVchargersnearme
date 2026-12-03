@@ -1,6 +1,7 @@
 ---
 import { readFile } from "node:fs/promises";
 import HomeHeader from "../home/HomeHeader.astro";
+import HomeFooter from "../home/HomeFooter.astro";
 import path from "node:path";
 
 const root = process.cwd();
@@ -107,16 +108,16 @@ const json = (v) => JSON.stringify(v).replace(/</g,"\\u003c");
     <div class="search"><input id="q" placeholder={"Search chargers in " + city.name + " by name, area or operator"} aria-label="Search chargers" /><button id="locbtn">📍 Near me</button></div>
     <div class="chips" id="chips"></div>
   </div></div>
-  <div class="wrap">
+  <div class="wrap map-section">
     <div class="mapbar"><span id="count">Loading mapped charging points…</span><span id="routeinfo"></span><span id="filters"></span><button class="fbtn" id="addbtn">➕ Add a missing spot</button></div>
     <div id="addhint">Choose the exact location on the map to submit a charger suggestion. Public submissions remain pending until reviewed.</div>
     <div id="map" role="application" aria-label={"Interactive EV charging station map for " + city.name}></div>
     <div class="legend">Map data © OpenStreetMap contributors (ODbL) · Pins are directory records, not real-time charger status.</div>
     <div id="toast" role="status" aria-live="polite"></div>
   </div>
-  <main class="wrap" style="padding:24px 0">
-    <nav class="ev-city-toc card" aria-label="On this page"><b>On this page</b><a href="#map">Charging map</a><a href="#city-data">Coverage snapshot</a><a href="#city-questions">Common questions</a><a href="#nearby-cities">Nearby cities</a></nav>
-    <section class="card ev-city-data" id="city-data">
+  <main class="wrap city-page-content">
+    <nav class="ev-city-toc card home-section" data-reveal aria-label="On this page"><b>On this page</b><a href="#map">Charging map</a><a href="#city-data">Coverage snapshot</a><a href="#city-questions">Common questions</a><a href="#nearby-cities">Nearby cities</a></nav>
+    <section class="card home-section ev-city-data" id="city-data" data-reveal>
       <h2>{city.name} EV charging map coverage</h2>
       <p>The current OpenStreetMap snapshot contains <strong>{count.toLocaleString("en-IN")} mapped charging-station points</strong> in this target area. The map may not include every public charging location; it is not an official or complete inventory.</p>
       <div class="ev-city-stats">
@@ -139,18 +140,18 @@ const json = (v) => JSON.stringify(v).replace(/</g,"\\u003c");
       </ol>
       <p class="ev-data-note">Source: OpenStreetMap contributors, ODbL. Snapshot date: {manifest.generated || "not recorded"}. A blank field means it has not been recorded in the dataset, not that the charger lacks that feature.</p>
     </section>
-    <section class="card" id="city-questions">
+    <section class="card home-section" id="city-questions" data-reveal>
       <h2>Common questions about EV charging in {city.name}</h2>
       {faq.map((f)=><details><summary>{f.q}</summary><p>{f.a}</p></details>)}
     </section>
-    <section class="card" id="nearby-cities">
+    <section class="card home-section" id="nearby-cities" data-reveal>
       <h2>Nearby city coverage</h2>
       <p>Explore other city maps in {country}. Counts are drawn from the current OpenStreetMap snapshot.</p>
       <div class="ev-cities">{nearby.map((c)=><a href={"/"+c.slug+"/"}>{c.name} — {c.count.toLocaleString("en-IN")} mapped</a>)}</div>
       <p><a href={"/countries/" + countrySlug + "/"}>Explore EV charging stations across {country}</a> · <a href="/countries/">Browse country maps</a> · <a href="/guides/60kw-ev-charger-near-me/">60 kW EV charger guide</a> · <a href="/guides/ac-charging-station-near-me/">AC charging guide</a></p>
     </section>
   </main>
-  <footer class="wrap" style="padding:20px 0">EV Chargers Near Me · Map data © OpenStreetMap contributors · <a href="/privacy/">Privacy</a> · <a href="/about/">About</a></footer>
+  <HomeFooter />
   <script is:inline src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="anonymous"></script>
   <script is:inline set:html={"window.CFG="+json(config)+";"}></script>
   <script is:inline src="/city-config.js"></script>
