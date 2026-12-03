@@ -97,8 +97,10 @@ jobs:
             const metrics = await page.evaluate(() => {
               const map = document.querySelector('#map');
               const rect = map?.getBoundingClientRect();
+              const workspaceRect = document.querySelector('#map-workspace')?.getBoundingClientRect();
               const count = document.querySelector('#count');
               return {
+                workspaceWidth: workspaceRect ? Math.round(workspaceRect.width) : 0,
                 title: document.title,
                 h1: document.querySelector('h1')?.textContent?.trim() || '',
                 heroImage: (() => {
@@ -144,7 +146,9 @@ jobs:
             if (!metrics.navLinks.some(link => /map/i.test(link)) || !metrics.navLinks.some(link => /city/i.test(link))) problems.push('primary navigation is incomplete');
             if (!/city|locality|coordinates/i.test(metrics.searchPlaceholder) || /pincode|DIGIPIN/i.test(metrics.searchPlaceholder)) problems.push('runtime search placeholder is not location-neutral: ' + metrics.searchPlaceholder);
             if (metrics.overflow > 2) problems.push('horizontal overflow ' + metrics.overflow + 'px');
-            if (metrics.mapWidth < vp.width * 0.75) problems.push('map width too small: ' + metrics.mapWidth);
+            if (metrics.workspaceWidth < vp.width * 0.75) problems.push('map workspace width too small: ' + metrics.workspaceWidth);
+            if (vp.width > 900 && metrics.mapWidth < vp.width * 0.55) problems.push('desktop map column too small beside results panel: ' + metrics.mapWidth);
+            if (vp.width <= 900 && metrics.mapWidth < vp.width * 0.75) problems.push('stacked map width too small: ' + metrics.mapWidth);
             if (metrics.mapHeight < 250) problems.push('map height too small: ' + metrics.mapHeight);
             if (!metrics.mapReady) problems.push('Leaflet map did not initialise');
             if (/^0 in view/.test(metrics.countText)) problems.push('initial map viewport does not show populated pilot locations');
