@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 const { startCity = null } = Astro.props;
 const targets = JSON.parse(await readFile(path.join(process.cwd(), "data/city-targets.json"), "utf8")).cities;
+const routingEndpoint = import.meta.env.PUBLIC_EV_ROUTING_ENDPOINT || "";
 const cities = Object.fromEntries(targets.map((city) => [city.slug, {
   name: city.name,
   state: city.state,
@@ -15,6 +16,7 @@ const cities = Object.fromEntries(targets.map((city) => [city.slug, {
 const bootstrap = "window.CFG=" + JSON.stringify({
   cities,
   startCity,
+  routingEndpoint,
   filters: [
     {k:"ccs",l:"CCS2 (DC fast)",t:"!!p['socket:type2_combo']"},
     {k:"t2",l:"Type 2 (AC)",t:"!!p['socket:type2']"},

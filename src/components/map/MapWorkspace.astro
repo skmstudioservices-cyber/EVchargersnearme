@@ -13,13 +13,23 @@
 
   <div class="map-main-panel">
     <div class="mapbar" id="block-mapbar">
+      <span id="count" class="map-data-count" aria-live="polite">Loading mapped locations…</span>
       <span id="routeinfo" aria-live="polite"></span>
       <span id="filters" aria-label="Filter charging locations"></span>
       <button class="fbtn map-add-button" id="addbtn" type="button">＋ Add a missing spot</button>
     </div>
     <div id="addhint" aria-live="polite">Choose the exact location on the map to submit a charger suggestion. Reports remain pending until reviewed.</div>
     <div id="map" role="region" aria-label="Interactive EV charging station map"></div>
-    <div class="legend" id="block-legend">Map tiles © OpenStreetMap contributors. Place search is performed only when you submit a search. Route and search providers are identified in the map controls.</div>
+    <div class="legend" id="block-legend">Map tiles © OpenStreetMap contributors. Place searches are sent only when submitted. Routes are calculated in this site using the configured routing provider.</div>
     <div id="toast" role="status" aria-live="polite"></div>
+    <section class="route-details-panel" id="route-details-panel" hidden aria-label="Route instructions">
+      <div class="route-details-header">
+        <div><p class="route-details-kicker">YOUR ROUTE</p><strong id="route-summary">Route summary</strong></div>
+        <button type="button" class="route-details-clear" id="route-clear">Clear route</button>
+      </div>
+      <div id="route-alternatives" class="route-alternatives" aria-label="Route alternatives"></div>
+      <ol id="route-instructions" class="route-instructions" aria-label="Turn-by-turn directions"></ol>
+      <p class="route-details-note">Directions and estimated times are route-provider estimates. Follow road signs and local rules; location tracking remains active only while live navigation is on.</p>
+    </section>
   </div>
 </div>

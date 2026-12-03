@@ -238,3 +238,46 @@ html[data-theme="dark"] #routeinfo,html[data-theme="auto"] #routeinfo{color:#B8F
   .home-page .map-main-panel #filters{flex-wrap:nowrap;overflow:auto;max-width:100%;padding-bottom:3px}
   .home-page .map-main-panel .fbtn{flex:0 0 auto}
 }
+
+
+/* Route drawer — paths and instructions remain inside the site map. */
+.home-page .map-data-count{color:var(--text);font-size:.76rem;font-weight:850;white-space:nowrap;font-variant-numeric:tabular-nums}
+.home-page .route-provider-note{color:var(--muted);font-size:.69rem;font-weight:650}
+.home-page .route-details-panel{
+  margin-top:12px;padding:16px;border:1px solid var(--line);border-radius:17px;
+  background:var(--surface);box-shadow:var(--shadow);animation:route-panel-in .24s var(--ease-brand) both
+}
+@keyframes route-panel-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.home-page .route-details-header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.home-page .route-details-kicker{margin:0 0 4px;color:var(--ac);font-size:.66rem;font-weight:900;letter-spacing:.13em}
+.home-page .route-details-header strong{display:block;color:var(--text);font-size:1rem;font-weight:850}
+.home-page .route-details-clear{
+  min-height:38px;padding:7px 11px;border:1px solid var(--line);border-radius:10px;
+  background:var(--surface2);color:var(--text2);font-size:.75rem;font-weight:800;cursor:pointer
+}
+.home-page .route-details-clear:hover{border-color:var(--ac);color:var(--text)}
+.home-page .route-alternatives{display:flex;gap:8px;overflow:auto;padding:12px 0 4px}
+.home-page .route-alternative{
+  flex:0 0 auto;min-height:39px;padding:8px 11px;border:1px solid var(--line);
+  border-radius:11px;background:var(--surface2);color:var(--text2);font-size:.74rem;font-weight:800;cursor:pointer
+}
+.home-page .route-alternative.is-active{border-color:var(--ac);background:var(--acsoft);color:var(--brand-green-dark)}
+html[data-theme="dark"] .home-page .route-alternative.is-active,
+html[data-theme="auto"] .home-page .route-alternative.is-active{color:#A9F4D7}
+.home-page .route-instructions{display:grid;gap:7px;max-height:330px;overflow:auto;margin:10px 0 0;padding:0;list-style:none}
+.home-page .route-step{
+  display:grid;grid-template-columns:31px minmax(0,1fr);align-items:start;gap:10px;
+  padding:10px;border:1px solid transparent;border-radius:12px;background:var(--surface2)
+}
+.home-page .route-step.is-current{border-color:var(--ac);background:var(--acsoft);box-shadow:inset 3px 0 var(--ac)}
+.home-page .route-step-number{
+  display:grid;place-items:center;width:29px;height:29px;border:1px solid var(--line);
+  border-radius:50%;background:var(--surface);color:var(--text2);font-size:.74rem;font-weight:900
+}
+.home-page .route-step.is-current .route-step-number{border-color:var(--ac);background:var(--ac);color:#052E25}
+.home-page .route-step-body{display:grid;gap:3px;min-width:0}
+.home-page .route-step-body strong{color:var(--text);font-size:.82rem;font-weight:800;line-height:1.4}
+.home-page .route-step-body small{color:var(--muted);font-size:.7rem;font-weight:650}
+.home-page .route-details-note{margin:10px 0 0;color:var(--muted);font-size:.7rem;line-height:1.5}
+.home-page .map-results-count{font-variant-numeric:tabular-nums}
+@media(prefers-reduced-motion:reduce){.home-page .route-details-panel{animation:none}}
