@@ -12,6 +12,10 @@ on:
       - "pwa.js"
       - "sw.js"
       - "src/components/home/**"
+      - "src/components/city/**"
+      - "src/components/keyword/**"
+      - "src/layouts/**"
+      - "src/pages/**"
       - "src/styles/**"
 permissions:
   contents: read
@@ -155,6 +159,62 @@ jobs:
             if (problems.length) failures.push(vp.name + ': ' + problems.join(', '));
             await context.close();
           }
+          // Shared site shell, typography and city map smoke checks for every content route family.
+          const innerPages = [
+            '/countries/',
+            '/countries/united-kingdom/',
+            '/guides/',
+            '/guides/ac-charging-station-near-me/',
+            '/for-operators/',
+            '/london/',
+            '/delhi/',
+          ];
+          const innerContext = await browser.newContext({
+            viewport: { width: 1280, height: 900 },
+            locale: 'en-IN',
+            colorScheme: 'light',
+            reducedMotion: 'no-preference',
+          });
+          const innerPage = await innerContext.newPage();
+          for (const route of innerPages) {
+            const innerErrors = [];
+            const onError = error => innerErrors.push(String(error).slice(0, 160));
+            innerPage.on('pageerror', onError);
+            await innerPage.goto(BASE + route + '?inner=' + RUN, {
+              waitUntil: 'domcontentloaded',
+              timeout: 60000,
+            });
+            await innerPage.locator('h1').waitFor({ state: 'visible', timeout: 30000 });
+            if (route === '/delhi/' || route === '/london/') {
+              await innerPage.locator('#map').waitFor({ state: 'visible', timeout: 30000 });
+              await innerPage.waitForTimeout(1800);
+            }
+            const innerMetrics = await innerPage.evaluate(() => {
+              const paragraph = document.querySelector('main p:not(.section-kicker)');
+              const header = document.querySelector('.home-nav');
+              const footer = document.querySelector('.site-footer-home');
+              return {
+                h1: document.querySelector('h1')?.textContent?.trim() || '',
+                header: !!header,
+                footer: !!footer,
+                paragraphSize: paragraph ? parseFloat(getComputedStyle(paragraph).fontSize) : 0,
+                overflow: Math.max(0, document.documentElement.scrollWidth - document.documentElement.clientWidth),
+                mapReady: !document.querySelector('#map') || !!document.querySelector('#map .leaflet-map-pane'),
+              };
+            });
+            const innerProblems = [];
+            if (!innerMetrics.h1) innerProblems.push('missing page heading');
+            if (!innerMetrics.header || !innerMetrics.footer) innerProblems.push('shared header/footer missing');
+            if (innerMetrics.paragraphSize > 0 && innerMetrics.paragraphSize < 16) innerProblems.push('inner page copy is below 16px');
+            if (innerMetrics.overflow > 2) innerProblems.push('inner page horizontal overflow ' + innerMetrics.overflow + 'px');
+            if (!innerMetrics.mapReady) innerProblems.push('city map did not initialise');
+            if (innerErrors.length) innerProblems.push('page errors: ' + innerErrors.slice(0, 2).join(' | '));
+            console.log(JSON.stringify({ route, innerMetrics, innerProblems }));
+            if (innerProblems.length) failures.push(route + ': ' + innerProblems.join(', '));
+            innerPage.off('pageerror', onError);
+          }
+          await innerContext.close();
+
           await browser.close();
           if (failures.length) {
             console.error('RESPONSIVE CHECK FAILED: ' + failures.join(' || '));
