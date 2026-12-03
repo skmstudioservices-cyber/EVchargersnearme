@@ -2,19 +2,10 @@
 const { metrics = [] } = Astro.props;
 const formatValue = (value: number) => Number(value).toLocaleString("en-IN");
 ---
-<section class="card ev-national-context" id="india-charging-context">
-  <h2>India EV charging infrastructure: government-reported figures</h2>
-  <p>These dated national figures provide context. They are not a live count of map pins or working chargers, and a charging-station location is not the same measure as an installed charger unit.</p>
+<section class="card ev-national-context home-section" id="india-charging-context" data-reveal>
+  <div class="section-heading"><span class="section-orbit stats-orbit" aria-hidden="true"><span>↗</span></span><div><p class="section-kicker">INDIA · PUBLIC DATA CONTEXT</p><h2>India EV charging infrastructure</h2><p>Dated, government-reported context for the India pilot. These figures are not a live count of map pins or working chargers.</p></div></div>
   <div class="ev-national-grid">
-    {metrics.map((metric) => (
-      <article class="ev-national-stat">
-        <b>{formatValue(metric.value)}</b>
-        <span>{metric.label}</span>
-        <small>As of {metric.as_of} · {metric.unit}</small>
-        <small>{metric.scope}</small>
-        <a href={metric.source_url} target="_blank" rel="noopener noreferrer">Source: {metric.source}</a>
-      </article>
-    ))}
+    {metrics.map((metric) => <article class="ev-national-stat"><b>{formatValue(metric.value)}</b><span>{metric.label}</span><small>As of {metric.as_of} · {metric.unit}</small><small>{metric.scope}</small><a href={metric.source_url} target="_blank" rel="noopener noreferrer">View source ↗</a></article>)}
   </div>
-  <p class="ev-data-note">Source: Ministry of Heavy Industries / Press Information Bureau. Fast-charger station counts may be a subset of total public charging stations; do not add different measures together.</p>
+  <p class="section-footnote">Source: Ministry of Heavy Industries / Press Information Bureau. A public charging-station location and an installed charger unit are different measures; do not add separate categories together.</p>
 </section>
