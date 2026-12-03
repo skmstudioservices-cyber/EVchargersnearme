@@ -536,7 +536,9 @@ function bindSearch(inp){
 }
 var qEl=document.getElementById(EMBED?"kwq":"q");
 if(qEl)bindSearch(qEl);
-window.MA={clearPin:function(){if(searchMk){map.removeLayer(searchMk);searchMk=null;}}};\nwindow.EVMap=window.EVMap||{};\nwindow.EVMap.focusFeature=function(key){var marker=markerByKey[key];if(!marker)return;var point=marker.getLatLng();map.flyTo(point,Math.max(map.getZoom(),15),{duration:.8});window.setTimeout(function(){marker.openPopup();},450);};
+window.MA={clearPin:function(){if(searchMk){map.removeLayer(searchMk);searchMk=null;}}};
+window.EVMap=window.EVMap||{};
+window.EVMap.focusFeature=function(key){var marker=markerByKey[key];if(!marker)return;var point=marker.getLatLng();map.flyTo(point,Math.max(map.getZoom(),15),{duration:.8});window.setTimeout(function(){marker.openPopup();},450);};
 
 /* ===== BLOCK:JS-ROUTE-COLOUR ===== */
 var ROUTE_COLORS=[["#10B981","Brand green"],["#2563EB","Blue"],["#D97706","Amber"],["#DC2626","Red"],["#7C3AED","Violet"]];
@@ -726,7 +728,8 @@ function startNavAfterConsent(){
   toast("Live navigation on \u2014 follow the line");
   setRouteInfo("\ud83d\udccd locating you\u2026 <span class='cpl' onclick='MA.stopNav()'>\u25a0 stop</span>");
   nav.watch=navigator.geolocation.watchPosition(function(p){
-    var la=p.coords.latitude,lo=p.coords.longitude,acc=p.coords.accuracy;\n    updateRouteProgress(la,lo);
+    var la=p.coords.latitude,lo=p.coords.longitude,acc=p.coords.accuracy;
+    updateRouteProgress(la,lo);
     if(!nav.umk){
       nav.umk=L_.circleMarker([la,lo],{radius:9,color:"#fff",weight:3,fillColor:"#2563eb",fillOpacity:1,zIndexOffset:1000}).addTo(map)
         .bindTooltip("You",{permanent:true,direction:"top",offset:[0,-10]});
@@ -753,8 +756,24 @@ MA.stopNav=function(){
   if(nav.active){nav.active=false;toast("Live navigation off");}
   nav.geom=null;
 };
-function withLocationConsent(reason,callback){if(window.EVConsent&&typeof window.EVConsent.requestLocation==="function")window.EVConsent.requestLocation(reason,callback);else toast("Location controls are unavailable. Please reload the page.");}\nMA.startNav=function(){withLocationConsent("live-navigation",startNavAfterConsent);};
+function withLocationConsent(reason,callback){if(window.EVConsent&&typeof window.EVConsent.requestLocation==="function")window.EVConsent.requestLocation(reason,callback);else toast("Location controls are unavailable. Please reload the page.");}
+MA.startNav=function(){withLocationConsent("live-navigation",startNavAfterConsent);};
 MA.clearRoute=function(){if(nav.active)MA.stopNav();if(routeL){map.removeLayer(routeL);routeL=null;}routeAlternatives=[];nav.steps=[];nav.geom=null;if(routePanel)routePanel.hidden=true;if(routeSteps)routeSteps.textContent="";if(routeAltPanel)routeAltPanel.textContent="";if(routeinfo){routeinfo.textContent="";routeinfo.style.display="none";}};
+var routeClearButton=document.getElementById("route-clear");
+if(routeClearButton)routeClearButton.addEventListener("click",function(){MA.clearRoute();});
+(function(){
+  var target=null;
+  try{target=new URLSearchParams(window.location.search).get("to");}catch(error){}
+  if(!target)return;
+  var match=target.match(/^(-?\\d{1,2}(?:\\.\\d+)?),\\s*(-?\\d{1,3}(?:\\.\\d+)?)$/);
+  if(!match)return;
+  var lat=Number(match[1]),lon=Number(match[2]);
+  if(!Number.isFinite(lat)||!Number.isFinite(lon)||Math.abs(lat)>90||Math.abs(lon)>180)return;
+  dest=[lat,lon];
+  originWrap.style.display="flex";
+  setRouteInfo("Destination selected · enter a starting point or choose My location");
+  try{originWrap.scrollIntoView({behavior:"smooth",block:"nearest"});}catch(error){}
+})();
 function drawLine(a,b){
   if(routeL)map.removeLayer(routeL);
   routeL=L_.polyline([[a,b],[dest[0],dest[1]]],{color:ac,weight:4,dashArray:"8 8"}).addTo(map);
