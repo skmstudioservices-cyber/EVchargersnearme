@@ -590,11 +590,11 @@ function stepText(step){
   var maneuver=step.maneuver||{},type=maneuver.type||"continue",modifier=maneuver.modifier||"";
   var labels={
     depart:"Start",arrive:"Arrive at destination",turn:"Turn "+modifier,
-    "new name":"Continue",continue:"Continue",merge:"Merge "+modifier,
-    "on ramp":"Take the ramp",off ramp:"Take the exit",fork:"Keep "+modifier,
+    "new name":"Continue","continue":"Continue",merge:"Merge "+modifier,
+    "on ramp":"Take the ramp","off ramp":"Take the exit",fork:"Keep "+modifier,
     roundabout:"Enter the roundabout",rotary:"Enter the rotary",
     "roundabout turn":"Take the roundabout exit",notification:"Continue",
-    end of road:"At the end of the road, turn "+modifier,"uturn":"Make a U-turn"
+    "end of road":"At the end of the road, turn "+modifier,"uturn":"Make a U-turn"
   };
   var label=labels[type]||("Continue"+(modifier?" "+modifier:""));
   var road=step.name||step.ref||"";
