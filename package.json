@@ -14,7 +14,7 @@
     "test:site": "node tests/site.test.mjs"
   },
   "dependencies": {
-    "astro": "7.4.13"
+    "astro": "7.4.14"
   },
   "devDependencies": {
     "@tailwindcss/vite": "4.3.5",
