@@ -72,7 +72,7 @@ for(const station of stationData.stations){
  const detailPath=path.join(DIST,"stations",station.id,"index.html");
  if(!await exists(detailPath))throw new Error("Missing station detail page: "+station.id);
  const detailHtml=await readFile(detailPath,"utf8");
- const detailJsonLd=[...detailHtml.matchAll(/<script\\b[^>]*type=["']application\\/ld\\+json["'][^>]*>([\\s\\S]*?)<\\/script>/gi)];
+ const detailJsonLd=[...detailHtml.matchAll(/<script\b[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)];
  if(detailJsonLd.length<2)throw new Error("Station detail page is missing structured data: "+station.id);
  for(const block of detailJsonLd){try{JSON.parse(block[1]);}catch(error){throw new Error("Invalid station detail JSON-LD for "+station.id+": "+error.message);}}
  const meaningfulFields=["operator","connectors","power_kw","address","access","hours","amenities","price"].filter((key)=>String(station[key]||"").trim()).length;
