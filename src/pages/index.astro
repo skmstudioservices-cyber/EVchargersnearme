@@ -19,13 +19,17 @@ const cities = targets.map((city) => ({
   slug: city.slug,
   name: city.name,
   state: city.state,
+  country: city.country || "India",
+  country_slug: city.country_slug || "india",
+  country_code: city.country_code || "IN",
   count: Number(cityCounts[city.slug]?.n || 0),
 }));
 const mappedCityCount = cities.filter((city) => city.count > 0).length;
+const countryCount = new Set(cities.map((city) => city.country_slug)).size;
 const totalMappedPoints = Object.values(cityCounts).reduce((total, city) => total + Number(city?.n || 0), 0);
 const indexableCities = cities.filter((city) => city.count >= 5);
 const title = "EV Charging Stations Near Me | Charger Map";
-const description = "Find EV charging stations by city, area or network. Explore recorded connector and power details on an interactive map. India is the first detailed coverage region.";
+const description = "Find EV charging stations by city, area or network. Explore source-backed charger locations across selected cities in India and international pilot markets, with connector and power details where recorded.";
 const canonical = base + "/";
 const ogImage = "https://images.unsplash.com/photo-1732194044246-9c5f6bc6582c?auto=format&fit=crop&w=1200&h=630&q=84";
 const ogImageAlt = "An electric car connected to a public charging station";
@@ -61,7 +65,7 @@ const collectionSchema = {
   <HomeHeader />
   <HomeHero totalPoints={totalMappedPoints} mappedCityCount={mappedCityCount} targetCityCount={targets.length} />
   <HomeMapPanel />
-  <HomeContent cities={cities} mappedCityCount={mappedCityCount} targetCityCount={targets.length} metrics={national.metrics || []} />
+  <HomeContent cities={cities} mappedCityCount={mappedCityCount} targetCityCount={targets.length} countryCount={countryCount} metrics={national.metrics || []} />
   <HomeFooter />
   <HomeScripts />
 </BaseLayout>

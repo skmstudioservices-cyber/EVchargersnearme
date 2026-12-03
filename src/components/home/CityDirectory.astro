@@ -1,25 +1,49 @@
 ---
-interface City { slug: string; name: string; state: string; count: number; }
-const { cities = [], mappedCityCount = 0, targetCityCount = 0 } = Astro.props as {
+interface City { slug: string; name: string; state: string; country: string; country_slug: string; count: number; }
+const { cities = [], mappedCityCount = 0, targetCityCount = 0, countryCount = 1 } = Astro.props as {
   cities: City[];
   mappedCityCount: number;
   targetCityCount: number;
+  countryCount: number;
 };
+const groups = [...cities.reduce((map, city) => {
+  const country = city.country || "India";
+  if (!map.has(country)) map.set(country, []);
+  map.get(country).push(city);
+  return map;
+}, new Map<string, City[]>())].map(([country, items]) => ({ country, slug: items[0]?.country_slug || "india", cities: items }));
 ---
-<section id="block-city-guides" class="card">
-  <h2 id="block-city-guides-h2">Current India city guides</h2>
-  <p>Browse {targetCityCount} India target city areas; {mappedCityCount} currently contain mapped charging points. These are the first regional guides in a global directory; more countries and cities will be added as source-backed data is verified. Counts reflect the current OpenStreetMap snapshot, not a complete inventory of every public charger.</p>
+<section id="block-city-guides" class="card home-section city-directory-section" data-reveal>
+  <div class="section-heading">
+    <span class="section-orbit" aria-hidden="true"><span>⌖</span></span>
+    <div>
+      <p class="section-kicker">CITY & COUNTRY MAPS</p>
+      <h2 id="block-city-guides-h2">Explore EV charging by city</h2>
+      <p>Browse {targetCityCount} pilot city areas across {countryCount} countries. {mappedCityCount} areas currently have mapped points in the latest snapshot. Counts show mapped records, not a complete live inventory.</p>
+    </div>
+  </div>
   <label class="ev-city-search">
-    Find an EV charging city map
-    <input type="search" id="city-directory-search" placeholder="Search city or state" aria-label="Search EV charging city maps by city or state" />
+    Find an EV charging map
+    <input type="search" id="city-directory-search" placeholder="Search city, region or country" aria-label="Search EV charging maps by city, region or country" />
   </label>
-  <div class="cities ev-cities" data-city-directory>
-    {cities.map((city) => (
-      <a href={"/" + city.slug + "/"}>
-        <b>{city.name}</b>
-        <span>{city.count >= 5 ? city.count.toLocaleString("en-IN") + " mapped points" : city.count > 0 ? city.count.toLocaleString("en-IN") + " mapped · sparse data" : "Coverage pending"}</span>
-        <small>{city.state}</small>
-      </a>
+  <div class="country-groups" data-city-directory>
+    {groups.map((group) => (
+      <section class="city-country-group" aria-label={group.country + " city maps"}>
+        <div class="city-country-heading">
+          <h3>{group.country}</h3>
+          <a href={"/countries/" + group.slug + "/"}>Country coverage <span aria-hidden="true">↗</span></a>
+        </div>
+        <div class="cities ev-cities">
+          {group.cities.map((city) => (
+            <a href={"/" + city.slug + "/"} class="city-directory-card">
+              <span class="city-card-mark" aria-hidden="true">⌖</span>
+              <span class="city-card-copy"><b>{city.name}</b><small>{city.state}</small><span>{city.count >= 5 ? city.count.toLocaleString("en-IN") + " mapped points" : city.count > 0 ? city.count.toLocaleString("en-IN") + " mapped · sparse data" : "Coverage pending"}</span></span>
+              <span class="city-card-arrow" aria-hidden="true">↗</span>
+            </a>
+          ))}
+        </div>
+      </section>
     ))}
   </div>
+  <p class="country-directory-link"><a href="/countries/">View all country charging maps <span aria-hidden="true">→</span></a></p>
 </section>

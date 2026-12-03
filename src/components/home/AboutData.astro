@@ -1,9 +1,19 @@
 ---
-const { mappedCityCount = 0, targetCityCount = 0 } = Astro.props;
+const { mappedCityCount = 0, targetCityCount = 0, countryCount = 1 } = Astro.props;
 ---
-<section id="block-about-this-data" class="card">
-  <h2 id="block-about-this-data-h2">About this EV charging station data</h2>
-  <p>EV Chargers Near Me is being developed as a global EV charging directory. Its current detailed map snapshot is based on community-maintained OpenStreetMap records in selected Indian city areas; international coverage is being added region by region. A map pin is a directory record, not a real-time charger-health or occupancy feed.</p>
-  <p>Connector, operator, power, hours and fee details appear only when present in each source record. Coverage, update frequency and available fields can differ by country and source. Blank fields mean “not recorded”, not “not available”. Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a> under the Open Database License (ODbL).</p>
-  <p>Use the “Add a missing spot” or report action to suggest a correction. Community submissions are reviewed before they can be published as approved records.</p>
+<section id="block-about-this-data" class="card home-section trust-section" data-reveal>
+  <div class="section-heading">
+    <span class="section-orbit trust-orbit" aria-hidden="true"><span>✓</span></span>
+    <div>
+      <p class="section-kicker">TRANSPARENT BY DESIGN</p>
+      <h2 id="block-about-this-data-h2">Know what each map point means</h2>
+      <p>EV Chargers Near Me is a global discovery directory with pilot coverage in {countryCount} countries and {targetCityCount} target city areas. {mappedCityCount} areas currently contain mapped records.</p>
+    </div>
+  </div>
+  <div class="trust-grid">
+    <article><b>Source-backed locations</b><p>Map locations come from OpenStreetMap records. Connector, power, hours and fee information appears only when the source contains it.</p></article>
+    <article><b>Not a live status feed</b><p>A pin does not prove that a charger is working, unoccupied, accessible or open right now. Confirm current status with the operator.</p></article>
+    <article><b>Community reviewed</b><p>Suggestions and corrections enter a review queue. They do not become public map records until approved.</p></article>
+  </div>
+  <p>Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a> under the Open Database License (ODbL). A blank field means “not recorded”, not “not available”.</p>
 </section>

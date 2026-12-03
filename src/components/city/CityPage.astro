@@ -9,6 +9,10 @@ const manifest = JSON.parse(await readFile(path.join(root, "data/manifest.json")
 const metaCities = manifest.cities || {};
 
 const { city } = Astro.props;
+const country = city.country || "India";
+const countrySlug = city.country_slug || "india";
+const countryCode = city.country_code || "IN";
+const htmlLang = countryCode === "IN" ? "en-IN" : countryCode === "GB" ? "en-GB" : countryCode === "US" ? "en-US" : countryCode === "AU" ? "en-AU" : countryCode === "CA" ? "en-CA" : "en";
 const cityData = JSON.parse(await readFile(path.join(root, "data", city.slug + ".json"), "utf8").catch(() => '{"features":[]}'));
 const features = cityData.features || [];
 const count = features.length;
@@ -20,7 +24,7 @@ const connectors = [...new Set(props.flatMap((p) => Object.keys(p).filter((k) =>
 const areas = [...new Set(props.flatMap((p) => [p["addr:suburb"], p["addr:neighbourhood"], p["addr:district"], p["addr:city"]]).filter(Boolean))].sort();
 const samples = props.filter((p) => p.name).slice(0, 8);
 const cityCounts = targets.map((c) => ({...c, count: Number(metaCities[c.slug]?.n || 0)}));
-const nearby = cityCounts.filter((c) => c.slug !== city.slug).map((c) => {
+const nearby = cityCounts.filter((c) => c.slug !== city.slug && (c.country_slug || "india") === countrySlug).map((c) => {
   const rad = Math.PI / 180;
   const dLat = (c.lat - city.lat) * rad;
   const dLon = (c.lon - city.lon) * rad;
@@ -29,8 +33,8 @@ const nearby = cityCounts.filter((c) => c.slug !== city.slug).map((c) => {
 }).sort((a,b) => a.km-b.km).slice(0,8);
 const noindex = count < 5;
 const generated = manifest.generated || "date not recorded";
-const title = "EV Charging Stations in " + city.name + " — Map, Connectors & Directions";
-const description = "Explore " + count.toLocaleString("en-IN") + " mapped EV charging station points in " + city.name + ", " + city.state + ". Search the map, check connector and tagged power details, and confirm live status with the operator.";
+const title = "EV Charging Stations in " + city.name + ", " + country + " — Map & Directions";
+const description = "Explore " + count.toLocaleString("en-IN") + " mapped EV charging station points in " + city.name + ", " + country + ". Search the map, check connector and tagged power details, and confirm live status with the operator.";
 const base = "https://evchargersnearme.pages.dev";
 const pageUrl = base + "/" + city.slug + "/";
 const faq = [
@@ -41,7 +45,7 @@ const faq = [
 ];
 const pageSchema = {
   "@context":"https://schema.org","@type":"WebPage",
-  "name":title,"description":description,"url":pageUrl,"inLanguage":"en-IN",
+  "name":title,"description":description,"url":pageUrl,"inLanguage":htmlLang,
   "isPartOf":{"@type":"WebSite","name":"EV Chargers Near Me","url":base+"/"}
 };
 const breadcrumbSchema = {
@@ -71,7 +75,7 @@ const config = {
 const json = (v) => JSON.stringify(v).replace(/</g,"\\u003c");
 ---
 <!doctype html>
-<html lang="en-IN">
+<html lang={htmlLang}>
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -97,8 +101,8 @@ const json = (v) => JSON.stringify(v).replace(/</g,"\\u003c");
   <HomeHeader />
   <div class="hero" id="block-hero"><div class="wrap">
     <nav aria-label="Breadcrumb"><a href="/">Home</a> / <span>{city.name}</span></nav>
-    <p class="ev-data-note">{city.state} · City charging map</p>
-    <h1>EV charging stations in {city.name}</h1>
+    <p class="ev-data-note">{city.state} · {country} · City charging map</p>
+    <h1>EV charging stations in {city.name}, {country}</h1>
     <p>Explore mapped charging locations around {city.name}. Search by station, area or operator where recorded, check tagged connectors and use the map to plan a route. Confirm current availability with the charging operator.</p>
     <div class="search"><input id="q" placeholder={"Search chargers in " + city.name + " by name, area or operator"} aria-label="Search chargers" /><button id="locbtn">📍 Near me</button></div>
     <div class="chips" id="chips"></div>
@@ -141,13 +145,13 @@ const json = (v) => JSON.stringify(v).replace(/</g,"\\u003c");
     </section>
     <section class="card" id="nearby-cities">
       <h2>Nearby city coverage</h2>
-      <p>Explore other city maps in the India directory. The number shown is the count in the current OpenStreetMap snapshot.</p>
+      <p>Explore other city maps in {country}. Counts are drawn from the current OpenStreetMap snapshot.</p>
       <div class="ev-cities">{nearby.map((c)=><a href={"/"+c.slug+"/"}>{c.name} — {c.count.toLocaleString("en-IN")} mapped</a>)}</div>
-      <p><a href="/">Browse all 43 city targets</a> · <a href="/guides/60kw-ev-charger-near-me/">60 kW EV charger guide</a> · <a href="/guides/ac-charging-station-near-me/">AC charging guide</a></p>
+      <p><a href={"/countries/" + countrySlug + "/"}>Explore EV charging stations across {country}</a> · <a href="/countries/">Browse country maps</a> · <a href="/guides/60kw-ev-charger-near-me/">60 kW EV charger guide</a> · <a href="/guides/ac-charging-station-near-me/">AC charging guide</a></p>
     </section>
   </main>
   <footer class="wrap" style="padding:20px 0">EV Chargers Near Me · Map data © OpenStreetMap contributors · <a href="/privacy/">Privacy</a> · <a href="/about/">About</a></footer>
-  <script is:inline src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script is:inline src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="anonymous"></script>
   <script is:inline set:html={"window.CFG="+json(config)+";"}></script>
   <script is:inline src="/city-config.js"></script>
   <script is:inline src="/site.js" defer></script>

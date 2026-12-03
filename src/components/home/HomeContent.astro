@@ -9,7 +9,7 @@ import CityDirectory from "./CityDirectory.astro";
 import AboutData from "./AboutData.astro";
 import NationalStats from "./NationalStats.astro";
 import PopularGuides from "./PopularGuides.astro";
-const { cities = [], mappedCityCount = 0, targetCityCount = 0, metrics = [] } = Astro.props;
+const { cities = [], mappedCityCount = 0, targetCityCount = 0, countryCount = 1, metrics = [] } = Astro.props;
 ---
 <main id="block-content" class="wrap">
   <ContentNav />
@@ -18,8 +18,8 @@ const { cities = [], mappedCityCount = 0, targetCityCount = 0, metrics = [] } = 
   <ChargerTypes />
   <ChargingCosts />
   <HomeFAQs />
-  <CityDirectory cities={cities} mappedCityCount={mappedCityCount} targetCityCount={targetCityCount} />
-  <AboutData mappedCityCount={mappedCityCount} targetCityCount={targetCityCount} />
+  <CityDirectory cities={cities} mappedCityCount={mappedCityCount} targetCityCount={targetCityCount} countryCount={countryCount} />
+  <AboutData mappedCityCount={mappedCityCount} targetCityCount={targetCityCount} countryCount={countryCount} />
   <NationalStats metrics={metrics} />
   <PopularGuides />
 </main>
