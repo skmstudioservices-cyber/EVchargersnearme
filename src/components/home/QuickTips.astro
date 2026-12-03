@@ -1,4 +1,14 @@
-<div id="block-quick-tips" class="card tips"><h2 id="block-quick-tips-h2">⚡ Quick tips</h2><ul><li><b>Search "EV charging station near me" on Google Maps</b>, then check the network app for live availability.</li>
-  <li>Check your vehicle manual for its supported connector and maximum AC/DC charging rate; compatibility varies by model.</li>
-  <li>Use the charging operator's official app or helpline to confirm live status, access hours and payment options. This directory does not guarantee charger availability.</li>
-  <li>Plan around your vehicle's real-world range, route, terrain and weather. Confirm that the destination charger is accessible and available, and keep a backup stop.</li></ul></div>
+---
+const tips = [
+  { number: "01", title: "Search broadly", text: "Search by city, neighbourhood, station name or charging network. Try the nearest landmark when a street address is not recorded.", icon: "⌕" },
+  { number: "02", title: "Match the connector", text: "Check your vehicle's inlet and charging limits before choosing AC, CCS or CHAdeMO results.", icon: "⌁" },
+  { number: "03", title: "Verify before leaving", text: "A map pin is a directory record, not live charger status. Confirm that the charger is working, accessible and available with the operator.", icon: "✓" },
+  { number: "04", title: "Keep a backup stop", text: "For longer journeys, shortlist another compatible charger in case your first choice is unavailable or access is restricted.", icon: "↗" },
+];
+---
+<section id="block-quick-tips" class="card home-section tips-section" data-reveal>
+  <div class="section-heading"><span class="section-orbit" aria-hidden="true"><span>✦</span></span><div><p class="section-kicker">A BETTER CHARGING STOP</p><h2 id="block-quick-tips-h2">Four checks before you plug in</h2><p>Use the directory to discover a location, then confirm the details that matter for your vehicle and your trip.</p></div></div>
+  <div class="tip-grid">
+    {tips.map((tip) => <article class="tip-card"><span class="tip-number">{tip.number}</span><span class="tip-icon" aria-hidden="true">{tip.icon}</span><h3>{tip.title}</h3><p>{tip.text}</p></article>)}
+  </div>
+</section>
