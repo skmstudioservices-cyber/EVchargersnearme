@@ -1,4 +1,5 @@
 ---
+import BaseLayout from "../../layouts/BaseLayout.astro";
 import HomeHeader from "../../components/home/HomeHeader.astro";
 import HomeFooter from "../../components/home/HomeFooter.astro";
 const links=[
@@ -10,17 +11,9 @@ const title="EV charging guides | EV Chargers Near Me";
 const description="Practical EV charging guides covering connector compatibility, AC and DC charging, power ratings and finding public charging locations.";
 const canonical="https://evchargersnearme.pages.dev/guides/";
 ---
-<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{title}</title><meta name="description" content={description}>
-<link rel="canonical" href={canonical}><link rel="stylesheet" href="/theme.css">
-<meta property="og:type" content="website"><meta property="og:title" content={title}><meta property="og:description" content={description}><meta property="og:url" content={canonical}>
-</head>
-<body class="map-page home-page guide-index-page">
-<HomeHeader mapHref="/#map"/>
-<main class="wrap guide-index-main">
+<BaseLayout title={title} description={description} canonical={canonical} bodyClass="map-page home-page guide-index-page">
+  <HomeHeader mapHref="/#map" />
+  <main class="wrap guide-index-main">
   <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <span>Guides</span></nav>
   <section class="card home-section guide-index-hero" data-reveal>
     <p class="section-kicker">DRIVER RESOURCE CENTRE</p>
@@ -33,6 +26,5 @@ const canonical="https://evchargersnearme.pages.dev/guides/";
     <div class="guide-grid">{links.map(g=><a href={"/guides/"+g.slug+"/"}><span>{g.type}</span><b>{g.title}</b><small>{g.description} →</small></a>)}</div>
   </section>
 </main>
-<HomeFooter/>
-<script is:inline src="/js/motion.js" defer></script>
-</body></html>
+  <HomeFooter />
+</BaseLayout>
