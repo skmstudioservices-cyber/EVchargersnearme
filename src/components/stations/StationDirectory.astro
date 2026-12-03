@@ -24,7 +24,7 @@ const states = [...new Set(ordered.map(station=>station.state).filter(Boolean))]
   </div>
   <div class="station-directory__summary" aria-live="polite">
     <strong id="station-count">{ordered.length.toLocaleString("en-IN")} stations</strong>
-    <span>Snapshot: {generated} · OpenStreetMap-derived records</span>
+    <span>Snapshot: {generated} · Data source: OpenStreetMap-derived station snapshot</span>
   </div>
   <div class="station-directory__grid" id="station-grid">
     {ordered.map(station=><StationCard station={station} />)}
