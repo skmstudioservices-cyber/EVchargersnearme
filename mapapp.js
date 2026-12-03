@@ -81,7 +81,7 @@ if(!mcReady()){
 map=L_.map(mapEl);
 if(C.startCity&&C.cities[C.startCity])map.setView([C.cities[C.startCity].lat,C.cities[C.startCity].lon],11);
 else if(EMBED){var dk=C.def||Object.keys(C.cities)[0];map.setView([C.cities[dk].lat,C.cities[dk].lon],11);}
-else map.setView([20,10],2); /* Global pilot map: start at world scale; Near me and search zoom to a city. */
+else map.setView([20,55],2); /* Global pilot map centred over the main India/Europe coverage corridor; search reaches every country. */
 /* ===== BLOCK:JS-MAP-THEME =====
    Real dark basemap (CartoDB dark) instead of an invert filter, plus an INDEPENDENT
    map light/dark control (site theme and map theme are separate). */

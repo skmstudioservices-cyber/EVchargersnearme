@@ -54,7 +54,7 @@ jobs:
               viewport: { width: vp.width, height: vp.height },
               locale: 'en-IN',
               colorScheme: 'light',
-              reducedMotion: 'reduce',
+              reducedMotion: 'no-preference',
             });
             const page = await context.newPage();
             const pageErrors = [];
@@ -139,7 +139,7 @@ jobs:
             if (metrics.mapWidth < vp.width * 0.75) problems.push('map width too small: ' + metrics.mapWidth);
             if (metrics.mapHeight < 250) problems.push('map height too small: ' + metrics.mapHeight);
             if (!metrics.mapReady) problems.push('Leaflet map did not initialise');
-            if (/^0 charging stations in view/.test(metrics.countText)) problems.push('initial view shows no locations despite populated India pilot data');
+            if (/^0 in view/.test(metrics.countText)) problems.push('initial map viewport does not show populated pilot locations');
             if (!metrics.toolToggle || !metrics.cornerTools || !metrics.cornerInsideMap) problems.push('map tool controls are missing or detached from map');
             if (vp.width <= 700 && metrics.cornerActionsVisible !== 1) problems.push('mobile tool panel should start collapsed');
             if (vp.width <= 700 && (!metrics.cornerToggleRect || metrics.cornerToggleRect.width < 40 || metrics.cornerToggleRect.width > 54 || metrics.cornerToggleRect.height < 40 || metrics.cornerToggleRect.height > 54)) problems.push('mobile map tools toggle is not a compact circular control');

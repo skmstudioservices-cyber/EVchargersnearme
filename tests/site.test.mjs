@@ -260,7 +260,7 @@ ok("charger snapshots have a short Cloudflare edge cache window", /\/data\/\*[\s
 ok("station popups offer timestamped community observations", mapSource.includes("data-ev-observation") && mapSource.includes("ev-station-observations"));
 ok("open place popups refresh community observations periodically", mapSource.includes("120000") && mapSource.includes("loadObservationSummary(activeObservationPanel)"));
 ok("open map refreshes newer charger snapshots automatically", mapSource.includes("window.setInterval(refreshMapData,5*60*1000)") && mapSource.includes('document.addEventListener("visibilitychange"'));
-ok("initial map view opens at a global scale while keeping worldwide search", mapSource.includes("map.setView([20,10],2)") && !/countrycodes=in/i.test(mapSource));
+ok("initial map view opens at a global scale while keeping worldwide search", mapSource.includes("map.setView([20,55],2)") && !/countrycodes=in/i.test(mapSource));
 ok("map action controls live inside the map and cannot cover search/filter bars", mapSource.includes("mapEl.appendChild(cl)") && themeCSS.includes(".cornerCluster{position:absolute") && themeCSS.includes("#map{position:relative"));
 ok("mobile action cluster is not pinned over the mapbar or bottom navigation", !themeCSS.includes(".cornerCluster{bottom:78px}"));
 ok("mobile map action tools start collapsed on fresh visits", mapSource.includes('window.matchMedia("(max-width:700px)")') && mapSource.includes('mobileDefault?"closed":"open"'));
