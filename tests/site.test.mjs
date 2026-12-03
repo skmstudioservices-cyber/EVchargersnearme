@@ -187,7 +187,7 @@ ok("all Monetag and vignette injection is disabled", /ads:\s*\{\s*enabled:\s*fal
 const mapJS = await readFile(path.join(DIST, "mapapp.js"), "utf8");
 ok("place search is not restricted to India", !/countrycodes=in/i.test(mapJS));
 const homeHtml = await readFile(path.join(DIST, "index.html"), "utf8");
-ok("homepage presents worldwide discovery with explicit coverage limits", /Global EV Charger Map/.test(homeHtml) && /additional countries are being added/.test(homeHtml));
+ok("homepage presents worldwide discovery with explicit coverage limits", /Global EV Charger Map/.test(homeHtml) && /10 country pilots/.test(homeHtml));
 ok("global search placeholder uses location-neutral wording", /placeholder="Search city, locality, charger or coordinates/.test(homeHtml) && !/placeholder="[^"]*(pincode|DIGIPIN)/i.test(homeHtml));
 ok("runtime map search placeholder stays location-neutral", /inp\.placeholder="Search city, locality, charger or coordinates/.test(mapJS) && !/inp\.placeholder="[^"]*(pincode|DIGIPIN)/i.test(mapJS));
 ok("homepage hero includes an accessible EV charging image", /class="hero-visual"/.test(homeHtml) && /alt="An electric car connected to a public EV charging station"/.test(homeHtml));
@@ -203,6 +203,11 @@ ok("station detail pages use shared navigation back to the map", stationLandingF
 ok("homepage makes the non-live nature of map pins explicit", /Pins are directory records, not live availability/.test(homeHtml));
 ok("country directory and landing pages are built", await exists(path.join(DIST,"countries","index.html")) && await exists(path.join(DIST,"countries","united-kingdom","index.html")));
 ok("international city targets are included in the generated city index", (await readFile(path.join(DIST,"city-config.js"),"utf8")).includes('"london"') && (await readFile(path.join(DIST,"city-config.js"),"utf8")).includes('"singapore"'));
+ok("Leaflet stylesheet loads from Cloudflare cdnjs", homeHtml.includes("https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css") && homeHtml.includes("sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="));
+ok("marker cluster assets are pinned to Cloudflare cdnjs", mapJS.includes("cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3") && !/unpkg\\.com\\/leaflet/i.test(mapJS));
+ok("section motion respects reduced-motion preferences", (await readFile(path.join(DIST,"js","motion.js"),"utf8")).includes("prefers-reduced-motion") && (await readFile(path.join(DIST,"js","motion.js"),"utf8")).includes("IntersectionObserver"));
+ok("homepage typography uses a larger readable body baseline", themeCSS.includes(".home-page{font-size:18px") && themeCSS.includes("font-size:1.04rem"));
+
 const sw = await readFile(path.join(DIST, "sw.js"), "utf8");
 ok("service worker registers a fetch or install handler", /addEventListener\(["'](install|fetch)["']/.test(sw));
 ok("Monetag remote push worker is absent", !/3nbf4\.com|service-worker\.min\.js|zoneId/.test(sw));
@@ -255,7 +260,7 @@ ok("charger snapshots have a short Cloudflare edge cache window", /\/data\/\*[\s
 ok("station popups offer timestamped community observations", mapSource.includes("data-ev-observation") && mapSource.includes("ev-station-observations"));
 ok("open place popups refresh community observations periodically", mapSource.includes("120000") && mapSource.includes("loadObservationSummary(activeObservationPanel)"));
 ok("open map refreshes newer charger snapshots automatically", mapSource.includes("window.setInterval(refreshMapData,5*60*1000)") && mapSource.includes('document.addEventListener("visibilitychange"'));
-ok("initial map view shows current populated pilot data while keeping global search", mapSource.includes("map.setView([22.8,79],4)") && !/countrycodes=in/i.test(mapSource));
+ok("initial map view opens at a global scale while keeping worldwide search", mapSource.includes("map.setView([20,10],2)") && !/countrycodes=in/i.test(mapSource));
 ok("map action controls live inside the map and cannot cover search/filter bars", mapSource.includes("mapEl.appendChild(cl)") && themeCSS.includes(".cornerCluster{position:absolute") && themeCSS.includes("#map{position:relative"));
 ok("mobile action cluster is not pinned over the mapbar or bottom navigation", !themeCSS.includes(".cornerCluster{bottom:78px}"));
 ok("mobile map action tools start collapsed on fresh visits", mapSource.includes('window.matchMedia("(max-width:700px)")') && mapSource.includes('mobileDefault?"closed":"open"'));
