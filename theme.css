@@ -1112,3 +1112,22 @@ html[data-theme="auto"] .home-page .section-kicker{color:#5edcb1!important}
  .home-page .country-hero .lead,.home-page .country-index-hero .lead,.home-page .guide-article .lead,.home-page .guide-index-hero .lead{font-size:1rem}
  .home-page .guide-article .guide-section h2,.home-page .guide-article h2{font-size:1.34rem}
 }
+
+
+/* Final text-size guard for every primary content section. */
+body.home-page #block-content section.home-section p:not(.section-kicker):not(.section-footnote),
+body.home-page #block-content section.home-section li{
+  font-size:16px!important;
+  line-height:1.68!important;
+  font-weight:550!important;
+}
+body.home-page #block-content #block-quick-tips .tip-card p{
+  font-size:16px!important;
+  line-height:1.68!important;
+  font-weight:550!important;
+}
+body.home-page #block-content section.home-section h2{
+  font-size:clamp(24px,2.4vw,33px)!important;
+  line-height:1.16!important;
+  font-weight:850!important;
+}
