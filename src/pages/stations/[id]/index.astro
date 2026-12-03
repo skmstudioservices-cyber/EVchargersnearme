@@ -1,5 +1,6 @@
 ---
 import "../../../styles/tailwind.css";
+import HomeHeader from "../../../components/home/HomeHeader.astro";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 
@@ -80,11 +81,8 @@ const directions = hasCoordinates ? "https://www.google.com/maps/dir/?api=1&dest
   <script type="application/ld+json" set:html={json(placeSchema)}></script>
   <script type="application/ld+json" set:html={json(breadcrumbSchema)}></script>
 </head>
-<body class="map-page">
-  <header class="wrap" style="display:flex;align-items:center;gap:12px;padding:14px 0">
-    <a href="/" aria-label="EV Chargers Near Me home"><img src="/favicon.svg" alt="" width="38" height="38" /></a>
-    <div><a href="/" style="font-weight:800;text-decoration:none">EV Chargers Near Me</a><div class="ev-data-note">India charging directory · OpenStreetMap data</div></div>
-  </header>
+<body class="map-page home-page station-page">
+  <HomeHeader mapHref="/#map" />
   <main class="wrap" style="max-width:900px;padding:22px 20px">
     <nav aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/stations/">Charging stations</a> / <span>{stationName}</span></nav>
     <article class="card" style="margin-top:16px;padding:24px">

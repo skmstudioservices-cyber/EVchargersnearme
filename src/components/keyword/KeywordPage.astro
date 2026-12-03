@@ -42,7 +42,7 @@ const faqSchema = page.faqs?.length ? {
 } : null;
 const jsonld = [webpageSchema, breadcrumbSchema, faqSchema].filter(Boolean);
 ---
-<BaseLayout title={page.title} description={page.description} canonical={canonical} jsonld={jsonld} noindex={page.noindex} leaflet={true} bodyClass="kw-page">
+<BaseLayout title={page.title} description={page.description} canonical={canonical} jsonld={jsonld} noindex={page.noindex} leaflet={true} bodyClass="map-page home-page kw-page">
   <HomeHeader />
   <main class="wrap keyword-landing">
     <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: page.h1 }]} />

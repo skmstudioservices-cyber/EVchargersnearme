@@ -1,3 +1,6 @@
+---
+const { mapHref = "#map" } = Astro.props;
+---
 <header id="block-header">
   <div class="wrap">
     <a class="home-brand" href="/" aria-label="EV Chargers Near Me home">
@@ -8,9 +11,9 @@
       </span>
     </a>
     <nav class="home-nav" aria-label="Main navigation">
-      <a href="#map">Explore map</a>
-      <a href="#block-city-guides">City guides</a>
-      <a href="#block-charger-types-in-plain-language">Charging basics</a>
+      <a href={mapHref}>Explore map</a>
+      <a href="/#block-city-guides">City guides</a>
+      <a href="/guides/">Charging basics</a>
       <a href="/about/">About</a>
     </nav>
   </div>

@@ -189,7 +189,12 @@ ok("homepage presents worldwide discovery with explicit coverage limits", /Globa
 ok("global search placeholder uses location-neutral wording", /placeholder="Search city, locality, charger or coordinates/.test(homeHtml) && !/placeholder="[^"]*(pincode|DIGIPIN)/i.test(homeHtml));
 ok("runtime map search placeholder stays location-neutral", /inp\.placeholder="Search city, locality, charger or coordinates/.test(mapJS) && !/inp\.placeholder="[^"]*(pincode|DIGIPIN)/i.test(mapJS));
 ok("homepage hero includes an accessible EV charging image", /class="hero-visual"/.test(homeHtml) && /alt="An electric car connected to a public EV charging station"/.test(homeHtml));
-ok("homepage exposes clear navigation to the map and city guides", /class="home-nav"/.test(homeHtml) && /href="#map"/.test(homeHtml) && /href="#block-city-guides"/.test(homeHtml));
+ok("homepage exposes clear navigation to map, city guides and charging basics", /class="home-nav"/.test(homeHtml) && /href="#map"/.test(homeHtml) && /href="\\/#block-city-guides"/.test(homeHtml) && /href="\\/guides\\/"/.test(homeHtml));
+const cityLandingHtml = await readFile(path.join(DIST, "delhi", "index.html"), "utf8");
+ok("city landing pages reuse the responsive site header", /class="map-page home-page city-page"/.test(cityLandingHtml) && /class="home-nav"/.test(cityLandingHtml));
+const stationLandingFiles = (await walk(path.join(DIST, "stations"))).filter((file) => file.endsWith("index.html"));
+const stationLandingHtml = stationLandingFiles.length ? await readFile(stationLandingFiles[0], "utf8") : "";
+ok("station detail pages use shared navigation back to the map", stationLandingFiles.length > 0 && /class="home-nav"/.test(stationLandingHtml) && /href="\\/#map"/.test(stationLandingHtml));
 ok("homepage makes the non-live nature of map pins explicit", /Pins are directory records, not live availability/.test(homeHtml));
 const sw = await readFile(path.join(DIST, "sw.js"), "utf8");
 ok("service worker registers a fetch or install handler", /addEventListener\(["'](install|fetch)["']/.test(sw));
