@@ -22,10 +22,13 @@ const cities = targets.map((city) => ({
   count: Number(cityCounts[city.slug]?.n || 0),
 }));
 const mappedCityCount = cities.filter((city) => city.count > 0).length;
+const totalMappedPoints = Object.values(cityCounts).reduce((total, city) => total + Number(city?.n || 0), 0);
 const indexableCities = cities.filter((city) => city.count >= 5);
-const title = "EV Charging Stations Near Me | Global EV Charger Map";
-const description = "Find public EV charging stations near you with a global EV charger map. Search by location, city or network and review connector and power details where recorded. Coverage is expanding internationally.";
+const title = "EV Charging Stations Near Me | Charger Map";
+const description = "Find EV charging stations by city, area or network. Explore recorded connector and power details on an interactive map. India is the first detailed coverage region.";
 const canonical = base + "/";
+const ogImage = "https://images.unsplash.com/photo-1732194044246-9c5f6bc6582c?auto=format&fit=crop&w=1200&h=630&q=84";
+const ogImageAlt = "An electric car connected to a public charging station";
 const websiteSchema = {
   "@context": "https://schema.org",
   "@type": "WebSite",
@@ -54,9 +57,9 @@ const collectionSchema = {
   },
 };
 ---
-<BaseLayout title={title} description={description} canonical={canonical} jsonld={[websiteSchema, collectionSchema]} leaflet={true}>
+<BaseLayout title={title} description={description} canonical={canonical} jsonld={[websiteSchema, collectionSchema]} leaflet={true} bodyClass="map-page home-page" ogImage={ogImage} ogImageAlt={ogImageAlt}>
   <HomeHeader />
-  <HomeHero />
+  <HomeHero totalPoints={totalMappedPoints} mappedCityCount={mappedCityCount} targetCityCount={targets.length} />
   <HomeMapPanel />
   <HomeContent cities={cities} mappedCityCount={mappedCityCount} targetCityCount={targets.length} metrics={national.metrics || []} />
   <HomeFooter />

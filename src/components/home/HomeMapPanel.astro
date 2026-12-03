@@ -1,11 +1,22 @@
-<section class="wrap" aria-label="Interactive EV charging station map">
+<section class="wrap map-section" aria-label="Interactive EV charging station map">
+  <div class="map-intro">
+    <div>
+      <span class="map-section-kicker">EXPLORE THE DIRECTORY</span>
+      <h2>Find a charging location on the map</h2>
+      <p>Filter recorded locations by connector, open a map pin for details and plan your route.</p>
+    </div>
+    <div class="map-coverage-note">
+      <span class="map-coverage-icon" aria-hidden="true">◎</span>
+      <span><b>Worldwide search</b><small>Detailed map data starts in selected Indian areas</small></span>
+    </div>
+  </div>
   <div class="mapbar" id="block-mapbar">
     <span id="count" aria-live="polite">Loading mapped EV charging points…</span>
     <span id="routeinfo"></span><span id="filters"></span>
     <button class="fbtn" id="addbtn" type="button">➕ Add a missing spot</button>
   </div>
   <div id="addhint" aria-live="polite">📍 Select the exact spot on the map to generate its DIGIPIN and submit a location suggestion for review.</div>
-  <div id="map" role="region" aria-label="Map of mapped EV charging locations in India"></div>
-  <div class="legend" id="block-legend">Showing source-backed locations from the current India dataset; additional countries are being added. Search and pan worldwide, but an empty area does not confirm that no chargers exist. Map points are not live availability. Map data © OpenStreetMap contributors (ODbL).</div>
+  <div id="map" role="region" aria-label="Interactive map of EV charging locations; detailed source-backed points currently cover selected Indian areas"></div>
+  <div class="legend" id="block-legend">Detailed source-backed map points currently cover selected Indian areas. Search and pan worldwide; an empty area does not mean there are no chargers. Pins are directory records, not live availability. Map data © OpenStreetMap contributors (ODbL).</div>
   <div id="toast" role="status" aria-live="polite"></div>
 </section>

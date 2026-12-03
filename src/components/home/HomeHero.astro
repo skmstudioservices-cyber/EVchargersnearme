@@ -1,14 +1,79 @@
+---
+const { totalPoints = 0, mappedCityCount = 0, targetCityCount = 0 } = Astro.props;
+const formatCount = (value) => Number(value || 0).toLocaleString("en-IN");
+---
 <section class="hero" id="block-hero">
-  <div class="wrap">
-    <h1 id="block-hero-h1">EV Charging Stations Near Me</h1>
-    <p>
-      Find EV chargers by city, area or network. Review recorded connectors and power, then plan a route.
-      The directory is global, but detailed map data starts in selected Indian areas; confirm live status with operators.
-    </p>
-    <div class="search" role="search" aria-label="Find EV charging stations">
-      <input id="q" type="search" autocomplete="off" aria-label="Search EV charging stations by city, area, name or operator" placeholder="Search city, locality, charger or coordinates…" />
-      <button id="locbtn" type="button" aria-label="Find EV chargers near my location">📍 Near me</button>
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+      <p class="home-eyebrow"><span class="home-eyebrow-dot" aria-hidden="true"></span> THE EV CHARGING DIRECTORY</p>
+      <h1 id="block-hero-h1">Find EV charging stations <em>near you.</em></h1>
+      <p class="hero-lead">
+        Search by city, area or charging network. Open a pin to review the connector, power and access details recorded for that location—then confirm current availability with the operator.
+      </p>
+
+      <div class="search" role="search" aria-label="Find EV charging stations">
+        <input id="q" type="search" autocomplete="off" aria-label="Search EV charging stations by city, area, name or operator" placeholder="Search a city, area, station or network…" />
+        <button id="locbtn" type="button" aria-label="Find EV chargers near my location"><span aria-hidden="true">⌖</span> Near me</button>
+      </div>
+
+      <div class="hero-chip-row">
+        <span class="hero-chip-label">Start with</span>
+        <div class="chips" id="chips" aria-label="Popular city searches">
+          <a class="chip" href="/delhi/">Delhi</a>
+          <a class="chip" href="/bengaluru/">Bengaluru</a>
+          <a class="chip" href="/pune/">Pune</a>
+          <a class="chip" href="/mumbai/">Mumbai</a>
+          <a class="chip" href="/kolkata/">Kolkata</a>
+        </div>
+      </div>
+
+      <p class="hero-coverage" id="hero-note">
+        Detailed map records currently focus on selected Indian areas. Search and pan worldwide; an empty map area does not prove there are no chargers.
+      </p>
+      <div class="hero-assurance" aria-label="Directory features">
+        <span><b aria-hidden="true">✓</b> No sign-up</span>
+        <span><b aria-hidden="true">✓</b> Source-backed map records</span>
+        <span><b aria-hidden="true">✓</b> Reviewed community corrections</span>
+      </div>
     </div>
-    <div class="chips" id="chips" aria-label="Popular searches"></div>
+
+    <figure class="hero-visual">
+      <img
+        src="https://images.unsplash.com/photo-1732194044246-9c5f6bc6582c?auto=format&amp;fit=crop&amp;w=1100&amp;h=880&amp;q=84"
+        srcset="
+          https://images.unsplash.com/photo-1732194044246-9c5f6bc6582c?auto=format&amp;fit=crop&amp;w=720&amp;h=576&amp;q=80 720w,
+          https://images.unsplash.com/photo-1732194044246-9c5f6bc6582c?auto=format&amp;fit=crop&amp;w=1100&amp;h=880&amp;q=84 1100w,
+          https://images.unsplash.com/photo-1732194044246-9c5f6bc6582c?auto=format&amp;fit=crop&amp;w=1500&amp;h=1200&amp;q=84 1500w"
+        sizes="(max-width: 900px) 92vw, 42vw"
+        alt="An electric car connected to a public EV charging station"
+        width="1100"
+        height="880"
+        loading="eager"
+        fetchpriority="high"
+        decoding="async"
+      />
+      <figcaption>
+        <div class="hero-visual-caption">
+          <strong>Make the next stop a smarter one.</strong>
+          <span>Find a location. Check its recorded details. Plan ahead.</span>
+        </div>
+        <a href="https://unsplash.com/photos/an-electric-car-plugged-in-to-a-charging-station-sSbjA5NUn64" target="_blank" rel="noopener noreferrer">Photo: JUICE / Unsplash</a>
+      </figcaption>
+    </figure>
+  </div>
+
+  <div class="wrap hero-stats" aria-label="Current directory coverage">
+    <div class="hero-stat">
+      <strong>{formatCount(totalPoints)}</strong>
+      <span>mapped location records</span>
+    </div>
+    <div class="hero-stat">
+      <strong>{mappedCityCount} <i>/</i> {targetCityCount}</strong>
+      <span>India pilot areas with map data</span>
+    </div>
+    <div class="hero-stat">
+      <strong>Worldwide</strong>
+      <span>location search and map browsing</span>
+    </div>
   </div>
 </section>

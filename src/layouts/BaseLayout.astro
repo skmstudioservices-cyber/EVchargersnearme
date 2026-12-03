@@ -9,20 +9,23 @@ interface Props {
   noindex?: boolean;
   bodyClass?: string;
   leaflet?: boolean;
+  ogImage?: string;
+  ogImageAlt?: string;
 }
-const { title, description, canonical, jsonld = [], noindex = false, bodyClass = "map-page", leaflet = false } = Astro.props;
+const { title, description, canonical, jsonld = [], noindex = false, bodyClass = "map-page", leaflet = false, ogImage, ogImageAlt } = Astro.props;
 ---
 <!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <SeoHead title={title} description={description} canonical={canonical} jsonld={jsonld} noindex={noindex} />
+    <SeoHead title={title} description={description} canonical={canonical} jsonld={jsonld} noindex={noindex} ogImage={ogImage} ogImageAlt={ogImageAlt} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
     <link rel="stylesheet" href="/theme.css" />
     <link rel="preconnect" href="https://unpkg.com" crossorigin />
+    <link rel="preconnect" href="https://images.unsplash.com" crossorigin />
     <link rel="preconnect" href="https://tile.openstreetmap.org" crossorigin />
     {leaflet && <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />}
     <meta name="theme-color" content="#0F172A" media="(prefers-color-scheme: dark)" />
