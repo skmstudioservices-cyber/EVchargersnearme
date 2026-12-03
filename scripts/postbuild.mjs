@@ -116,13 +116,17 @@ const indiaCombined=JSON.parse(await readFile(path.join(DIST,"data/india-ev-char
 const globalCombined=JSON.parse(await readFile(path.join(DIST,"data/global-ev-chargers.geojson"),"utf8"));
 if(indiaCombined.type!=="FeatureCollection"||!Array.isArray(indiaCombined.features))throw new Error("India EV charger GeoJSON is invalid.");
 if(globalCombined.type!=="FeatureCollection"||!Array.isArray(globalCombined.features))throw new Error("Global EV charger GeoJSON is invalid.");
-const indiaTotal=targets.filter(city=>(city.country_code||"IN")==="IN").reduce((sum,city)=>sum+JSON.parse(await readFile(path.join(DIST,"data",city.slug+".json"),"utf8")).features.length,0);
+let indiaTotal=0;
+for(const city of targets){
+ if((city.country_code||"IN")!=="IN")continue;
+ const indiaCityData=JSON.parse(await readFile(path.join(DIST,"data",city.slug+".json"),"utf8"));
+ indiaTotal+=indiaCityData.features.length;
+}
 if(indiaCombined.features.length!==indiaTotal)throw new Error("India GeoJSON count does not match India city layers.");
 if(globalCombined.features.length!==totalPoints)throw new Error("Global GeoJSON count does not match all city layers.");
 const citySlugSet=new Set(targets.map(function(city){return city.slug;}));
 if(globalCombined.features.some(function(feature){return !feature.properties||!citySlugSet.has(feature.properties._city);}))throw new Error("Global GeoJSON has a missing or unknown city key.");
-const countryCodes=new Set(globalCombined.features.map(feature=>feature.properties._country_code).filter(Boolean));
-if(countryCodes.size>0&&countryCodes.size!==new Set(targets.map(city=>city.country_code||"IN")).size)throw new Error("Global GeoJSON country attribution is incomplete.");
+if(globalCombined.features.some(function(feature){return !feature.properties||!feature.properties._country_code||!feature.properties._country;}))throw new Error("Global GeoJSON is missing country attribution on a feature.");
 
 const redirects=await readFile(path.join(DIST,"_redirects"),"utf8").catch(function(){return "";});
 const htmlFiles=(await walk(DIST)).filter(function(f){return f.toLowerCase().endsWith(".html");});
