@@ -1,4 +1,4 @@
-import { cp, mkdir, readFile, readdir, rm, stat, writeFile } from "node:fs/promises";
+import { cp, mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import path from "node:path";
 
@@ -17,18 +17,19 @@ const ignoreFiles=new Set(["index.html","package.json","package-lock.json","pnpm
 
 const CITY_SLUGS=new Set(TARGETS.map(city=>city.slug));
 const STATIC_ROUTE_SLUGS=new Set(["about","digipin","privacy","sitemap","stations","guides","for-operators"]);
-const legacyKeywordSlugs=[];
-for(const item of await readdir(ROOT,{withFileTypes:true})){
- if(!item.isDirectory()||item.name.startsWith("."))continue;
- if(CITY_SLUGS.has(item.name)||STATIC_ROUTE_SLUGS.has(item.name)||ignoreDirs.has(item.name))continue;
- try{
-  await stat(path.join(ROOT,item.name,"index.html"));
-  legacyKeywordSlugs.push(item.name);
- }catch{}
+const KEYWORD_ARCHIVE=path.join(ROOT,"src","data","legacy-keywords");
+const archiveFiles=(await readdir(KEYWORD_ARCHIVE)).filter(name=>/^part-\\d+\\.json$/.test(name)).sort();
+if(archiveFiles.length!==9)throw new Error("Expected nine archived keyword-content bundles; found "+archiveFiles.length+".");
+const archivedKeywordPages=[];
+for(const filename of archiveFiles){
+ const bundle=JSON.parse(await readFile(path.join(KEYWORD_ARCHIVE,filename),"utf8"));
+ if(!Array.isArray(bundle.pages)||!bundle.pages.length)throw new Error("Invalid keyword archive: "+filename);
+ archivedKeywordPages.push(...bundle.pages);
 }
-legacyKeywordSlugs.sort();
-const DYNAMIC_PAGE_SLUGS=new Set([...CITY_SLUGS,...legacyKeywordSlugs]);
-
+const legacyKeywordSlugs=archivedKeywordPages.map(page=>String(page.slug||""));
+if(legacyKeywordSlugs.length!==126||legacyKeywordSlugs.some(slug=>!slug))throw new Error("Expected 126 complete legacy keyword records; found "+legacyKeywordSlugs.length+".");
+if(new Set(legacyKeywordSlugs).size!==legacyKeywordSlugs.length)throw new Error("Duplicate slug in archived keyword content.");
+const DYNAMIC_PAGE_SLUGS=new Set([...CITY_SLUGS,...legacyKeywordSlugs,...STATIC_ROUTE_SLUGS]);
 async function copyTree(src,dst,top){
  await mkdir(dst,{recursive:true});
  for(const item of await readdir(src,{withFileTypes:true})){
@@ -109,91 +110,37 @@ function normaliseText(value){
 const keywordPages=[];
 const usedTitles=new Set();
 const contentSignatures=new Map();
-for(const slug of legacyKeywordSlugs){
- const source=path.join(ROOT,slug,"index.html");
- let html="";
- try{html=await readFile(source,"utf8");}catch{continue;}
- const titleMatch=html.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
- const h1Match=html.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/i);
- const leadMatch=html.match(/<p\b[^>]*class=["'][^"']*\blead\b[^"']*["'][^>]*>([\s\S]*?)<\/p>/i);
- const answerMatch=html.match(/<div\b[^>]*class=["'][^"']*\bans\b[^"']*["'][^>]*>([\s\S]*?)<\/div>/i);
- const mainMatch=html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/i);
- const main=mainMatch?mainMatch[1]:html;
- const title=plainText(titleMatch?titleMatch[1]:"")||slugTitle(slug)+" | EV Chargers Near Me";
- const h1=plainText(h1Match?h1Match[1]:"")||slugTitle(slug);
- const description=metaContent(html,"description")||plainText(leadMatch?leadMatch[1]:"").slice(0,160);
- const intro=plainText(leadMatch?leadMatch[1]:"")||description;
- let quickAnswer=plainText(answerMatch?answerMatch[1]:"");
- quickAnswer=quickAnswer.replace(/^quick answer\s*/i,"").trim();
- const headingMatches=[...main.matchAll(/<h2\b[^>]*>([\s\S]*?)<\/h2>/gi)];
- const sections=[];
- let sectionIndex=0;
- for(let i=0;i<headingMatches.length;i++){
-  const heading=plainText(headingMatches[i][1]);
-  const bodyStart=headingMatches[i].index+headingMatches[i][0].length;
-  const bodyEnd=i+1<headingMatches.length?headingMatches[i+1].index:main.length;
-  const body=main.slice(bodyStart,bodyEnd);
-  if(!heading||/^(faq|frequently asked|questions|related guides|related pages)/i.test(heading))continue;
-  if(/id=["'](?:kwmap|block-map|map)["']/i.test(body))continue;
-  const paragraphs=[...body.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/gi)].map(m=>plainText(m[1])).filter(t=>t.length>=25);
-  const points=[...body.matchAll(/<li\b[^>]*>([\s\S]*?)<\/li>/gi)].map(m=>plainText(m[1])).filter(t=>t.length>=8).slice(0,12);
-  if(!paragraphs.length&&!points.length)continue;
-  sections.push({id:"keyword-section-"+(++sectionIndex),heading,body:paragraphs.slice(0,6).join(" "),points});
- }
- const details=[...main.matchAll(/<details\b[^>]*>([\s\S]*?)<\/details>/gi)];
- const faqs=[];
- for(const detail of details){
-  const summary=detail[1].match(/<summary\b[^>]*>([\s\S]*?)<\/summary>/i);
-  const answer=detail[1].match(/<p\b[^>]*>([\s\S]*?)<\/p>/i);
-  const q=plainText(summary?summary[1]:""),a=plainText(answer?answer[1]:"");
-  if(q&&a)faqs.push({q,a});
- }
- if(!faqs.length){
-  const faqHeading=headingMatches.find(m=>/faq|frequently asked|common questions/i.test(plainText(m[1])));
-  if(faqHeading){
-   const start=faqHeading.index+faqHeading[0].length;
-   const end=main.indexOf("<h2",start);
-   const faqBody=main.slice(start,end<0?main.length:end);
-   const questions=[...faqBody.matchAll(/<h3\b[^>]*>([\s\S]*?)<\/h3>/gi)];
-   for(let i=0;i<questions.length;i++){
-    const aStart=questions[i].index+questions[i][0].length;
-    const aEnd=i+1<questions.length?questions[i+1].index:faqBody.length;
-    const answer=plainText((faqBody.slice(aStart,aEnd).match(/<p\b[^>]*>([\s\S]*?)<\/p>/i)||[])[1]||"");
-    const q=plainText(questions[i][1]);
-    if(q&&answer)faqs.push({q,a:answer});
-   }
-  }
- }
- const allowedInternal=new Set([...DYNAMIC_PAGE_SLUGS,...STATIC_ROUTE_SLUGS]);
- const relatedLinks=[],seenLinks=new Set();
- for(const m of html.matchAll(/<a\b[^>]*href=["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi)){
-  const href=m[1].split("#")[0].split("?")[0],label=plainText(m[2]);
-  const pathSlug=href.replace(/^\//,"").replace(/\/$/,"");
-  if(!href.startsWith("/")||!pathSlug||pathSlug===slug||seenLinks.has(href)||!label)continue;
-  if(!allowedInternal.has(pathSlug)&&!href.startsWith("/guides/"))continue;
-  seenLinks.add(href);relatedLinks.push({href,label});
-  if(relatedLinks.length>=8)break;
- }
- const wordSource=[intro,quickAnswer,...sections.flatMap(s=>[s.heading,s.body,...s.points]),...faqs.flatMap(f=>[f.q,f.a])].join(" ");
- const wordCount=(wordSource.match(/\b[\p{L}\p{N}]+\b/gu)||[]).length;
- const signature=normaliseText([intro,quickAnswer,...sections.flatMap(s=>[s.heading,s.body,...s.points]),...faqs.flatMap(f=>[f.q,f.a])].join(" ")).slice(0,6000);
+for(const page of archivedKeywordPages){
+ const slug=String(page.slug);
+ const title=String(page.title||page.h1||slugTitle(slug)+" | EV Chargers Near Me");
+ const description=String(page.description||page.intro||"").trim();
+ const sections=Array.isArray(page.sections)?page.sections:[];
+ const faqs=Array.isArray(page.faqs)?page.faqs:[];
+ const relatedLinks=Array.isArray(page.relatedLinks)?page.relatedLinks:[];
+ const intro=String(page.intro||description);
+ const quickAnswer=String(page.quickAnswer||"");
+ const wordSource=[intro,quickAnswer,...sections.flatMap(section=>[section.heading,section.body,...(section.points||[])]),...faqs.flatMap(faq=>[faq.q,faq.a])].join(" ");
+ const wordCount=(wordSource.match(/\\b[\\p{L}\\p{N}]+\\b/gu)||[]).length;
+ const signature=normaliseText(wordSource).slice(0,6000);
  const duplicateOf=signature.length>100?contentSignatures.get(signature):null;
  if(signature.length>100&&!duplicateOf)contentSignatures.set(signature,slug);
  let uniqueTitle=title;
  if(usedTitles.has(uniqueTitle))uniqueTitle=title+" — "+slugTitle(slug);
  while(usedTitles.has(uniqueTitle))uniqueTitle+=" · "+slug;
  usedTitles.add(uniqueTitle);
- const cleanDescription=description.length>180?description.slice(0,177).replace(/\s+\S*$/,"")+"…":description;
+ const cleanDescription=description.length>180?description.slice(0,177).replace(/\\s+\\S*$/,"")+"…":description;
  keywordPages.push({
-  slug,title:uniqueTitle,description:cleanDescription,h1,intro,quickAnswer,sections,faqs,relatedLinks,
+  ...page,slug,title:uniqueTitle,description:cleanDescription,intro,quickAnswer,sections,faqs,relatedLinks,
   wordCount,noindex:wordCount<80||sections.length<2||Boolean(duplicateOf),duplicateOf:duplicateOf||null
  });
 }
 await mkdir(path.join(ROOT,"src","data"),{recursive:true});
 await writeFile(path.join(ROOT,"src","data","keyword-pages.generated.json"),JSON.stringify({
- generated:new Date().toISOString(),count:keywordPages.length,indexableCount:keywordPages.filter(p=>!p.noindex).length,
- duplicateCount:keywordPages.filter(p=>p.duplicateOf).length,pages:keywordPages
+ generated:new Date().toISOString(),source:"src/data/legacy-keywords",count:keywordPages.length,
+ indexableCount:keywordPages.filter(page=>!page.noindex).length,
+ duplicateCount:keywordPages.filter(page=>page.duplicateOf).length,pages:keywordPages
 }),"utf8");
+if(keywordPages.length!==126)throw new Error("Keyword archive build count mismatch: "+keywordPages.length+".");
 const publicData=path.join(PUBLIC,"data");
 await mkdir(publicData,{recursive:true});
 for(const city of TARGETS){
