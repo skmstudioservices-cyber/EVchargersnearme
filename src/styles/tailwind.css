@@ -1,8 +1,13 @@
 @import "tailwindcss";
 
 @theme {
-  --color-ev-ink: #0f172a;
-  --color-ev-accent: #10b981;
-  --color-ev-surface: #f6f8fb;
+  --color-ev-ink: #142B35;
+  --color-ev-hero: #071826;
+  --color-ev-accent: #10B981;
+  --color-ev-accent-bright: #34D399;
+  --color-ev-accent-deep: #047857;
+  --color-ev-surface: #FFFFFF;
+  --color-ev-canvas: #F4F8F7;
+  --color-ev-soft: #EAF1EF;
   --font-sans: Inter, ui-sans-serif, system-ui, sans-serif;
 }
