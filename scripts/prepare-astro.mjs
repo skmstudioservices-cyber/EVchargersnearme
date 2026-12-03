@@ -242,6 +242,7 @@ const cityRows=TARGETS.map(function(city){
  return {slug:city.slug,name:city.name,state:city.state,country:city.country||"India",country_slug:city.country_slug||"india",country_code:city.country_code||"IN",lat:city.lat,lon:city.lon,count:Number(m.n||0),osm_count:Number(m.osm_n||m.n||0),community_count:Number(m.approved_community_reports||0),stats:m.stats||{},refresh_status:m.refresh_status||"unknown",last_successful_refresh:m.last_successful_refresh||MANIFEST.generated||null};
 });
 const populatedCityCount=cityRows.filter(function(c){return c.count>0;}).length;
+const countryCount=new Set(cityRows.map(function(c){return c.country_slug||"india";})).size;
 const indexableCityRows=cityRows.filter(function(c){return c.count>=5;});
 const totalOsmFeatures=cityRows.reduce(function(sum,c){return sum+c.osm_count;},0);
 const cityMap={};
@@ -297,8 +298,8 @@ function makeCityData(city,features){
  const parts=[
   '<nav class="ev-city-toc card" aria-label="On this page"><b>On this page</b><a href="#ev-city-data">Coverage overview</a><a href="#ev-city-connectors">Connectors</a><a href="#ev-city-operators">Operators</a><a href="#ev-city-areas">Areas</a><a href="#ev-city-named">Named locations</a><a href="#ev-city-use">How to use the map</a></nav>',
   '<section class="ev-city-data card" id="ev-city-data">',
-  '<h2>'+esc(city.name)+' EV charging data snapshot</h2>',
-  '<p>The map currently contains <strong>'+count.toLocaleString("en-IN")+' mapped charger locations</strong> in the '+esc(city.name)+' search area. This is a combined directory snapshot, not a live count of working or available chargers.</p>',
+  '<h2>'+esc(city.name)+' EV charging data snapshot · '+esc(city.country||"India")+'</h2>',
+  '<p>The map currently contains <strong>'+count.toLocaleString("en-IN")+' mapped charger locations</strong> in '+esc(city.name)+', '+esc(city.country||"India")+'. This is a directory snapshot, not a live count of working or available chargers.</p>',
   '<div class="ev-city-stats"><div><b>'+count.toLocaleString("en-IN")+'</b><span>mapped points</span></div><div><b>'+named.toLocaleString("en-IN")+'</b><span>with a name tag</span></div><div><b>'+operators.length.toLocaleString("en-IN")+'</b><span>operator/brand labels shown</span></div><div><b>'+power.toLocaleString("en-IN")+'</b><span>with power details tagged</span></div></div>',
   '<h3 id="ev-city-connectors">Connector details</h3><p>'+(connectors.length?connectors.map(esc).join(", "):"Connector tags are not available for this city snapshot. Confirm the connector with the operator before travelling.")+'</p>',
   operators.length?'<h3 id="ev-city-operators">Operator or brand labels in mapped records</h3><ul>'+htmlList(operators)+'</ul>':'',
@@ -315,13 +316,13 @@ function makeCityData(city,features){
 // existing feature blocks, map controls, search controls, or guide content.
 const homePath=path.join(ROOT,"index.html");
 let home=await readFile(homePath,"utf8");
-home=home.replace(/<title>[^<]*<\/title>/i,'<title>EV Chargers Near Me — India EV Charging Map for '+populatedCityCount+' Cities</title>');
-home=home.replace(/<meta name="description" content="[^"]*">/i,'<meta name="description" content="Explore mapped EV charging locations in '+populatedCityCount+' Indian cities, with directory coverage planned across '+TARGETS.length+' city areas. Check recorded connector and power details, and submit corrections for review.">');
-home=home.replace(/<meta property="og:title" content="[^"]*">/i,'<meta property="og:title" content="EV Chargers Near Me — India EV Charging Map for '+populatedCityCount+' Cities">');
-home=home.replace(/<meta property="og:description" content="[^"]*">/i,'<meta property="og:description" content="Search mapped EV charging locations in '+populatedCityCount+' Indian cities. Directory coverage is planned across '+TARGETS.length+' city areas; connector and power details appear only when recorded.">');
-home=home.replace(/"description":"[^"]*"/,'"description":"OpenStreetMap-based EV charging directory with mapped points in '+populatedCityCount+' Indian cities and planned coverage across '+TARGETS.length+' city areas."');
-home=home.replace(/<p>Every mapped charger on one map[^<]*<\/p>/,'<p>Search mapped EV charging locations in '+populatedCityCount+' Indian cities, with directory coverage planned across '+TARGETS.length+' city areas. Filter by recorded connector and power details, open a route and send a correction for review. This directory is not a live charger-status feed.</p>');
-home=home.replace('Live maps and area-wise guides for 15 Indian cities:','Browse '+TARGETS.length+' target city areas; '+populatedCityCount+' currently contain mapped charging points.');
+home=home.replace(/<title>[^<]*<\/title>/i,'<title>EV Chargers Near Me — Global EV Charging Map</title>');
+home=home.replace(/<meta name="description" content="[^"]*">/i,'<meta name="description" content="Find EV charging stations across '+countryCount+' country pilots and '+TARGETS.length+' target city areas. Explore source-backed charger locations, recorded connector and power details, and confirm live availability with each operator.">');
+home=home.replace(/<meta property="og:title" content="[^"]*">/i,'<meta property="og:title" content="EV Chargers Near Me — Global EV Charging Map">');
+home=home.replace(/<meta property="og:description" content="[^"]*">/i,'<meta property="og:description" content="Search mapped EV charging locations in selected cities across '+countryCount+' country pilots. Connector and power details appear only when recorded.">');
+home=home.replace(/"description":"[^"]*"/,'"description":"Global OpenStreetMap-based EV charging directory with source-backed pilot coverage in '+countryCount+' countries and '+TARGETS.length+' city areas."');
+home=home.replace(/<p>Every mapped charger on one map[^<]*<\/p>/,'<p>Explore EV charging locations in selected cities across '+countryCount+' countries. Search by city, locality or operator, check recorded connector and power details, plan a route and submit corrections for review. This directory is not a live charger-status feed.</p>');
+home=home.replace('Live maps and area-wise guides for 15 Indian cities:','Browse '+TARGETS.length+' target city areas across '+countryCount+' countries; '+populatedCityCount+' currently contain mapped charging points.');
 const cityLinks=cityRows.map(function(c){
  const suffix=c.count?" — "+c.count.toLocaleString("en-IN")+" mapped":" — coverage pending";
  return '<a href="/'+c.slug+'/"><b>'+esc(c.name)+'</b><span>'+suffix+'</span><small>'+esc(c.country)+'</small></a>';
@@ -334,12 +335,12 @@ const stats=NATIONAL.metrics||[];
 const fmt=function(n){return Number(n).toLocaleString("en-IN");};
 const statsBlock='<section class="card ev-national-context" id="india-charging-context"><h2>India EV charging infrastructure — government-reported figures</h2><p>These national figures provide context; they are not a live count of map pins or working chargers.</p><div class="ev-national-grid">'+stats.map(function(x){return '<div class="ev-national-stat"><b>'+fmt(x.value)+'</b><span>'+esc(x.label)+'</span><small>As of '+esc(x.as_of)+' · '+esc(x.unit)+'</small></div>';}).join("")+'</div><p class="ev-data-note">Source: Ministry of Heavy Industries / Press Information Bureau, dated releases. A public charging-station location and an installed charger unit are different measures. The fast-charger station count is a subset of the public-station total.</p></section>';
 if(!home.includes('id="india-charging-context"'))home=home.replace(/<!-- BLOCK:CARD-popular-guides -->/,statsBlock+'\n<!-- BLOCK:CARD-popular-guides -->');
-const cityCollectionSchema={"@context":"https://schema.org","@type":"CollectionPage","name":"India EV charging map — "+populatedCityCount+" cities with mapped points","description":"Browse mapped EV charging points in cities with current directory data. Coverage expands as verified source records become available.","url":"https://evchargersnearme.pages.dev/","mainEntity":{"@type":"ItemList","numberOfItems":indexableCityRows.length,"itemListElement":indexableCityRows.map(function(c,i){return {"@type":"ListItem","position":i+1,"name":c.name+" EV charging map","url":"https://evchargersnearme.pages.dev/"+c.slug+"/"};})}};
+const cityCollectionSchema={"@context":"https://schema.org","@type":"CollectionPage","name":"Global EV charging map — "+populatedCityCount+" cities across "+countryCount+" countries","description":"Browse source-backed EV charging points across selected cities in multiple country pilots. Coverage expands as fresh data becomes available.","url":"https://evchargersnearme.pages.dev/","mainEntity":{"@type":"ItemList","numberOfItems":indexableCityRows.length,"itemListElement":indexableCityRows.map(function(c,i){return {"@type":"ListItem","position":i+1,"name":c.name+" EV charging map in "+c.country,"url":"https://evchargersnearme.pages.dev/"+c.slug+"/"};})}};
 if(!home.includes('"@type":"CollectionPage"'))home=home.replace(/<\/head>/i,'<script type="application/ld+json">'+JSON.stringify(cityCollectionSchema).replace(/</g,"\\u003c")+'</script>\n</head>');
 const htmlSitemapPath=path.join(PUBLIC,"sitemap","index.html");
 try{
  let htmlSitemap=await readFile(htmlSitemapPath,"utf8");
- const sitemapCityLinks=indexableCityRows.map(function(c){return '<li><a href="/'+c.slug+'/">'+esc(c.name)+' EV charging map ('+c.count.toLocaleString("en-IN")+' mapped)</a></li>';}).join("\n");
+ const sitemapCityLinks=indexableCityRows.map(function(c){return '<li><a href="/'+c.slug+'/">'+esc(c.name)+' EV charging map, '+esc(c.country)+' ('+c.count.toLocaleString("en-IN")+' mapped)</a></li>';}).join("\n");
  htmlSitemap=htmlSitemap.replace("<!-- GENERATED:INDEXABLE-CITIES -->",sitemapCityLinks);
  await writeFile(htmlSitemapPath,htmlSitemap,"utf8");
 }catch(error){throw new Error("Could not generate HTML sitemap: "+error.message);}

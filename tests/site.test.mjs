@@ -203,6 +203,9 @@ ok("station detail pages use shared navigation back to the map", stationLandingF
 ok("homepage makes the non-live nature of map pins explicit", /Pins are directory records, not live availability/.test(homeHtml));
 ok("country directory and landing pages are built", await exists(path.join(DIST,"countries","index.html")) && await exists(path.join(DIST,"countries","united-kingdom","index.html")));
 ok("international city targets are included in the generated city index", (await readFile(path.join(DIST,"city-config.js"),"utf8")).includes('"london"') && (await readFile(path.join(DIST,"city-config.js"),"utf8")).includes('"singapore"'));
+ok("legacy refresh generator keeps root metadata global", (await readFile(path.join(ROOT,"scripts","prepare-astro.mjs"),"utf8")).includes("Global EV Charging Map") && !(await readFile(path.join(ROOT,"scripts","prepare-astro.mjs"),"utf8")).includes("India EV Charging Map for"));
+ok("generated legacy city pages carry the country name", (await readFile(path.join(ROOT,"scripts","prepare-astro.mjs"),"utf8")).includes("EV charging data snapshot · "));
+
 ok("Leaflet stylesheet loads from Cloudflare cdnjs", homeHtml.includes("https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css") && homeHtml.includes("sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="));
 ok("marker cluster assets are pinned to Cloudflare cdnjs", mapJS.includes("cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3") && !mapJS.includes("unpkg.com"));
 ok("section motion respects reduced-motion preferences", (await readFile(path.join(DIST,"js","motion.js"),"utf8")).includes("prefers-reduced-motion") && (await readFile(path.join(DIST,"js","motion.js"),"utf8")).includes("IntersectionObserver"));
