@@ -99,6 +99,7 @@ jobs:
                 })(),
                 mapHeading: document.querySelector('.map-intro h2')?.textContent?.trim() || '',
                 navLinks: [...document.querySelectorAll('.home-nav a')].map(a => a.textContent.trim()),
+                searchPlaceholder: document.querySelector('#q')?.getAttribute('placeholder') || '',
                 overflow: Math.max(0, document.documentElement.scrollWidth - document.documentElement.clientWidth),
                 mapWidth: rect ? Math.round(rect.width) : 0,
                 mapHeight: rect ? Math.round(rect.height) : 0,
@@ -127,6 +128,7 @@ jobs:
             if (!metrics.heroImage.present || !metrics.heroImage.loaded || !metrics.heroImage.alt) problems.push('hero image missing, not loaded or missing alt text');
             if (!metrics.mapHeading) problems.push('map section heading missing');
             if (!metrics.navLinks.some(link => /map/i.test(link)) || !metrics.navLinks.some(link => /city/i.test(link))) problems.push('primary navigation is incomplete');
+            if (!/city|locality|coordinates/i.test(metrics.searchPlaceholder) || /pincode|DIGIPIN/i.test(metrics.searchPlaceholder)) problems.push('runtime search placeholder is not location-neutral: ' + metrics.searchPlaceholder);
             if (metrics.overflow > 2) problems.push('horizontal overflow ' + metrics.overflow + 'px');
             if (metrics.mapWidth < vp.width * 0.75) problems.push('map width too small: ' + metrics.mapWidth);
             if (metrics.mapHeight < 250) problems.push('map height too small: ' + metrics.mapHeight);

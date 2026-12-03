@@ -187,6 +187,7 @@ ok("place search is not restricted to India", !/countrycodes=in/i.test(mapJS));
 const homeHtml = await readFile(path.join(DIST, "index.html"), "utf8");
 ok("homepage presents worldwide discovery with explicit coverage limits", /Global EV Charger Map/.test(homeHtml) && /additional countries are being added/.test(homeHtml));
 ok("global search placeholder uses location-neutral wording", /placeholder="Search city, locality, charger or coordinates/.test(homeHtml) && !/placeholder="[^"]*(pincode|DIGIPIN)/i.test(homeHtml));
+ok("runtime map search placeholder stays location-neutral", /inp\.placeholder="Search city, locality, charger or coordinates/.test(mapJS) && !/inp\.placeholder="[^"]*(pincode|DIGIPIN)/i.test(mapJS));
 ok("homepage hero includes an accessible EV charging image", /class="hero-visual"/.test(homeHtml) && /alt="An electric car connected to a public EV charging station"/.test(homeHtml));
 ok("homepage exposes clear navigation to the map and city guides", /class="home-nav"/.test(homeHtml) && /href="#map"/.test(homeHtml) && /href="#block-city-guides"/.test(homeHtml));
 ok("homepage makes the non-live nature of map pins explicit", /Pins are directory records, not live availability/.test(homeHtml));

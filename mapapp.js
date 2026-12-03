@@ -474,7 +474,7 @@ function resolveQuery(v,cb){
   cb([]);
 }
 function bindSearch(inp){
-  inp.placeholder="Search any place, pincode, DIGIPIN or lat,lon\u2026";
+  inp.placeholder="Search city, locality, charger or coordinates\u2026";
   inp.setAttribute("autocomplete","off");
   inp.addEventListener("input",function(e){
     q=e.target.value.toLowerCase();render();
