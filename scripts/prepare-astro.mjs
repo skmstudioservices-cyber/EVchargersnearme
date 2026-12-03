@@ -12,7 +12,9 @@ if(!Array.isArray(TARGETS)||TARGETS.length<43)throw new Error("Expected at least
 await rm(PUBLIC,{recursive:true,force:true});
 await mkdir(PUBLIC,{recursive:true});
 const ignoreDirs=new Set([".git",".github","node_modules","dist","astro-public",".astro","src","scripts","supabase","coverage","tests",".vercel"]);
-const ignoreFiles=new Set(["index.html","package.json","package-lock.json","pnpm-lock.yaml","yarn.lock","astro.config.mjs",".nvmrc",".node-version",".gitignore","README.md","STRUCTURE.md","BLOCKS.md"]);
+// The production XML sitemap is rebuilt from final, indexable Astro HTML in scripts/postbuild.mjs.
+// Do not copy the old hand-maintained URL snapshot into the public build.
+const ignoreFiles=new Set(["index.html","package.json","package-lock.json","pnpm-lock.yaml","yarn.lock","astro.config.mjs",".nvmrc",".node-version",".gitignore","README.md","STRUCTURE.md","BLOCKS.md","sitemap.xml"]);
 
 const CITY_SLUGS=new Set(TARGETS.map(city=>city.slug));
 const STATIC_ROUTE_SLUGS=new Set(["about","digipin","privacy","sitemap","stations","guides","for-operators"]);
