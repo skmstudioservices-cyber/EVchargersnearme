@@ -5,6 +5,10 @@ on:
     branches: [main]
     paths:
       - ".github/workflows/browser-verify.yml"
+      - "data/**"
+      - "scripts/prepare-astro.mjs"
+      - "scripts/postbuild.mjs"
+      - "src/data/**"
       - "mapapp.js"
       - "theme.css"
       - "theme.js"
