@@ -74,6 +74,9 @@
     try{sessionApproved=sessionStorage.getItem("ev-route-consent-v1")==="yes";}catch(error){}
     if(sessionApproved){callback();return;}
     routeCallback=typeof callback==="function"?callback:null;
+    var provider=window.CFG&&window.CFG.routingProviderLabel?window.CFG.routingProviderLabel:"the configured routing service";
+    var routeDescription=root.querySelector("#ev-route-description");
+    if(routeDescription)routeDescription.textContent="Your start and destination coordinates will be sent to "+provider+" to calculate your route and turn-by-turn steps. The provider may keep request logs. This does not enable device location tracking.";
     showDialog(routeDialog);
   }
 
