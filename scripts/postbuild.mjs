@@ -169,7 +169,7 @@ JSON.parse(await readFile(path.join(DIST,"manifest.webmanifest"),"utf8"));
 const newCitySlugs=targets.filter(function(c){return !["delhi","mumbai","bengaluru","hyderabad","chennai","kolkata","pune","ahmedabad","jaipur","lucknow","surat","indore","chandigarh","bhopal","nagpur"].includes(c.slug);});
 const generatedCityPages=newCitySlugs.filter(function(c){return urls.includes(ORIGIN+"/"+c.slug+"/");}).length;
 console.log(JSON.stringify({
- build:"PASS",astro:"7.4.13",htmlFiles:htmlFiles.length,indexableSitemapUrls:urls.length,stationDetailPages,
+ build:"PASS",astro:packageJson.dependencies.astro,htmlFiles:htmlFiles.length,indexableSitemapUrls:urls.length,stationDetailPages,
  duplicates:0,offHost:0,canonicalAdded,omittedNoindex,omittedRedirect,omittedInvalid,
  targetCities:targets.length,citiesWithPoints:covered,emptyCityLayers:empty,
  geoJsonPoints:totalPoints,generatedCityPages,coreMapUI:"PASS",JS:"PASS",PWA:"PASS"
