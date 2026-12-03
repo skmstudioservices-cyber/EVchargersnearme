@@ -20,30 +20,30 @@
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <link rel="stylesheet" href="/theme.css">
 </head>
-<body class="text-page">
+<body class="map-page home-page text-page inner-info-page privacy-page">
 <!-- BLOCK:HEADER -->
-<header id="block-header"><div class="wrap"><img class="brandlogo" src="/favicon.svg" alt="EV Chargers Near Me" width="40" height="40"><div><b>EV Chargers Near Me</b><small>live OSM data · DIGIPIN directions</small></div></div></header>
+<header id="block-header"><div class="wrap"><a class="home-brand" href="/" aria-label="EV Chargers Near Me home"><img class="brandlogo" src="/favicon.svg" alt="" width="44" height="44" aria-hidden="true"><span class="home-brand-copy"><b>EV Chargers Near Me</b><small>Global search · source-backed directory</small></span></a><nav class="home-nav" aria-label="Primary site navigation"><a href="/#map">Explore map</a><a href="/#block-city-guides">City guides</a><a href="/guides/">Charging basics</a><a href="/countries/">Countries</a></nav></div></header>
 <!-- /BLOCK:HEADER -->
 <div class="wrap">
 <!-- BLOCK:CONTENT -->
-<main id="block-content">
-<nav style="font-size:.85rem;color:#64748b;padding:10px 0"><a href="/">← back to EV Chargers Near Me</a></nav>
-<h1 style="font-size:1.5rem;margin:6px 0 4px;color:#0f172a" id="block-h1">Privacy policy</h1>
-<p style="color:#64748b;font-size:.85rem">Last updated 29 September 2026 · plain English, no legalese</p>
+<main id="block-content" class="wrap info-page-main">
+<nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <span>Privacy</span></nav>
+<h1 id="block-h1">Privacy policy</h1>
+<p class="info-last-updated">Last updated 3 December 2026 · plain English</p>
 <!-- BLOCK:CARD-the-short-version -->
-<div id="block-the-short-version" class="card"><h2 id="block-the-short-version-h2">🧾 The short version</h2><p><b>You need no account, we sell nothing, and we never ask for your name, phone or payment details.</b> We collect anonymous visit statistics, feedback you choose to send, and optional community station observations you submit.</p></div>
+<div id="block-the-short-version" class="card home-section" data-reveal><h2 id="block-the-short-version-h2">🧾 The short version</h2><p><b>You need no account, we sell nothing, and we never ask for your name, phone or payment details.</b> We collect anonymous visit statistics, feedback you choose to send, and optional community station observations you submit.</p></div>
 <!-- /BLOCK:CARD-the-short-version -->
 <!-- BLOCK:CARD-what-we-collect-automatically -->
-<div id="block-what-we-collect-automatically" class="card"><h2 id="block-what-we-collect-automatically-h2">📊 What we collect automatically</h2>
-<ul style="margin:8px 0 8px 22px;color:#334155;font-size:.95rem">
+<div id="block-what-we-collect-automatically" class="card home-section" data-reveal><h2 id="block-what-we-collect-automatically-h2">📊 What we collect automatically</h2>
+<ul>
 <li>Anonymous usage statistics via Google Analytics (pages viewed, approximate city, device type). GA sets cookies; you can block them in your browser.</li>
 <li>The page you are on and which site/link you came from, so we know which pages to improve.</li>
 </ul></div>
 <!-- /BLOCK:CARD-what-we-collect-automatically -->
 <!-- BLOCK:CARD-the-feedback-popup-optional -->
-<div id="block-the-feedback-popup-optional" class="card"><h2 id="block-the-feedback-popup-optional-h2">🎤 The feedback popup (optional)</h2>
+<div id="block-the-feedback-popup-optional" class="card home-section" data-reveal><h2 id="block-the-feedback-popup-optional-h2">🎤 The feedback popup (optional)</h2>
 <p>Occasionally a small popup asks what's missing on this site. If you answer:</p>
-<ul style="margin:8px 0 8px 22px;color:#334155;font-size:.95rem">
+<ul>
 <li>Your <b>answer</b> (typed or voice-transcribed text) — only if you send it.</li>
 <li>The <b>page</b> you were on and your <b>browser type</b>, to understand the context.</li>
 <li>Skip it any time with the ✕ — nothing is sent unless you press "Send feedback".</li>
@@ -51,12 +51,12 @@
 <p>We use this only to decide what to build next. We do not sell it, share it or use it for ads.</p></div>
 <!-- /BLOCK:CARD-the-feedback-popup-optional -->
 <!-- BLOCK:CARD-map-data -->
-<div id="block-map-data" class="card"><h2 id="block-map-data-h2">🗺 Map data</h2><p>Charger/toilet locations come from <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> (ODbL licence) — public community data, not personal data. Directions use your start point only for that trip and it is not stored.</p></div>
+<div id="block-map-data" class="card home-section" data-reveal><h2 id="block-map-data-h2">🗺 Map data</h2><p>EV charger locations come from <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> (ODbL licence) — public community data, not personal data. Directions use your starting point only to request that route; the directory does not store it as an account or profile field.</p></div>
 <!-- /BLOCK:CARD-map-data -->
 <!-- BLOCK:CARD-community-station-observations -->
-<div id="block-community-station-observations" class="card"><h2 id="block-community-station-observations-h2">🗣 Community station observations</h2>
+<div id="block-community-station-observations" class="card home-section" data-reveal><h2 id="block-community-station-observations-h2">🗣 Community station observations</h2>
 <p>If you choose to share a charger update (for example, working status, access, cleanliness, soap, drinking water or restroom condition), we store the place identifier, the observation you select and its submission time. These updates are labelled as community observations, not operator-confirmed facts.</p>
-<ul style="margin:8px 0 8px 22px;color:#334155;font-size:.95rem">
+<ul>
 <li>To limit repeat submissions, your browser creates a random first-party ID stored in local storage. The server combines it with the network address into a keyed, daily-changing hash. The raw network address and browser ID are not stored in the observation table.</li>
 <li>The hash is used for one update per place and detail per day and basic rate limiting. Do not submit information about another person's identity.</li>
 <li>Observation counts and timestamps may be shown publicly for the relevant charger. Conflicting or old reports are not presented as verified current status.</li>
@@ -64,8 +64,8 @@
 <p>You can remove the local browser ID by clearing this site's local storage. This does not delete observations already submitted; for a removal request, contact <a href="mailto:skmstudio.services@gmail.com">skmstudio.services@gmail.com</a>.</p></div>
 <!-- /BLOCK:CARD-community-station-observations -->
 <!-- BLOCK:CARD-what-we-never-do -->
-<div id="block-what-we-never-do" class="card"><h2 id="block-what-we-never-do-h2">🔐 What we never do</h2>
-<ul style="margin:8px 0 8px 22px;color:#334155;font-size:.95rem">
+<div id="block-what-we-never-do" class="card home-section" data-reveal><h2 id="block-what-we-never-do-h2">🔐 What we never do</h2>
+<ul>
 <li>No accounts, no logins, no personal details.</li>
 <li>No selling or renting of data, ever.</li>
 <li>No advertising profiles, no third-party trackers beyond GA.</li>
@@ -73,21 +73,21 @@
 </ul></div>
 <!-- /BLOCK:CARD-what-we-never-do -->
 <!-- BLOCK:CARD-your-rights-dpdp-act-2023 -->
-<div id="block-your-rights-dpdp-act-2023" class="card"><h2 id="block-your-rights-dpdp-act-2023-h2">🇮🇳 Your rights (DPDP Act 2023)</h2><p>If you have shared feedback and want it deleted, or have any privacy question, email <a href="mailto:skmstudio.services@gmail.com">skmstudio.services@gmail.com</a> and we will act on it promptly.</p></div>
+<div id="block-your-rights-dpdp-act-2023" class="card home-section" data-reveal><h2 id="block-your-rights-dpdp-act-2023-h2">🇮🇳 Your rights (DPDP Act 2023)</h2><p>If you have shared feedback and want it deleted, or have any privacy question, email <a href="mailto:skmstudio.services@gmail.com">skmstudio.services@gmail.com</a> and we will act on it promptly.</p></div>
 <!-- /BLOCK:CARD-your-rights-dpdp-act-2023 -->
 <!-- BLOCK:CARD-related-pages -->
-<div id="block-related-pages" class="card"><h2 id="block-related-pages-h2">🗺 Related pages</h2><p><a href="/">Live map</a> · <a href="/privacy/">Privacy policy</a> · <a href="/about/">About this site</a></p></div>
+<div id="block-related-pages" class="card home-section" data-reveal><h2 id="block-related-pages-h2">🗺 Related pages</h2><p><a href="/">Live map</a> · <a href="/privacy/">Privacy policy</a> · <a href="/about/">About this site</a></p></div>
 <!-- /BLOCK:CARD-related-pages -->
 </main>
 <!-- /BLOCK:CONTENT -->
 </div>
 <!-- BLOCK:FOOTER -->
-<footer id="block-footer">EV Chargers Near Me &mdash; an SKM Studio Network site &middot; <a href="/">https://evchargersnearme.pages.dev</a> &middot; Map data &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> (ODbL)<br>
-General information only &middot; Emergency? Call <b>112</b> &middot; <a href="/privacy/">Privacy</a> &middot; <a href="/about/">About</a></footer>
+<footer id="block-footer" class="site-footer-home"><div class="footer-topline"><a class="footer-brand" href="/"><span class="footer-brand-mark" aria-hidden="true">ϟ</span><span><b>EV Chargers Near Me</b><small>Find your next charging stop.</small></span></a><a class="footer-map-link" href="/#map">Open global charging map <span aria-hidden="true">↗</span></a></div><div class="footer-bottomline"><span>© SKM Studio Network · Data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a> (ODbL)</span><nav aria-label="Footer navigation"><a href="/countries/">Countries</a><a href="/guides/">Guides</a><a href="/for-operators/">For operators</a><a href="/about/">About</a><a href="/privacy/">Privacy</a></nav></div><p class="footer-disclaimer">Directory information only. Map points do not represent live charger availability.</p></footer>
 <!-- /BLOCK:FOOTER -->
 <script src="/site.js" defer></script>
 <script src="/theme.js" defer></script>
 <script src="/pwa.js" defer></script>
 <script src="/js/analytics.js" defer></script>
+<script src="/js/motion.js" defer></script>
 </body>
 </html>
