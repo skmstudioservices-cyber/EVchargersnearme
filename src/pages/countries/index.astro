@@ -1,0 +1,45 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import HomeHeader from "../../components/home/HomeHeader.astro";
+import HomeFooter from "../../components/home/HomeFooter.astro";
+import { readFile } from "node:fs/promises";
+import path from "node:path";
+const targets=JSON.parse(await readFile(path.join(process.cwd(),"data/city-targets.json"),"utf8")).cities;
+const manifest=JSON.parse(await readFile(path.join(process.cwd(),"data/manifest.json"),"utf8"));
+const counts=manifest.cities||{};
+const grouped=[...targets.reduce((map,city)=>{
+ const slug=city.country_slug||"india";
+ if(!map.has(slug))map.set(slug,{slug,name:city.country||"India",cities:[]});
+ map.get(slug).cities.push({...city,count:Number(counts[city.slug]?.n||0)});
+ return map;
+},new Map())].map(([slug,country])=>{
+ const total=country.cities.reduce((sum,city)=>sum+city.count,0);
+ const mapped=country.cities.filter(city=>city.count>0).length;
+ return {...country,total,mapped};
+}).sort((a,b)=>a.name.localeCompare(b.name));
+const base="https://evchargersnearme.pages.dev";
+const title="EV Charging Maps by Country | Global EV Charger Directory";
+const description="Browse EV charging station maps by country and city. Explore source-backed pilot coverage in India, Europe, North America, Asia-Pacific and the Middle East.";
+const canonical=base+"/countries/";
+const jsonld={"@context":"https://schema.org","@type":"CollectionPage","name":title,"description":description,"url":canonical,
+ "mainEntity":{"@type":"ItemList","numberOfItems":grouped.length,"itemListElement":grouped.map((g,i)=>({"@type":"ListItem","position":i+1,"name":"EV charging stations in "+g.name,"url":canonical+g.slug+"/"}))}};
+---
+<BaseLayout title={title} description={description} canonical={canonical} jsonld={[jsonld]} bodyClass="map-page home-page country-directory-page">
+  <HomeHeader mapHref="/#map"/>
+  <main class="wrap country-directory-main">
+    <section class="card home-section country-index-hero" data-reveal>
+      <p class="section-kicker">GLOBAL DIRECTORY</p>
+      <h1>EV charging station maps by country</h1>
+      <p class="lead">Explore public EV charging locations by country, then open a city map to search charger records, connectors and operator details that are present in the source data.</p>
+      <div class="country-index-grid">
+        {grouped.map(group=><a class="country-index-card" href={"/countries/"+group.slug+"/"}>
+          <span class="country-card-mark" aria-hidden="true">◎</span>
+          <b>{group.name}</b>
+          <span>{group.mapped} of {group.cities.length} target city areas have mapped records</span>
+          <small>{group.total.toLocaleString("en-IN")} mapped points in the current snapshot</small>
+        </a>)}
+      </div>
+    </section>
+  </main>
+  <HomeFooter/>
+</BaseLayout>

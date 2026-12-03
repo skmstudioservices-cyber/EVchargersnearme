@@ -1,0 +1,70 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import HomeHeader from "../../components/home/HomeHeader.astro";
+import HomeFooter from "../../components/home/HomeFooter.astro";
+import { readFile } from "node:fs/promises";
+import path from "node:path";
+export async function getStaticPaths(){
+ const targets=JSON.parse(await readFile(path.join(process.cwd(),"data/city-targets.json"),"utf8")).cities;
+ const manifest=JSON.parse(await readFile(path.join(process.cwd(),"data/manifest.json"),"utf8"));
+ const counts=manifest.cities||{};
+ const groups=[...targets.reduce((map,city)=>{
+   const slug=city.country_slug||"india";
+   if(!map.has(slug))map.set(slug,{slug,name:city.country||"India",code:city.country_code||"IN",cities:[]});
+   map.get(slug).cities.push({...city,count:Number(counts[city.slug]?.n||0)});
+   return map;
+ },new Map())].map(([slug,country])=>({...country,total:country.cities.reduce((sum,city)=>sum+city.count,0)}));
+ return groups.map(country=>({params:{slug:country.slug},props:{country}}));
+}
+const {country}=Astro.props;
+const mappedCities=country.cities.filter(city=>city.count>0);
+const indexableCities=country.cities.filter(city=>city.count>=5);
+const noindex=country.total<5;
+const title="EV Charging Stations in "+country.name+" | EV Charger Map & City Guides";
+const description="Find electric vehicle charging stations in "+country.name+". Explore "+country.total.toLocaleString("en-IN")+" mapped locations across selected pilot cities, with operator, connector and power details where recorded.";
+const base="https://evchargersnearme.pages.dev";
+const canonical=base+"/countries/"+country.slug+"/";
+const faqs=[
+ {q:"How do I find EV charging stations in "+country.name+"?",a:"Choose a city with mapped coverage and open its map. Search by station, locality or operator where recorded, then confirm compatibility, access and live availability with the operator."},
+ {q:"Does this "+country.name+" EV charger map show live availability?",a:"No. It shows source-backed directory records, not real-time working, occupancy or payment status. Check the charging network's official app before travelling."},
+ {q:"Why are connector or power details missing?",a:"Source coverage differs by place and contributor. Blank connector, power, opening-hour or price fields mean not recorded; the directory does not infer missing specifications."}
+];
+const schemas=[
+ {"@context":"https://schema.org","@type":"CollectionPage","name":title,"description":description,"url":canonical,"inLanguage":"en",
+  "mainEntity":{"@type":"ItemList","numberOfItems":indexableCities.length,"itemListElement":indexableCities.map((city,index)=>({"@type":"ListItem","position":index+1,"name":city.name+" EV charging stations","url":base+"/"+city.slug+"/"}))}},
+ {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":base+"/"},{"@type":"ListItem","position":2,"name":"Countries","item":base+"/countries/"},{"@type":"ListItem","position":3,"name":country.name,"item":canonical}]},
+ {"@context":"https://schema.org","@type":"FAQPage","mainEntity":faqs.map(f=>({"@type":"Question","name":f.q,"acceptedAnswer":{"@type":"Answer","text":f.a}}))}
+];
+---
+<BaseLayout title={title} description={description} canonical={canonical} jsonld={schemas} noindex={noindex} bodyClass="map-page home-page country-page">
+  <HomeHeader mapHref="/#map"/>
+  <main class="wrap country-main">
+    <nav aria-label="Breadcrumb" class="breadcrumbs"><a href="/">Home</a> / <a href="/countries/">Countries</a> / <span>{country.name}</span></nav>
+    <article class="card home-section country-hero" data-reveal>
+      <p class="section-kicker">COUNTRY PILOT · {country.code}</p>
+      <h1>EV charging stations in {country.name}</h1>
+      <p class="lead">Find EV charging points in {country.name}. This country page brings together selected city maps for public charging locations, including electric car charging stations, EV charger locations and charging points recorded by OpenStreetMap contributors.</p>
+      <div class="country-summary-grid">
+        <div><strong>{country.total.toLocaleString("en-IN")}</strong><span>mapped source records</span></div>
+        <div><strong>{mappedCities.length}</strong><span>pilot cities with records</span></div>
+        <div><strong>{country.cities.length}</strong><span>target city areas</span></div>
+      </div>
+      <p class="country-keyword-copy">Search for an EV charger near you, a public EV charging station, an electric vehicle charging point or a city charging map. Available details vary by location; a listing does not guarantee that the charger is operating now.</p>
+    </article>
+    <section class="card home-section" data-reveal>
+      <div class="section-heading"><div><p class="section-kicker">CITY COVERAGE</p><h2>EV charging maps in {country.name}</h2><p>Open a city to inspect its mapped locations and available source tags.</p></div></div>
+      <div class="country-city-grid">
+        {country.cities.map(city=><a href={"/"+city.slug+"/"} class="country-city-card">
+          <span class="city-card-mark" aria-hidden="true">⌖</span><span><b>{city.name}</b><small>{city.state}</small></span>
+          <strong>{city.count>=5?city.count.toLocaleString("en-IN")+" mapped":city.count>0?city.count+" sparse":"Coverage pending"}</strong>
+        </a>)}
+      </div>
+    </section>
+    <section class="card home-section country-faq" data-reveal>
+      <h2>Common questions about EV charging in {country.name}</h2>
+      {faqs.map(f=><details><summary>{f.q}</summary><p>{f.a}</p></details>)}
+    </section>
+    <p class="country-backlinks"><a href="/countries/">Browse all country maps</a> · <a href="/#map">Open the global EV charger map</a></p>
+  </main>
+  <HomeFooter/>
+</BaseLayout>
