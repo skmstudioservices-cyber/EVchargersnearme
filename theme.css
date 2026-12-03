@@ -1135,3 +1135,19 @@ body.home-page #block-content section.home-section h2{
 body.home-page #block-quick-tips .tip-card p{
   font-size:16px!important;line-height:1.68!important;font-weight:550!important
 }
+
+
+/* City map pages use a 16px minimum for all reading copy, including the city hero. */
+body.home-page.city-page #block-hero p:not(.ev-data-note),
+body.home-page.city-page main p:not(.ev-data-note),
+body.home-page.city-page main li,
+body.home-page.city-page main dd{
+  font-size:16px!important;
+  line-height:1.68!important;
+  font-weight:550!important;
+}
+body.home-page.city-page main h2{
+  font-size:clamp(24px,2.25vw,31px)!important;
+  line-height:1.2!important;
+  font-weight:850!important;
+}
