@@ -1,0 +1,155 @@
+/* EV Chargers Near Me — shared brand tokens and component finish.
+   The existing theme.css remains the compatibility layer during the Astro migration. */
+:root{
+  --ac:#10B981;
+  --ac2:#34D399;
+  --acsoft:#E6FAF2;
+  --bg:#F4F8F7;
+  --surface:#FFFFFF;
+  --surface2:#EAF1EF;
+  --text:#142B35;
+  --text2:#405762;
+  --muted:#6B8088;
+  --line:#DCE7E3;
+  --header-bg:#071826;
+  --on-dark:#E8F4F0;
+  --shadow:0 8px 24px rgba(7,24,38,.07);
+  --brand-hero:#071826;
+  --brand-green-dark:#047857;
+  --brand-blue:#2563EB;
+  --brand-amber:#D97706;
+  --brand-red:#DC2626;
+  --radius-card:18px;
+  --radius-control:12px;
+  --ease-brand:cubic-bezier(.2,.7,.2,1);
+}
+html[data-theme="dark"]{
+  --bg:#07141D;
+  --surface:#102532;
+  --surface2:#173441;
+  --text:#E8F4F0;
+  --text2:#C3D5D4;
+  --muted:#A4BAC0;
+  --line:#29414A;
+  --acsoft:#123D31;
+  --header-bg:#06131D;
+  --shadow:0 12px 32px rgba(0,0,0,.22);
+}
+@media(prefers-color-scheme:dark){
+  html[data-theme="auto"]{
+    --bg:#07141D;--surface:#102532;--surface2:#173441;
+    --text:#E8F4F0;--text2:#C3D5D4;--muted:#A4BAC0;--line:#29414A;
+    --acsoft:#123D31;--header-bg:#06131D;--shadow:0 12px 32px rgba(0,0,0,.22);
+  }
+}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+button,input,select,textarea{font:inherit}
+button,a,.fbtn,.kwc,.chip,.btnp,.btns{ -webkit-tap-highlight-color:transparent }
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{
+  outline:3px solid rgba(16,185,129,.5);outline-offset:3px
+}
+
+/* Header and hero are one coherent brand surface. */
+.home-page #block-header,
+.home-page .site-header{background:#071826;border-color:rgba(255,255,255,.10)}
+.home-page .hero{
+  background:
+    radial-gradient(ellipse at 84% 18%,rgba(16,185,129,.22),transparent 35%),
+    radial-gradient(ellipse at 6% 92%,rgba(52,211,153,.10),transparent 38%),
+    linear-gradient(118deg,#071826 0%,#0B2430 55%,#0E3437 100%);
+}
+.home-page .hero::before{
+  opacity:.15;
+  background-image:linear-gradient(rgba(226,250,242,.055) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(226,250,242,.055) 1px,transparent 1px);
+}
+.home-page .hero h1 em{color:#6EE7B7}
+.home-page .home-nav a:hover{color:#6EE7B7}
+.home-page .home-eyebrow{border-color:rgba(110,231,183,.3);background:rgba(16,185,129,.11);color:#B8F5DC}
+.home-page .hero .search button{
+  background:linear-gradient(135deg,#34D399 0%,#10B981 100%);
+  color:#052E25;box-shadow:0 6px 18px rgba(16,185,129,.22)
+}
+.home-page .hero .search button:hover{filter:brightness(1.06);transform:translateY(-1px)}
+.home-page .hero .chip{border-color:rgba(220,245,238,.2);background:rgba(255,255,255,.065)}
+.home-page .hero .chip:hover{border-color:#6EE7B7;background:rgba(16,185,129,.16)}
+
+/* Consistent surface treatment for shared cards, guide blocks and directory cards. */
+.home-page .card.home-section,
+.home-page .country-index-card,
+.home-page .country-city-card,
+.home-page .city-directory-card,
+.home-page .guide-grid>a,
+.home-page .operator-main>section,
+.home-page .station-detail-card{
+  border-color:var(--line);border-radius:var(--radius-card);
+  box-shadow:var(--shadow);transition:transform .2s var(--ease-brand),border-color .2s ease,box-shadow .2s ease,background .2s ease
+}
+.home-page .card.home-section{background:var(--surface)}
+.home-page .card.home-section:hover{border-color:rgba(16,185,129,.32)}
+.home-page .country-index-card,.home-page .country-city-card,.home-page .city-directory-card,.home-page .guide-grid>a{background:var(--surface2)}
+.home-page .country-index-card:hover,.home-page .country-city-card:hover,.home-page .city-directory-card:hover,.home-page .guide-grid>a:hover{
+  border-color:var(--ac);box-shadow:0 12px 28px rgba(7,24,38,.10)
+}
+.home-page .section-orbit,.home-page .tip-icon,.home-page .city-card-mark,.home-page .map-coverage-icon{
+  background:var(--acsoft);color:var(--brand-green-dark)
+}
+.home-page .section-kicker,.home-page .map-section-kicker,.home-page .step-index{color:var(--brand-green-dark)}
+html[data-theme="dark"] .home-page .section-kicker,
+html[data-theme="dark"] .home-page .map-section-kicker,
+html[data-theme="dark"] .home-page .step-index{color:#6EE7B7}
+html[data-theme="auto"] .home-page .section-kicker,
+html[data-theme="auto"] .home-page .map-section-kicker,
+html[data-theme="auto"] .home-page .step-index{color:#6EE7B7}
+
+/* Buttons: one hierarchy for all Astro page types. */
+.search button,.nearbtn,.mapcta,.btnp,.ev-report-submit,.ev-observation-submit,.ev-consent-primary{
+  min-height:44px;border-radius:var(--radius-control);font-weight:800;
+  transition:transform .18s var(--ease-brand),filter .18s ease,box-shadow .18s ease,border-color .18s ease
+}
+.search button,.mapcta,.btnp,.ev-report-submit,.ev-observation-submit,.ev-consent-primary{
+  background:linear-gradient(135deg,#34D399,#10B981);border-color:#10B981;color:#052E25
+}
+.nearbtn{background:#0B2430;color:#F4FBF8;border:1px solid rgba(16,185,129,.45)}
+.search button:hover,.nearbtn:hover,.mapcta:hover,.btnp:hover,.ev-report-submit:hover,.ev-consent-primary:hover{
+  transform:translateY(-1px);filter:brightness(1.04);box-shadow:0 8px 18px rgba(16,185,129,.18)
+}
+button:disabled,.btnp[aria-disabled=true]{opacity:.55;cursor:not-allowed;transform:none;box-shadow:none}
+.btns{border-color:var(--line);border-radius:var(--radius-control);background:var(--surface);color:var(--text)!important}
+.btns:hover{border-color:var(--ac);background:var(--acsoft);filter:none}
+
+/* Filters and search chips. A selected chip has a border and a filled surface. */
+.fbtn,.kwc{
+  min-height:40px;padding:8px 13px;border:1px solid var(--line);border-radius:999px;
+  background:var(--surface);color:var(--text2);font-weight:700;
+  transition:background .18s ease,border-color .18s ease,color .18s ease,transform .18s ease
+}
+.fbtn:hover,.kwc:hover{border-color:var(--ac);color:var(--brand-green-dark)}
+.fbtn.on,.kwc.on{background:var(--acsoft);border-color:var(--ac);color:var(--brand-green-dark)}
+html[data-theme="dark"] .fbtn.on,html[data-theme="dark"] .kwc.on,
+html[data-theme="auto"] .fbtn.on,html[data-theme="auto"] .kwc.on{color:#A9F4D7}
+.chip:not(.hero .chip){background:var(--acsoft);border-color:rgba(16,185,129,.22);color:var(--text)}
+.chip:not(.hero .chip):hover{background:var(--ac);border-color:var(--ac);color:#052E25}
+
+/* Maps and supporting UI. Keep attribution visible and never obscure Leaflet controls. */
+.home-page .map-section{padding-top:34px}
+.home-page .mapbar{border-color:var(--line);background:var(--surface);border-radius:16px 16px 0 0}
+.home-page #map{border-color:var(--line);border-radius:0 0 18px 18px}
+#routeinfo{background:var(--acsoft);border-color:var(--ac);color:var(--brand-green-dark)}
+html[data-theme="dark"] #routeinfo,html[data-theme="auto"] #routeinfo{color:#B8F5DC}
+.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:var(--surface);color:var(--text)}
+.leaflet-control-attribution{background:var(--surface)!important;color:var(--muted)!important}
+.leaflet-control-attribution a{color:var(--muted)!important}
+#themeBtn{border-color:rgba(16,185,129,.28);box-shadow:0 8px 24px rgba(7,24,38,.14)}
+#themeBtn:hover{border-color:var(--ac);box-shadow:0 10px 25px rgba(16,185,129,.18)}
+
+/* Footer reuses the exact source logo. */
+.home-page .footer-brand-logo{display:block;flex:0 0 44px;width:44px;height:44px;border-radius:13px;object-fit:contain}
+.home-page .footer-brand-mark{display:none!important}
+
+/* Motion is deliberately short and subtle; reduced-motion users get static controls. */
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
