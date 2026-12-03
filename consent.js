@@ -6,8 +6,10 @@
   var banner=root.querySelector("#ev-consent-banner");
   var preferences=root.querySelector("#ev-consent-preferences");
   var locationDialog=root.querySelector("#ev-location-consent");
+  var routeDialog=root.querySelector("#ev-route-consent");
   var analyticsToggle=root.querySelector("#ev-consent-analytics");
   var locationCallback=null;
+  var routeCallback=null;
   var analyticsLoaded=false;
 
   function read(){
@@ -67,6 +69,14 @@
     analyticsToggle.checked=!!(state&&state.analytics);
     showDialog(preferences);
   }
+  function requestRoute(callback){
+    var sessionApproved=false;
+    try{sessionApproved=sessionStorage.getItem("ev-route-consent-v1")==="yes";}catch(error){}
+    if(sessionApproved){callback();return;}
+    routeCallback=typeof callback==="function"?callback:null;
+    showDialog(routeDialog);
+  }
+
   function requestLocation(reason,callback){
     var sessionApproved=false;
     try{sessionApproved=sessionStorage.getItem("ev-location-consent-v1")==="yes";}catch(error){}
@@ -88,6 +98,13 @@
   root.querySelector("[data-consent-save]").addEventListener("click",function(){save(analyticsToggle.checked);closeDialog(preferences);});
   document.querySelectorAll("[data-ev-consent-settings]").forEach(function(button){button.addEventListener("click",openPreferences);});
   root.querySelector("[data-location-cancel]").addEventListener("click",function(){locationCallback=null;closeDialog(locationDialog);});
+  root.querySelector("[data-route-cancel]").addEventListener("click",function(){routeCallback=null;closeDialog(routeDialog);});
+  root.querySelector("[data-route-allow]").addEventListener("click",function(){
+    var callback=routeCallback;routeCallback=null;
+    try{sessionStorage.setItem("ev-route-consent-v1","yes");}catch(error){}
+    closeDialog(routeDialog);
+    if(callback)callback();
+  });
   root.querySelector("[data-location-allow]").addEventListener("click",function(){
     var callback=locationCallback;locationCallback=null;
     try{sessionStorage.setItem("ev-location-consent-v1","yes");}catch(error){}
@@ -99,6 +116,7 @@
     has:has,
     openPreferences:openPreferences,
     requestLocation:requestLocation,
+    requestRoute:requestRoute,
     get:function(){return read()||{essential:true,analytics:false,updatedAt:null};}
   };
   var current=read();
