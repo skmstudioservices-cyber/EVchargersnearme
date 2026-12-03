@@ -202,6 +202,7 @@ const stationLandingHtml = stationLandingFiles.length ? await readFile(stationLa
 ok("station detail pages use shared navigation back to the map", stationLandingFiles.length > 0 && stationLandingHtml.includes('class="home-nav"') && stationLandingHtml.includes('href="/#map"'));
 ok("homepage makes the non-live nature of map pins explicit", /Pins are directory records, not live availability/.test(homeHtml));
 ok("country directory and landing pages are built", await exists(path.join(DIST,"countries","index.html")) && await exists(path.join(DIST,"countries","united-kingdom","index.html")));
+ok("route-planning guide is generated with its own canonical content", await exists(path.join(DIST,"guides","ev-charging-stations-on-my-route","index.html")));
 ok("international city targets are included in the generated city index", (await readFile(path.join(DIST,"city-config.js"),"utf8")).includes('"london"') && (await readFile(path.join(DIST,"city-config.js"),"utf8")).includes('"singapore"'));
 ok("legacy refresh generator keeps root metadata global", (await readFile(path.join(ROOT,"scripts","prepare-astro.mjs"),"utf8")).includes("Global EV Charging Map") && !(await readFile(path.join(ROOT,"scripts","prepare-astro.mjs"),"utf8")).includes("India EV Charging Map for"));
 ok("generated legacy city pages carry the country name", (await readFile(path.join(ROOT,"scripts","prepare-astro.mjs"),"utf8")).includes("EV charging data snapshot · "));

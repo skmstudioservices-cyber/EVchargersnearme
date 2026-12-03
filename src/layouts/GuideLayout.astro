@@ -12,12 +12,12 @@ const { title, description, intro, sections = [], faqs = [], slug } = Astro.prop
 const origin = "https://evchargersnearme.pages.dev";
 const canonical = origin + "/guides/" + slug + "/";
 const organization = { "@type": "Organization", name: "SKM Studio Network", url: origin + "/" };
-const article = { "@context": "https://schema.org", "@type": "Article", headline: title, description, datePublished: "2026-12-01", dateModified: "2026-12-01", inLanguage: "en-IN", mainEntityOfPage: canonical, author: organization, publisher: organization, isAccessibleForFree: true };
+const article = { "@context": "https://schema.org", "@type": "Article", headline: title, description, datePublished: "2026-12-01", dateModified: "2026-12-01", inLanguage: "en", mainEntityOfPage: canonical, author: organization, publisher: organization, isAccessibleForFree: true };
 const breadcrumbSchema = { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [{ "@type": "ListItem", position: 1, name: "Home", item: origin + "/" }, { "@type": "ListItem", position: 2, name: "Guides", item: origin + "/guides/" }, { "@type": "ListItem", position: 3, name: title, item: canonical }] };
 const json = (value) => JSON.stringify(value).replace(/</g, "\\u003c");
 ---
 <!doctype html>
-<html lang="en-IN">
+<html lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -40,7 +40,7 @@ const json = (value) => JSON.stringify(value).replace(/</g, "\\u003c");
   <main class="wrap guide-main mx-auto w-full max-w-4xl px-4 py-6">
     <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Guides", href: "/guides/" }, { label: title }]} />
     <article class="card home-section guide-article p-6" data-reveal>
-      <p class="ev-data-note">India EV charging guide · Source-backed directory guidance</p>
+      <p class="ev-data-note">EV charging guide · Global directory guidance</p>
       <h1>{title}</h1>
       <p class="lead">{intro}</p>
       <GuideToc sections={sections} />
