@@ -1,0 +1,100 @@
+---
+const { title = "DIGIPIN converter" } = Astro.props;
+---
+<section class="digipin-tool card home-section" data-digipin-tool>
+  <div class="digipin-tool__heading">
+    <p class="section-kicker">INDIA POST DIGITAL ADDRESS</p>
+    <h2>{title}</h2>
+    <p>Convert an Indian latitude/longitude pair to a 10-character DIGIPIN, or decode a DIGIPIN to its cell-centre coordinates. This tool does not request device location.</p>
+  </div>
+  <div class="digipin-tool__grid">
+    <form class="digipin-tool__form" data-encode-form>
+      <h3>Coordinates to DIGIPIN</h3>
+      <label>Latitude<input name="lat" inputmode="decimal" placeholder="28.6139" required /></label>
+      <label>Longitude<input name="lon" inputmode="decimal" placeholder="77.2090" required /></label>
+      <button class="btnp" type="submit">Generate DIGIPIN</button>
+      <p class="digipin-tool__result" data-encode-result aria-live="polite"></p>
+    </form>
+    <form class="digipin-tool__form" data-decode-form>
+      <h3>DIGIPIN to coordinates</h3>
+      <label>10-character DIGIPIN<input name="pin" maxlength="10" minlength="10" autocapitalize="characters" placeholder="Enter DIGIPIN" required /></label>
+      <button class="btns" type="submit">Decode DIGIPIN</button>
+      <p class="digipin-tool__result" data-decode-result aria-live="polite"></p>
+    </form>
+  </div>
+  <p class="digipin-tool__note">A decoded coordinate is the centre of the encoded grid cell, not a survey of a specific charger bay. Verify the entrance and exact charger position before travelling.</p>
+</section>
+
+<script is:inline>
+(() => {
+  const root = document.querySelector("[data-digipin-tool]");
+  if (!root) return;
+  const GRID = [["F","C","9","8"],["J","3","2","7"],["K","4","5","6"],["L","M","P","T"]];
+  const BOUNDS = {minLat:2.5,maxLat:38.5,minLon:63.5,maxLon:99.5};
+  const encode = (lat,lon) => {
+    if (!Number.isFinite(lat) || !Number.isFinite(lon) || lat<BOUNDS.minLat || lat>BOUNDS.maxLat || lon<BOUNDS.minLon || lon>BOUNDS.maxLon) return null;
+    let minLat=BOUNDS.minLat,maxLat=BOUNDS.maxLat,minLon=BOUNDS.minLon,maxLon=BOUNDS.maxLon,pin="";
+    for(let i=0;i<10;i++){
+      const latStep=(maxLat-minLat)/4,lonStep=(maxLon-minLon)/4;
+      let row=3-Math.floor((lat-minLat)/latStep),col=Math.floor((lon-minLon)/lonStep);
+      row=Math.max(0,Math.min(row,3));col=Math.max(0,Math.min(col,3));
+      pin+=GRID[row][col];
+      maxLat=minLat+latStep*(4-row);minLat=minLat+latStep*(3-row);
+      minLon=minLon+lonStep*col;maxLon=minLon+lonStep*(col+1);
+    }
+    return pin;
+  };
+  const decode = pin => {
+    pin=String(pin||"").toUpperCase().replace(/\s/g,"");
+    if (!/^[FC98J327K456LMPT]{10}$/.test(pin)) return null;
+    let minLat=BOUNDS.minLat,maxLat=BOUNDS.maxLat,minLon=BOUNDS.minLon,maxLon=BOUNDS.maxLon;
+    for(let i=0;i<10;i++){
+      const latStep=(maxLat-minLat)/4,lonStep=(maxLon-minLon)/4;
+      let row=-1,col=-1;
+      for(let y=0;y<4;y++)for(let x=0;x<4;x++)if(GRID[y][x]===pin[i]){row=y;col=x;}
+      if(row<0)return null;
+      maxLat=minLat+latStep*(4-row);minLat=minLat+latStep*(3-row);
+      minLon=minLon+lonStep*col;maxLon=minLon+lonStep*(col+1);
+    }
+    return {lat:(minLat+maxLat)/2,lon:(minLon+maxLon)/2};
+  };
+  const resultLink = (lat,lon) => '<a class="btns" href="/?to='+lat.toFixed(6)+','+lon.toFixed(6)+'#map">Open location on EV Chargers Near Me map</a>';
+  root.querySelector("[data-encode-form]").addEventListener("submit",event=>{
+    event.preventDefault();
+    const form=event.currentTarget,lat=Number(form.elements.lat.value),lon=Number(form.elements.lon.value),pin=encode(lat,lon),out=root.querySelector("[data-encode-result]");
+    out.textContent=pin?"DIGIPIN: "+pin:"Enter valid coordinates within India’s DIGIPIN coverage bounds.";
+    if(pin)out.insertAdjacentHTML("beforeend",' <button type="button" class="digipin-copy" data-copy-pin="'+pin+'">Copy</button>');
+  });
+  root.querySelector("[data-decode-form]").addEventListener("submit",event=>{
+    event.preventDefault();
+    const pin=event.currentTarget.elements.pin.value.trim().toUpperCase(),point=decode(pin),out=root.querySelector("[data-decode-result]");
+    out.textContent=point?"Cell centre: "+point.lat.toFixed(6)+", "+point.lon.toFixed(6):"Enter a valid 10-character DIGIPIN.";
+    if(point)out.insertAdjacentHTML("beforeend"," "+resultLink(point.lat,point.lon));
+  });
+  root.addEventListener("click",event=>{
+    const button=event.target.closest("[data-copy-pin]");
+    if(!button)return;
+    const pin=button.dataset.copyPin;
+    if(navigator.clipboard?.writeText)navigator.clipboard.writeText(pin).then(()=>{button.textContent="Copied";}).catch(()=>{button.textContent=pin;});
+    else button.textContent=pin;
+  });
+})();
+</script>
+
+<style>
+.digipin-tool{padding:22px}
+.digipin-tool__heading{max-width:720px}
+.digipin-tool__heading h2{margin:4px 0 8px;font-size:1.35rem;font-weight:900}
+.digipin-tool__heading>p:last-child{color:var(--text2);line-height:1.65}
+.digipin-tool__grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:18px}
+.digipin-tool__form{display:grid;gap:10px;padding:16px;border:1px solid var(--line);border-radius:15px;background:var(--surface2)}
+.digipin-tool__form h3{margin:0;font-size:1rem;font-weight:850}
+.digipin-tool__form label{display:grid;gap:5px;font-size:.83rem;font-weight:800}
+.digipin-tool__form input{width:100%;min-height:44px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--text);font:inherit}
+.digipin-tool__form button{justify-self:start;min-height:42px}
+.digipin-tool__result{min-height:28px;margin:0;color:var(--text2);font-size:.84rem;overflow-wrap:anywhere}
+.digipin-tool__result a{display:inline-block;margin:6px 0}
+.digipin-copy{margin-left:7px;padding:5px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--text);font-weight:800;cursor:pointer}
+.digipin-tool__note{margin:14px 0 0;color:var(--muted);font-size:.8rem;line-height:1.6}
+@media(max-width:700px){.digipin-tool__grid{grid-template-columns:1fr}.digipin-tool{padding:17px}}
+</style>
