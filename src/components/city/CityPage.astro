@@ -93,7 +93,7 @@ const json = (v) => JSON.stringify(v).replace(/</g,"\\u003c");
   <meta property="og:image" content={base + "/og-image.png"} />
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="stylesheet" href="/theme.css" />
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="anonymous" />
   <script type="application/ld+json" set:html={json(pageSchema)}></script>
   <script type="application/ld+json" set:html={json(breadcrumbSchema)}></script>
 </head>
@@ -161,5 +161,6 @@ const json = (v) => JSON.stringify(v).replace(/</g,"\\u003c");
   <script is:inline src="/theme.js" defer></script>
   <script is:inline src="/pwa.js" defer></script>
   <script is:inline src="/js/analytics.js" defer></script>
+  <script is:inline src="/js/motion.js" defer></script>
 </body>
 </html>

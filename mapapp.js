@@ -13,8 +13,8 @@ if (!mapEl) return;
 
 /* ===== BLOCK:JS-CLUSTER-CSS ===== */
 if (!document.getElementById("mc-css")) {
-  [["mc-css","https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css"],
-   ["mc-css2","https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css"]]
+  [["mc-css","https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/MarkerCluster.css"],
+   ["mc-css2","https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/MarkerCluster.Default.css"]]
   .forEach(function(p){
     var l=document.createElement("link"); l.id=p[0]; l.rel="stylesheet"; l.href=p[1];
     document.head.appendChild(l);
@@ -70,7 +70,7 @@ function mcReady(){return !!(window.L&&window.L.markerClusterGroup);}
 if(!mcReady()){
   (function(){
     var s=document.createElement("script");
-    s.src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js";
+    s.src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.min.js";
     s.async=true;
     s.onload=function(){try{if(typeof render==="function"&&all.length)render();}catch(e){}};
     document.head.appendChild(s);
