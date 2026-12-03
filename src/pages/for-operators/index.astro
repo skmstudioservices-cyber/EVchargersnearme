@@ -1,8 +1,7 @@
 ---
-import SeoHead from "../../components/seo/SeoHead.astro";
+import BaseLayout from "../../layouts/BaseLayout.astro";
 import HomeHeader from "../../components/home/HomeHeader.astro";
 import HomeFooter from "../../components/home/HomeFooter.astro";
-import "../../styles/tailwind.css";
 
 const base = "https://evchargersnearme.pages.dev";
 const canonical = base + "/for-operators/";
@@ -42,67 +41,57 @@ const faq = [
   { q: "How do you handle a station that has closed?", a: "Report it with the report button on any station page. Closed and duplicate reports are reviewed together with new submissions." },
 ];
 ---
-<!doctype html>
-<html lang="en-IN">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <SeoHead title={title} description={description} canonical={canonical} jsonld={jsonld} />
-    <link rel="stylesheet" href="/theme.css" />
-  </head>
-  <body class="map-page home-page operator-page">
-    <HomeHeader mapHref="/#map" />
-    <main class="wrap operator-main">
-      <h1>List or claim your EV charging station</h1>
-      <p class="lead">
-        EV Chargers Near Me maps charging locations across India from OpenStreetMap and approved user
-        submissions. Operators can claim a listing, correct details, or add a station that is missing.
+<BaseLayout title={title} description={description} canonical={canonical} jsonld={jsonld} bodyClass="map-page home-page operator-page">
+  <HomeHeader mapHref="/#map" />
+  <main class="wrap operator-main">
+    <h1>List or claim your EV charging station</h1>
+    <p class="lead">
+      EV Chargers Near Me maps charging locations across India from OpenStreetMap and approved user
+      submissions. Operators can claim a listing, correct details, or add a station that is missing.
+    </p>
+
+    <section class="card home-section" data-reveal aria-labelledby="how">
+      <h2 id="how">How a listing gets published</h2>
+      <ol>
+        {steps.map((s) => (<li><strong>{s.t}</strong> — {s.d}</li>))}
+      </ol>
+    </section>
+
+    <section class="card home-section" data-reveal aria-labelledby="sponsored">
+      <h2 id="sponsored">Sponsored placements</h2>
+      <p>
+        A sponsored placement is a clearly labelled block that an operator pays for. It is rendered
+        with a visible <strong>Sponsored</strong> badge, it never replaces organic results, and it is
+        never described as independently verified. Organic ordering is unaffected by payment.
       </p>
+    </section>
 
-      <section class="card home-section" data-reveal aria-labelledby="how">
-        <h2 id="how">How a listing gets published</h2>
-        <ol>
-          {steps.map((s) => (<li><strong>{s.t}</strong> — {s.d}</li>))}
-        </ol>
-      </section>
-
-      <section class="card home-section" data-reveal aria-labelledby="sponsored">
-        <h2 id="sponsored">Sponsored placements</h2>
-        <p>
-          A sponsored placement is a clearly labelled block that an operator pays for. It is rendered
-          with a visible <strong>Sponsored</strong> badge, it never replaces organic results, and it is
-          never described as independently verified. Organic ordering is unaffected by payment.
+    <section class="card home-section" data-reveal aria-labelledby="contact">
+      <h2 id="contact">Claim, correct or list a charging station</h2>
+      {leadsEnabled ? (
+        <form method="post" action="/api/operator-lead" class="card">
+          <label>Station or network name <input name="name" required maxlength="120" /></label>
+          <label>City <input name="city" required maxlength="80" /></label>
+          <label>Contact email <input name="email" type="email" required maxlength="160" /></label>
+          <label>What do you need? <textarea name="note" rows="4" maxlength="1000"></textarea></label>
+          <button type="submit">Send for review</button>
+        </form>
+      ) : (
+        <p class="card">
+          Email <a href="mailto:skmstudio.services@gmail.com?subject=EV%20charging%20station%20listing">skmstudio.services@gmail.com</a>
+          with the station name, city and a source link. Submissions are reviewed before publication.
         </p>
-      </section>
+      )}
+    </section>
 
-      <section class="card home-section" data-reveal aria-labelledby="contact">
-        <h2 id="contact">Claim, correct or list a charging station</h2>
-        {leadsEnabled ? (
-          <form method="post" action="/api/operator-lead" class="card">
-            <label>Station or network name <input name="name" required maxlength="120" /></label>
-            <label>City <input name="city" required maxlength="80" /></label>
-            <label>Contact email <input name="email" type="email" required maxlength="160" /></label>
-            <label>What do you need? <textarea name="note" rows="4" maxlength="1000"></textarea></label>
-            <button type="submit">Send for review</button>
-          </form>
-        ) : (
-          <p class="card">
-            Email <a href="mailto:skmstudio.services@gmail.com?subject=EV%20charging%20station%20listing">skmstudio.services@gmail.com</a>
-            with the station name, city and a source link. Submissions are reviewed before publication.
-          </p>
-        )}
-      </section>
+    <section class="card home-section" data-reveal aria-labelledby="faq">
+      <h2 id="faq">Questions</h2>
+      <dl>
+        {faq.map((f) => (<><dt>{f.q}</dt><dd>{f.a}</dd></>))}
+      </dl>
+    </section>
 
-      <section class="card home-section" data-reveal aria-labelledby="faq">
-        <h2 id="faq">Questions</h2>
-        <dl>
-          {faq.map((f) => (<><dt>{f.q}</dt><dd>{f.a}</dd></>))}
-        </dl>
-      </section>
-
-      <p><a href="/">← Back to the live map</a></p>
-    </main>
-    <HomeFooter />
-    <script is:inline src="/js/motion.js" defer></script>
-  </body>
-</html>
+    <p><a href="/">← Back to the live map</a></p>
+  </main>
+  <HomeFooter />
+</BaseLayout>
