@@ -1,7 +1,7 @@
 ---
 import "../styles/tailwind.css";
-import SiteHeader from "../components/SiteHeader.astro";
-import SiteFooter from "../components/SiteFooter.astro";
+import HomeHeader from "../components/home/HomeHeader.astro";
+import HomeFooter from "../components/home/HomeFooter.astro";
 import Breadcrumbs from "../components/Breadcrumbs.astro";
 import GuideToc from "../components/GuideToc.astro";
 import GuideSections from "../components/GuideSections.astro";
@@ -35,12 +35,12 @@ const json = (value) => JSON.stringify(value).replace(/</g, "\\u003c");
   <script type="application/ld+json" set:html={json(article)}></script>
   <script type="application/ld+json" set:html={json(breadcrumbSchema)}></script>
 </head>
-<body class="map-page">
-  <SiteHeader compact={true} />
+<body class="map-page home-page guide-page">
+  <HomeHeader mapHref="/#map" />
   <main class="wrap guide-main mx-auto w-full max-w-4xl px-4 py-6">
     <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Guides", href: "/guides/" }, { label: title }]} />
-    <article class="card guide-article p-6">
-      <p class="ev-data-note">India EV charging guide · Updated 1 December 2026</p>
+    <article class="card home-section guide-article p-6" data-reveal>
+      <p class="ev-data-note">India EV charging guide · Source-backed directory guidance</p>
       <h1>{title}</h1>
       <p class="lead">{intro}</p>
       <GuideToc sections={sections} />
@@ -50,7 +50,8 @@ const json = (value) => JSON.stringify(value).replace(/</g, "\\u003c");
       <p class="ev-data-note">Map data: OpenStreetMap contributors (ODbL). Technical details and availability vary by vehicle, charger and operator. Blank directory fields are not inferred.</p>
     </article>
   </main>
-  <SiteFooter />
+  <HomeFooter />
+  <script is:inline src="/js/motion.js" defer></script>
 </body>
 </html>
 

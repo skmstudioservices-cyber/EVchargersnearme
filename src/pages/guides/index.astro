@@ -1,7 +1,37 @@
 ---
+import HomeHeader from "../../components/home/HomeHeader.astro";
+import HomeFooter from "../../components/home/HomeFooter.astro";
 const links=[
-{slug:"60kw-ev-charger-near-me",title:"60 kW EV charger near me",description:"How to find and check a 60 kW or faster public DC charger without assuming every listing has a power rating."},
-{slug:"ac-charging-station-near-me",title:"AC charging station near me",description:"Find AC charging options, understand Type 2 connector tags and check vehicle compatibility before travelling."}
+ {slug:"60kw-ev-charger-near-me",title:"60 kW EV charger near me",description:"How to find a 60 kW or faster DC charger and check the power rating recorded for a location.",type:"POWER & SPEED"},
+ {slug:"ac-charging-station-near-me",title:"AC charging station near me",description:"Understand Type 2 connector tags, onboard charging limits and access checks before travelling.",type:"CONNECTOR BASICS"}
 ];
+const title="EV charging guides | EV Chargers Near Me";
+const description="Practical EV charging guides covering connector compatibility, AC and DC charging, power ratings and finding public charging locations.";
+const canonical="https://evchargersnearme.pages.dev/guides/";
 ---
-<!doctype html><html lang="en-IN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>EV charging guides | EV Chargers Near Me</title><meta name="description" content="Practical India-focused guides to EV charger types, power ratings, connector compatibility and charging-station discovery."><meta name="robots" content="index,follow"><link rel="canonical" href="https://evchargersnearme.pages.dev/guides/"><link rel="stylesheet" href="/theme.css"></head><body class="map-page"><header class="wrap" style="padding:16px 0"><a href="/">← EV Chargers Near Me</a></header><main class="wrap" style="max-width:900px;padding:22px 0"><h1>EV charging guides</h1><p>Practical guidance for finding charging locations and understanding the details shown in the map directory.</p><div class="ev-cities">{links.map((g)=><a href={"/guides/"+g.slug+"/"}><b>{g.title}</b><br><span>{g.description}</span></a>)}</div></main></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{title}</title><meta name="description" content={description}>
+<link rel="canonical" href={canonical}><link rel="stylesheet" href="/theme.css">
+<meta property="og:type" content="website"><meta property="og:title" content={title}><meta property="og:description" content={description}><meta property="og:url" content={canonical}>
+</head>
+<body class="map-page home-page guide-index-page">
+<HomeHeader mapHref="/#map"/>
+<main class="wrap guide-index-main">
+  <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <span>Guides</span></nav>
+  <section class="card home-section guide-index-hero" data-reveal>
+    <p class="section-kicker">DRIVER RESOURCE CENTRE</p>
+    <h1>EV charging guides for better journeys</h1>
+    <p class="lead">Understand charging speeds, connectors and station details before you set off. These guides explain what the directory can show—and what you should verify with the operator.</p>
+    <a class="guide-index-map-link" href="/#map">Explore charging stations on the global map ↗</a>
+  </section>
+  <section class="card home-section guide-index-list" data-reveal>
+    <div class="section-heading"><span class="section-orbit" aria-hidden="true"><span>↗</span></span><div><p class="section-kicker">POPULAR TOPICS</p><h2>Browse the driver guides</h2></div></div>
+    <div class="guide-grid">{links.map(g=><a href={"/guides/"+g.slug+"/"}><span>{g.type}</span><b>{g.title}</b><small>{g.description} →</small></a>)}</div>
+  </section>
+</main>
+<HomeFooter/>
+<script is:inline src="/js/motion.js" defer></script>
+</body></html>
