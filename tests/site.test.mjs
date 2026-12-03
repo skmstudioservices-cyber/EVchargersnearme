@@ -101,15 +101,18 @@ ok("canonical present and self-referential on every page", canonBad.length === 0
 // ---- 6. robots.txt -------------------------------------------------------
 const robots = await readFile(path.join(DIST, "robots.txt"), "utf8");
 ok("robots.txt allows Googlebot", /User-agent:\s*Googlebot\s*\n\s*Allow:\s*\//i.test(robots));
-ok("robots.txt declares the sitemap", robots.includes("Sitemap: " + BASE + "/sitemap.xml"));
+const sitemapDirectives = robots.split(/\r?\n/).map((line) => line.trim()).filter((line) => /^Sitemap:/i.test(line));
+ok("robots.txt declares exactly one canonical sitemap", sitemapDirectives.length === 1 && sitemapDirectives[0] === "Sitemap: " + BASE + "/sitemap.xml", sitemapDirectives.join(" | "));
 
 // ---- 7. sitemap ----------------------------------------------------------
 const sm = await readFile(path.join(DIST, "sitemap.xml"), "utf8");
 const locs = [...sm.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+const locSet = new Set(locs);
 ok("sitemap is well-formed XML envelope", sm.trim().startsWith("<?xml") && sm.includes("</urlset>"));
-ok("sitemap has no duplicate locs", new Set(locs).size === locs.length);
+ok("sitemap uses the standard XML namespace", /<urlset\s+xmlns=["']https:\/\/www\.sitemaps\.org\/schemas\/sitemap\/0\.9["']/.test(sm));
+ok("sitemap has no duplicate locs", locSet.size === locs.length);
 ok("sitemap locs are absolute", locs.every((l) => l.startsWith(BASE + "/")));
-ok("sitemap contains the homepage", locs.includes(BASE + "/"));
+ok("sitemap contains the homepage", locSet.has(BASE + "/"));
 ok("sitemap has at least 40 URLs", locs.length >= 40, "found " + locs.length);
 let smSparse = locs.filter((l) => {
   const slug = l.replace(BASE + "/", "").replace(/\/$/, "");
@@ -123,6 +126,48 @@ let smMissing = locs.filter((l) => {
       && !files.some((f) => path.relative(DIST, f).split(path.sep).join("/") === rel);
 });
 ok("every sitemap URL maps to a built file", smMissing.length === 0, smMissing.slice(0, 5).join(","));
+
+// Completeness check: match the XML sitemap against every final HTML route that is
+// indexable, is not redirected, and has the metadata required for search discovery.
+const redirectText = await readFile(path.join(DIST, "_redirects"), "utf8").catch(() => "");
+function sitemapPathForFile(rel) {
+  if (rel === "index.html") return "/";
+  if (rel.endsWith("/index.html")) return "/" + rel.slice(0, -10);
+  return "/" + rel;
+}
+function isRedirectedSitemapPath(route) {
+  return redirectText.split(/\r?\n/).some((line) => {
+    const fields = line.trim().split(/\s+/);
+    if (!fields[0] || fields[0].startsWith("#")) return false;
+    return fields[0] === route || fields[0] === route.replace(/\/$/, "");
+  });
+}
+const eligibleIndexableUrls = new Set();
+const invalidIndexablePages = [];
+for (const file of htmls) {
+  const rel = path.relative(DIST, file).split(path.sep).join("/");
+  const route = sitemapPathForFile(rel);
+  if (route === "/404.html" || route === "/sitemap.xml" || isRedirectedSitemapPath(route)) continue;
+  const html = await readFile(file, "utf8");
+  if (/<meta\b[^>]*name=["']robots["'][^>]*content=["'][^"']*noindex/i.test(html)) continue;
+  const hasTitle = /<title\b[^>]*>[\s\S]*?<\/title>/i.test(html);
+  const hasH1 = /<h1\b/i.test(html);
+  const hasDescription = /<meta\b[^>]*name=["']description["']/i.test(html);
+  if (!hasTitle || !hasH1 || !hasDescription) {
+    invalidIndexablePages.push(route);
+    continue;
+  }
+  eligibleIndexableUrls.add(BASE + route);
+}
+const sitemapMissingEligible = [...eligibleIndexableUrls].filter((url) => !locSet.has(url));
+const sitemapUnexpected = [...locSet].filter((url) => !eligibleIndexableUrls.has(url));
+ok(
+  "sitemap completely covers eligible indexable pages only",
+  invalidIndexablePages.length === 0 && sitemapMissingEligible.length === 0 && sitemapUnexpected.length === 0,
+  "invalid metadata: " + invalidIndexablePages.slice(0, 5).join(", ") +
+    "; missing: " + sitemapMissingEligible.slice(0, 5).join(", ") +
+    "; extra/noindex/redirected: " + sitemapUnexpected.slice(0, 5).join(", ")
+);
 
 // ---- 8. structured data --------------------------------------------------
 function jsonldBlocks(html) {
