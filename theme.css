@@ -1131,3 +1131,7 @@ body.home-page #block-content section.home-section h2{
   line-height:1.16!important;
   font-weight:850!important;
 }
+
+body.home-page #block-quick-tips .tip-card p{
+  font-size:16px!important;line-height:1.68!important;font-weight:550!important
+}
