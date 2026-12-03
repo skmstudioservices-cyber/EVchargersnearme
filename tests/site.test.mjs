@@ -208,8 +208,9 @@ ok("country directory has a search and coverage filter", (await readFile(path.jo
 ok("all country detail routes are generated", await exists(path.join(DIST,"countries","united-states","index.html")) && await exists(path.join(DIST,"countries","india","index.html")));
 ok("route-planning guide is generated with its own canonical content", await exists(path.join(DIST,"guides","ev-charging-stations-on-my-route","index.html")));
 ok("international city targets are included in the generated city index", (await readFile(path.join(DIST,"city-config.js"),"utf8")).includes('"london"') && (await readFile(path.join(DIST,"city-config.js"),"utf8")).includes('"singapore"'));
-ok("legacy refresh generator keeps root metadata global", (await readFile(path.join(ROOT,"scripts","prepare-astro.mjs"),"utf8")).includes("Global EV Charging Map") && !(await readFile(path.join(ROOT,"scripts","prepare-astro.mjs"),"utf8")).includes("India EV Charging Map for"));
-ok("generated legacy city pages carry the country name", (await readFile(path.join(ROOT,"scripts","prepare-astro.mjs"),"utf8")).includes("EV charging data snapshot · "));
+const prepareSource = await readFile(path.join(ROOT,"scripts","prepare-astro.mjs"),"utf8");
+ok("data preparation no longer reads or rewrites legacy HTML templates", !prepareSource.includes('path.join(ROOT,"index.html")') && !prepareSource.includes("makeCityData(") && !prepareSource.includes("sitemap/index.html"));
+ok("Astro owns city page country copy and source disclosure", cityLandingHtml.includes("City charging map") && cityLandingHtml.includes("Source: OpenStreetMap contributors, ODbL"));
 
 ok("Leaflet stylesheet loads from Cloudflare cdnjs", homeHtml.includes("https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css") && homeHtml.includes("sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="));
 ok("marker cluster assets are pinned to Cloudflare cdnjs", mapJS.includes("cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3") && !mapJS.includes("unpkg.com"));
