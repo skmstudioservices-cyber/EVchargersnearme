@@ -953,3 +953,32 @@ html[data-theme="auto"] .home-page .section-kicker{color:#5edcb1!important}
 .home-page .mapbar #count{font-size:1rem;font-weight:800}
 .home-page .mapbar .fbtn{min-height:39px;padding:7px 12px;font-size:.86rem;font-weight:750}
 .home-page .legend{font-size:.84rem;font-weight:550;line-height:1.55}
+
+
+/* Explicit readable type hierarchy for discovery sections (overrides small utility defaults). */
+.home-page #block-content .card.home-section p,
+.home-page #block-content .card.home-section li{
+  font-size:1.02rem!important;
+  line-height:1.72!important;
+  font-weight:550!important;
+}
+.home-page #block-content .card.home-section h2{
+  font-size:clamp(1.5rem,2.45vw,2.05rem)!important;
+  line-height:1.16!important;
+  font-weight:850!important;
+}
+.home-page #block-content .card.home-section h3{
+  font-size:1.16rem!important;
+  line-height:1.3!important;
+  font-weight:800!important;
+}
+.home-page #block-content .card.home-section .section-kicker{
+  font-size:.8rem!important;
+  line-height:1.25!important;
+  font-weight:850!important;
+}
+@media(max-width:680px){
+  .home-page #block-content .card.home-section p,
+  .home-page #block-content .card.home-section li{font-size:1rem!important;line-height:1.68!important}
+  .home-page #block-content .card.home-section h2{font-size:1.5rem!important}
+}
