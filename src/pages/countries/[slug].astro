@@ -20,6 +20,19 @@ const {country}=Astro.props;
 const mappedCities=country.cities.filter(city=>city.count>0);
 const indexableCities=country.cities.filter(city=>city.count>=5);
 const noindex=country.total<5;
+const searchTermsByCode = {
+  IN: ["EV charging stations", "EV charging points", "public EV chargers", "DC fast chargers"],
+  GB: ["EV charge points", "public charge points", "rapid EV chargers", "electric car charging stations"],
+  NL: ["laadpalen", "laadstations", "publieke laadpunten", "snelladers"],
+  DE: ["Ladesäulen", "E-Ladesäulen", "Ladestationen für Elektroautos", "Schnellladestationen"],
+  FR: ["bornes de recharge", "stations de recharge pour voitures électriques", "recharge rapide"],
+  CA: ["EV charging stations", "electric vehicle charging stations", "Level 2 chargers", "DC fast chargers"],
+  US: ["EV charging stations", "electric vehicle charging stations", "Level 2 chargers", "DC fast charging"],
+  SG: ["EV charging stations", "EV charging points", "public EV chargers", "DC fast chargers"],
+  AU: ["EV charging stations", "EV charging points", "fast charging stations", "public EV chargers"],
+  AE: ["EV charging stations", "electric car charging points", "public EV chargers", "fast charging"]
+};
+const searchTerms = searchTermsByCode[country.code] || searchTermsByCode.IN;
 const title="EV Charging Stations in "+country.name+" | EV Charger Map & City Guides";
 const description="Find electric vehicle charging stations in "+country.name+". Explore "+country.total.toLocaleString("en-IN")+" mapped locations across selected pilot cities, with operator, connector and power details where recorded.";
 const base="https://evchargersnearme.pages.dev";
@@ -49,7 +62,7 @@ const schemas=[
         <div><strong>{mappedCities.length}</strong><span>pilot cities with records</span></div>
         <div><strong>{country.cities.length}</strong><span>target city areas</span></div>
       </div>
-      <p class="country-keyword-copy">Search for an EV charger near you, a public EV charging station, an electric vehicle charging point or a city charging map. Available details vary by location; a listing does not guarantee that the charger is operating now.</p>
+      <p class="country-keyword-copy">Search by city or network, or use local phrases such as <strong>{searchTerms.join(", ")}</strong>. These terms help describe the kinds of charging locations drivers look for; the number of mapped locations varies by city and a listing does not guarantee live availability.</p>
     </article>
     <section class="card home-section" data-reveal>
       <div class="section-heading"><div><p class="section-kicker">CITY COVERAGE</p><h2>EV charging maps in {country.name}</h2><p>Open a city to inspect its mapped locations and available source tags.</p></div></div>
