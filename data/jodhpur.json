@@ -1,0 +1,1 @@
+{"type":"FeatureCollection","name":"Jodhpur","features":[{"type":"Feature","id":"node/13124549208","geometry":{"type":"Point","coordinates":[72.952583,26.23825]},"properties":{"access":"yes","amenity":"charging_station","brand":"Jio-bp","fee":"yes","motorcar":"yes","opening_hours":"24/7","payment:app":"yes","osm_type":"node","osm_id":"13124549208","source":"OpenStreetMap"}}]}

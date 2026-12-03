@@ -1,1 +1,882 @@
-{"cities": {"pune": {"name": "Pune", "n": 38}, "hyderabad": {"name": "Hyderabad", "n": 3}, "delhi": {"name": "Delhi", "n": 191}, "bengaluru": {"name": "Bengaluru", "n": 56}, "mumbai": {"name": "Mumbai", "n": 9}, "kolkata": {"name": "Kolkata", "n": 17}, "chennai": {"name": "Chennai", "n": 7}, "chandigarh": {"name": "Chandigarh", "n": 1}, "ahmedabad": {"name": "Ahmedabad", "n": 2}, "nagpur": {"name": "Nagpur", "n": 1}, "indore": {"name": "Indore", "n": 3}, "lucknow": {"name": "Lucknow", "n": 1}}, "generated": "2026-11-01"}
+{
+  "version": 2,
+  "generated": "2026-12-03",
+  "generated_at": "2026-12-03T00:30:11.261829+00:00",
+  "refresh_status": "complete",
+  "stale_city_count": 0,
+  "stale_cities": {},
+  "source": "OpenStreetMap",
+  "license": "ODbL-1.0",
+  "target_city_count": 43,
+  "city_count_with_points": 30,
+  "total_features": 447,
+  "data_note": "Directory snapshot, not live charger availability. Missing tags mean unknown, not no.",
+  "cities": {
+    "delhi": {
+      "name": "Delhi",
+      "state": "Delhi (NCT)",
+      "lat": 28.61,
+      "lon": 77.21,
+      "radius": 0.38,
+      "n": 192,
+      "stats": {
+        "named": 8,
+        "operator_tagged": 61,
+        "connector_tagged": 3,
+        "power_tagged": 0,
+        "opening_hours_tagged": 3
+      },
+      "refresh_status": "fresh",
+      "last_successful_refresh": "2026-12-03T00:30:11.261829+00:00",
+      "osm_n": 192,
+      "approved_community_reports": 0,
+      "approved_community_corrections": 0
+    },
+    "mumbai": {
+      "name": "Mumbai",
+      "state": "Maharashtra",
+      "lat": 19.08,
+      "lon": 72.88,
+      "radius": 0.32,
+      "n": 9,
+      "stats": {
+        "named": 4,
+        "operator_tagged": 7,
+        "connector_tagged": 0,
+        "power_tagged": 0,
+        "opening_hours_tagged": 0
+      },
+      "refresh_status": "fresh",
+      "last_successful_refresh": "2026-12-03T00:30:11.261829+00:00",
+      "osm_n": 9,
+      "approved_community_reports": 0,
+      "approved_community_corrections": 0
+    },
+    "bengaluru": {
+      "name": "Bengaluru",
+      "state": "Karnataka",
+      "lat": 12.97,
+      "lon": 77.59,
+      "radius": 0.3,
+      "n": 57,
+      "stats": {
+        "named": 24,
+        "operator_tagged": 30,
+        "connector_tagged": 0,
+        "power_tagged": 0,
+        "opening_hours_tagged": 1
+      },
+      "refresh_status": "fresh",
+      "last_successful_refresh": "2026-12-03T00:30:11.261829+00:00",
+      "osm_n": 57,
+      "approved_community_reports": 0,
+      "approved_community_corrections": 0
+    },
+    "hyderabad": {
+      "name": "Hyderabad",
+      "state": "Telangana",
+      "lat": 17.39,
+      "lon": 78.49,
+      "radius": 0.3,
+      "n": 3,
+      "stats": {
+        "named": 0,
+        "operator_tagged": 2,
+        "connector_tagged": 0,
+        "power_tagged": 0,
+        "opening_hours_tagged": 0
+      },
+      "refresh_status": "fresh",
+      "last_successful_refresh": "2026-12-03T00:30:11.261829+00:00",
+      "osm_n": 3,
+      "approved_community_reports": 0,
+      "approved_community_corrections": 0
+    },
+    "chennai": {
+      "name": "Chennai",
+      "state": "Tamil Nadu",
+      "lat": 13.08,
+      "lon": 80.27,
+      "radius": 0.28,
+      "n": 7,
+      "stats": {
+        "named": 1,
+        "operator_tagged": 3,
+        "connector_tagged": 1,
+        "power_tagged": 0,
+        "opening_hours_tagged": 2
+      },
+      "refresh_status": "fresh",
+      "last_successful_refresh": "2026-12-03T00:30:11.261829+00:00",
+      "osm_n": 7,
+      "approved_community_reports": 0,
+      "approved_community_corrections": 0
+    },
+    "kolkata": {
+      "name": "Kolkata",
+      "state": "West Bengal",
+      "lat": 22.57,
+      "lon": 88.36,
+      "radius": 0.3,
+      "n": 17,
+      "stats": {
+        "named": 15,
+        "operator_tagged": 3,
+        "connector_tagged": 0,
+        "power_tagged": 0,
+        "opening_hours_tagged": 10
+      },
+      "refresh_status": "fresh",
+      "last_successful_refresh": "2026-12-03T00:30:11.261829+00:00",
+      "osm_n": 17,
+      "approved_community_reports": 0,
+      "approved_community_corrections": 0
+    },
+    "pune": {
+      "name": "Pune",
+      "state": "Maharashtra",
+      "lat": 18.52,
+      "lon": 73.86,
+      "radius": 0.26,
+      "n": 38,
+      "stats": {
+        "named": 1,
+        "operator_tagged": 30,
+        "connector_tagged": 2,
+        "power_tagged": 0,
+        "opening_hours_tagged": 0
+      },
+      "refresh_status": "fresh",
+      "last_successful_refresh": "2026-12-03T00:30:11.261829+00:00",
+      "osm_n": 38,
+      "approved_community_reports": 0,
+      "approved_community_corrections": 0
+    },
+    "ahmedabad": {
+      "name": "Ahmedabad",
+      "state": "Gujarat",
+      "lat": 23.03,
+      "lon": 72.58,
+      "radius": 0.26,
+      "n": 2,
+      "stats": {
+        "named": 1,
+        "operator_tagged": 1,
+        "connector_tagged": 0,
+        "power_tagged": 0,
+        "opening_hours_tagged": 0
+      },
+      "refresh_status": "fresh",
+      "last_successful_refresh": "2026-12-03T00:30:11.261829+00:00",
+      "osm_n": 2,
+      "approved_community_reports": 0,
+      "approved_community_corrections": 0
+    },
+    "jaipur": {
+      "name": "Jaipur",
+      "state": "Rajasthan",
+      "lat": 26.91,
+      "lon": 75.79,
+      "radius": 0.24,
+      "n": 0,
+      "stats": {
+        "named": 0,
+        "operator_tagged": 0,
+        "connector_tagged": 0,
+        "power_tagged": 0,
+        "opening_hours_tagged": 0
+      },
+      "refresh_status": "fresh",
+      "last_successful_refresh": "2026-12-03T00:30:11.261829+00:00",
+      "osm_n": 0,
+      "approved_community_reports": 0,
+      "approved_community_corrections": 0
+    },
+    "lucknow": {
+      "name": "Lucknow",
+      "state": "Uttar Pradesh",
+      "lat": 26.85,
+      "lon": 80.95,
+      "radius": 0.24,
+      "n": 1,
+      "stats": {
+        "named": 0,
+        "operator_tagged": 1,
+        "connector_tagged": 0,
+        "power_tagged": 0,
+        "opening_hours_tagged": 0
+      },
+      "refresh_status": "fresh",
+      "last_successful_refresh": "2026-12-03T00:30:11.261829+00:00",
+      "osm_n": 1,
+      "approved_community_reports": 0,
+      "approved_community_corrections": 0
+    },
+    "surat": {
+      "name": "Surat",
+      "state": "Gujarat",
+      "lat": 21.17,
+      "lon": 72.83,
+      "radius": 0.22,
+      "n": 0,
+      "stats": {
+        "named": 0,
+        "operator_tagged": 0,
+        "connector_tagged": 0,
+        "power_tagged": 0,
+        "opening_hours_tagged": 0
+      },
+      "refresh_status": "fresh",
+      "last_successful_refresh": "2026-12-03T00:30:11.261829+00:00",
+      "osm_n": 0,
+      "approved_community_reports": 0,
+      "approved_community_corrections": 0
+    },
+    "indore": {
+      "name": "Indore",
+      "state": "Madhya Pradesh",
+      "lat": 22.72,
+      "lon": 75.86,
+      "radius": 0.22,
+      "n": 3,
+      "stats": {
+        "named": 0,
+        "operator_tagged": 0,
+        "connector_tagged": 0,
+        "power_tagged": 0,
+        "opening_hours_tagged": 0
+      },
+      "refresh_status": "fresh",
+      "last_successful_refresh": "2026-12-03T00:30:11.261829+00:00",
+      "osm_n": 3,
+      "approved_community_reports": 0,
+      "approved_community_corrections": 0
+    },
+    "chandigarh": {
+      "name": "Chandigarh",
+      "state": "Chandigarh",
+      "lat": 30.73,
+      "lon": 76.78,
+      "radius": 0.2,
+      "n": 1,
+      "stats": {
+        "named": 0,
+        "operator_tagged": 0,
+        "connector_tagged": 0,
+        "power_tagged": 0,
+        "opening_hours_tagged": 0
+      },
+      "refresh_status": "fresh",
+      "last_successful_refresh": "2026-12-03T00:30:11.261829+00:00",
+      "osm_n": 1,
+      "approved_community_reports": 0,
+      "approved_community_corrections": 0
+    },
+    "bhopal": {
+      "name": "Bhopal",
+      "state": "Madhya Pradesh",
+      "lat": 23.26,
+      "lon": 77.41,
+      "radius": 0.22,
+      "n": 0,
+      "stats": {
+        "named": 0,
+        "operator_tagged": 0,
+        "connector_tagged": 0,
+        "power_tagged": 0,
+        "opening_hours_tagged": 0
+      },
+      "refresh_status": "fresh",
+      "last_successful_refresh": "2026-12-03T00:30:11.261829+00:00",
+      "osm_n": 0,
+      "approved_community_reports": 0,
+      "approved_community_corrections": 0
+    },
+    "nagpur": {
+      "name": "Nagpur",
+      "state": "Maharashtra",
+      "lat": 21.15,
+      "lon": 79.09,
+      "radius": 0.22,
+      "n": 1,
+      "stats": {
+        "named": 0,
+        "operator_tagged": 0,
+        "connector_tagged": 0,
+        "power_tagged": 0,
+        "opening_hours_tagged": 0
+      },
+      "refresh_status": "fresh",
+      "last_successful_refresh": "2026-12-03T00:30:11.261829+00:00",
+      "osm_n": 1,
+      "approved_community_reports": 0,
+      "approved_community_corrections": 0
+    },
+    "agra": {
+      "name": "Agra",
+      "state": "Uttar Pradesh",
+      "lat": 27.1767,
+      "lon": 78.0081,
+      "radius": 0.16,
+      "n": 2,
+      "stats": {
+        "named": 0,
+        "operator_tagged": 0,
+        "connector_tagged": 0,
+        "power_tagged": 0,
+        "opening_hours_tagged": 0
+      },
+      "refresh_status": "fresh",
+      "last_successful_refresh": "2026-12-03T00:30:11.261829+00:00",
+      "osm_n": 2,
+      "approved_community_reports": 0,
+      "approved_community_corrections": 0
+    },
+    "kanpur": {
+      "name": "Kanpur",
+      "state": "Uttar Pradesh",
+      "lat": 26.4499,
+      "lon": 80.3319,
+      "radius": 0.18,
+      "n": 2,
+      "stats": {
+        "named": 0,
+        "operator_tagged": 2,
+        "connector_tagged": 0,
+        "power_tagged": 1,
+        "opening_hours_tagged": 0
+      },
+      "refresh_status": "fresh",
+      "last_successful_refresh": "2026-12-03T00:30:11.261829+00:00",
+      "osm_n": 2,
+      "approved_community_reports": 0,
+      "approved_community_corrections": 0
+    },
+    "varanasi": {
+      "name": "Varanasi",
+      "state": "Uttar Pradesh",
+      "lat": 25.3176,
+      "lon": 82.9739,
+      "radius": 0.16,
+      "n": 1,
+      "stats": {
+        "named": 0,
+        "operator_tagged": 1,
+        "connector_tagged": 1,
+        "power_tagged": 0,
+        "opening_hours_tagged": 0
+      },
+      "refresh_status": "fresh",
+      "last_successful_refresh": "2026-12-03T00:30:11.261829+00:00",
+      "osm_n": 1,
+      "approved_community_reports": 0,
+      "approved_community_corrections": 0
+    },
+    "ghaziabad": {
+      "name": "Ghaziabad",
+      "state": "Uttar Pradesh",
+      "lat": 28.6692,
+      "lon": 77.4538,
+      "radius": 0.15,
+      "n": 3,
+      "stats": {
+        "named": 3,
+        "operator_tagged": 1,
+        "connector_tagged": 0,
+        "power_tagged": 0,
+        "opening_hours_tagged": 0
+      },
+      "refresh_status": "fresh",
+      "last_successful_refresh": "2026-12-03T00:30:11.261829+00:00",
+      "osm_n": 3,
+      "approved_community_reports": 0,
+      "approved_community_corrections": 0
+    },
+    "noida": {
+      "name": "Noida",
+      "state": "Uttar Pradesh",
+      "lat": 28.5355,
+      "lon": 77.391,
+      "radius": 0.14,
+      "n": 5,
+      "stats": {
+        "named": 3,
+        "operator_tagged": 2,
+        "connector_tagged": 0,
+        "power_tagged": 0,
+        "opening_hours_tagged": 0
+      },
+      "refresh_status": "fresh",
+      "last_successful_refresh": "2026-12-03T00:30:11.261829+00:00",
+      "osm_n": 5,
+      "approved_community_reports": 0,
+      "approved_community_corrections": 0
+    },
+    "gurugram": {
+      "name": "Gurugram",
+      "state": "Haryana",
+      "lat": 28.4595,
+      "lon": 77.0266,
+      "radius": 0.16,
+      "n": 9,
+      "stats": {
+        "named": 1,
+        "operator_tagged": 3,
+        "connector_tagged": 0,
+        "power_tagged": 0,
+        "opening_hours_tagged": 2
+      },
+      "refresh_status": "fresh",
+      "last_successful_refresh": "2026-12-03T00:30:11.261829+00:00",
+      "osm_n": 9,
+      "approved_community_reports": 0,
+      "approved_community_corrections": 0
+    },
+    "faridabad": {
+      "name": "Faridabad",
+      "state": "Haryana",
+      "lat": 28.4089,
+      "lon": 77.3178,
+      "radius": 0.16,
+      "n": 0,
+      "stats": {
+        "named": 0,
+        "operator_tagged": 0,
+        "connector_tagged": 0,
+        "power_tagged": 0,
+        "opening_hours_tagged": 0
+      },
+      "refresh_status": "fresh",
+      "last_successful_refresh": "2026-12-03T00:30:11.261829+00:00",
+      "osm_n": 0,
+      "approved_community_reports": 0,
+      "approved_community_corrections": 0
+    },
+    "dehradun": {
+      "name": "Dehradun",
+      "state": "Uttarakhand",
+      "lat": 30.3165,
+      "lon": 78.0322,
+      "radius": 0.16,
+      "n": 1,
+      "stats": {
+        "named": 0,
+        "operator_tagged": 1,
+        "connector_tagged": 0,
+        "power_tagged": 0,
+        "opening_hours_tagged": 0
+      },
+      "refresh_status": "fresh",
+      "last_successful_refresh": "2026-12-03T00:30:11.261829+00:00",
+      "osm_n": 1,
+      "approved_community_reports": 0,
+      "approved_community_corrections": 0
+    },
+    "raipur": {
+      "name": "Raipur",
+      "state": "Chhattisgarh",
+      "lat": 21.2514,
+      "lon": 81.6296,
+      "radius": 0.17,
+      "n": 0,
+      "stats": {
+        "named": 0,
+        "operator_tagged": 0,
+        "connector_tagged": 0,
+        "power_tagged": 0,
+        "opening_hours_tagged": 0
+      },
+      "refresh_status": "fresh",
+      "last_successful_refresh": "2026-12-03T00:30:11.261829+00:00",
+      "osm_n": 0,
+      "approved_community_reports": 0,
+      "approved_community_corrections": 0
+    },
+    "ranchi": {
+      "name": "Ranchi",
+      "state": "Jharkhand",
+      "lat": 23.3441,
+      "lon": 85.3096,
+      "radius": 0.16,
+      "n": 3,
+      "stats": {
+        "named": 2,
+        "operator_tagged": 3,
+        "connector_tagged": 0,
+        "power_tagged": 0,
+        "opening_hours_tagged": 0
+      },
+      "refresh_status": "fresh",
+      "last_successful_refresh": "2026-12-03T00:30:11.261829+00:00",
+      "osm_n": 3,
+      "approved_community_reports": 0,
+      "approved_community_corrections": 0
+    },
+    "bhubaneswar": {
+      "name": "Bhubaneswar",
+      "state": "Odisha",
+      "lat": 20.2961,
+      "lon": 85.8245,
+      "radius": 0.16,
+      "n": 1,
+      "stats": {
+        "named": 1,
+        "operator_tagged": 1,
+        "connector_tagged": 1,
+        "power_tagged": 0,
+        "opening_hours_tagged": 0
+      },
+      "refresh_status": "fresh",
+      "last_successful_refresh": "2026-12-03T00:30:11.261829+00:00",
+      "osm_n": 1,
+      "approved_community_reports": 0,
+      "approved_community_corrections": 0
+    },
+    "patna": {
+      "name": "Patna",
+      "state": "Bihar",
+      "lat": 25.5941,
+      "lon": 85.1376,
+      "radius": 0.16,
+      "n": 0,
+      "stats": {
+        "named": 0,
+        "operator_tagged": 0,
+        "connector_tagged": 0,
+        "power_tagged": 0,
+        "opening_hours_tagged": 0
+      },
+      "refresh_status": "fresh",
+      "last_successful_refresh": "2026-12-03T00:30:11.261829+00:00",
+      "osm_n": 0,
+      "approved_community_reports": 0,
+      "approved_community_corrections": 0
+    },
+    "guwahati": {
+      "name": "Guwahati",
+      "state": "Assam",
+      "lat": 26.1445,
+      "lon": 91.7362,
+      "radius": 0.18,
+      "n": 0,
+      "stats": {
+        "named": 0,
+        "operator_tagged": 0,
+        "connector_tagged": 0,
+        "power_tagged": 0,
+        "opening_hours_tagged": 0
+      },
+      "refresh_status": "fresh",
+      "last_successful_refresh": "2026-12-03T00:30:11.261829+00:00",
+      "osm_n": 0,
+      "approved_community_reports": 0,
+      "approved_community_corrections": 0
+    },
+    "siliguri": {
+      "name": "Siliguri",
+      "state": "West Bengal",
+      "lat": 26.7271,
+      "lon": 88.3953,
+      "radius": 0.16,
+      "n": 4,
+      "stats": {
+        "named": 0,
+        "operator_tagged": 1,
+        "connector_tagged": 0,
+        "power_tagged": 0,
+        "opening_hours_tagged": 0
+      },
+      "refresh_status": "fresh",
+      "last_successful_refresh": "2026-12-03T00:30:11.261829+00:00",
+      "osm_n": 4,
+      "approved_community_reports": 0,
+      "approved_community_corrections": 0
+    },
+    "kochi": {
+      "name": "Kochi",
+      "state": "Kerala",
+      "lat": 9.9312,
+      "lon": 76.2673,
+      "radius": 0.15,
+      "n": 38,
+      "stats": {
+        "named": 6,
+        "operator_tagged": 21,
+        "connector_tagged": 0,
+        "power_tagged": 0,
+        "opening_hours_tagged": 1
+      },
+      "refresh_status": "fresh",
+      "last_successful_refresh": "2026-12-03T00:30:11.261829+00:00",
+      "osm_n": 38,
+      "approved_community_reports": 0,
+      "approved_community_corrections": 0
+    },
+    "thiruvananthapuram": {
+      "name": "Thiruvananthapuram",
+      "state": "Kerala",
+      "lat": 8.5241,
+      "lon": 76.9366,
+      "radius": 0.15,
+      "n": 7,
+      "stats": {
+        "named": 3,
+        "operator_tagged": 2,
+        "connector_tagged": 0,
+        "power_tagged": 0,
+        "opening_hours_tagged": 0
+      },
+      "refresh_status": "fresh",
+      "last_successful_refresh": "2026-12-03T00:30:11.261829+00:00",
+      "osm_n": 7,
+      "approved_community_reports": 0,
+      "approved_community_corrections": 0
+    },
+    "coimbatore": {
+      "name": "Coimbatore",
+      "state": "Tamil Nadu",
+      "lat": 11.0168,
+      "lon": 76.9558,
+      "radius": 0.15,
+      "n": 18,
+      "stats": {
+        "named": 15,
+        "operator_tagged": 17,
+        "connector_tagged": 15,
+        "power_tagged": 0,
+        "opening_hours_tagged": 15
+      },
+      "refresh_status": "fresh",
+      "last_successful_refresh": "2026-12-03T00:30:11.261829+00:00",
+      "osm_n": 18,
+      "approved_community_reports": 0,
+      "approved_community_corrections": 0
+    },
+    "madurai": {
+      "name": "Madurai",
+      "state": "Tamil Nadu",
+      "lat": 9.9252,
+      "lon": 78.1198,
+      "radius": 0.16,
+      "n": 1,
+      "stats": {
+        "named": 0,
+        "operator_tagged": 0,
+        "connector_tagged": 0,
+        "power_tagged": 0,
+        "opening_hours_tagged": 0
+      },
+      "refresh_status": "fresh",
+      "last_successful_refresh": "2026-12-03T00:30:11.261829+00:00",
+      "osm_n": 1,
+      "approved_community_reports": 0,
+      "approved_community_corrections": 0
+    },
+    "visakhapatnam": {
+      "name": "Visakhapatnam",
+      "state": "Andhra Pradesh",
+      "lat": 17.6868,
+      "lon": 83.2185,
+      "radius": 0.18,
+      "n": 13,
+      "stats": {
+        "named": 1,
+        "operator_tagged": 11,
+        "connector_tagged": 0,
+        "power_tagged": 0,
+        "opening_hours_tagged": 1
+      },
+      "refresh_status": "fresh",
+      "last_successful_refresh": "2026-12-03T00:30:11.261829+00:00",
+      "osm_n": 13,
+      "approved_community_reports": 0,
+      "approved_community_corrections": 0
+    },
+    "vijayawada": {
+      "name": "Vijayawada",
+      "state": "Andhra Pradesh",
+      "lat": 16.5062,
+      "lon": 80.648,
+      "radius": 0.16,
+      "n": 5,
+      "stats": {
+        "named": 1,
+        "operator_tagged": 4,
+        "connector_tagged": 0,
+        "power_tagged": 0,
+        "opening_hours_tagged": 0
+      },
+      "refresh_status": "fresh",
+      "last_successful_refresh": "2026-12-03T00:30:11.261829+00:00",
+      "osm_n": 5,
+      "approved_community_reports": 0,
+      "approved_community_corrections": 0
+    },
+    "rajkot": {
+      "name": "Rajkot",
+      "state": "Gujarat",
+      "lat": 22.3039,
+      "lon": 70.8022,
+      "radius": 0.15,
+      "n": 0,
+      "stats": {
+        "named": 0,
+        "operator_tagged": 0,
+        "connector_tagged": 0,
+        "power_tagged": 0,
+        "opening_hours_tagged": 0
+      },
+      "refresh_status": "fresh",
+      "last_successful_refresh": "2026-12-03T00:30:11.261829+00:00",
+      "osm_n": 0,
+      "approved_community_reports": 0,
+      "approved_community_corrections": 0
+    },
+    "vadodara": {
+      "name": "Vadodara",
+      "state": "Gujarat",
+      "lat": 22.3072,
+      "lon": 73.1812,
+      "radius": 0.15,
+      "n": 2,
+      "stats": {
+        "named": 0,
+        "operator_tagged": 2,
+        "connector_tagged": 1,
+        "power_tagged": 1,
+        "opening_hours_tagged": 1
+      },
+      "refresh_status": "fresh",
+      "last_successful_refresh": "2026-12-03T00:30:11.261829+00:00",
+      "osm_n": 2,
+      "approved_community_reports": 0,
+      "approved_community_corrections": 0
+    },
+    "udaipur": {
+      "name": "Udaipur",
+      "state": "Rajasthan",
+      "lat": 24.5854,
+      "lon": 73.7125,
+      "radius": 0.15,
+      "n": 0,
+      "stats": {
+        "named": 0,
+        "operator_tagged": 0,
+        "connector_tagged": 0,
+        "power_tagged": 0,
+        "opening_hours_tagged": 0
+      },
+      "refresh_status": "fresh",
+      "last_successful_refresh": "2026-12-03T00:30:11.261829+00:00",
+      "osm_n": 0,
+      "approved_community_reports": 0,
+      "approved_community_corrections": 0
+    },
+    "jodhpur": {
+      "name": "Jodhpur",
+      "state": "Rajasthan",
+      "lat": 26.2389,
+      "lon": 73.0243,
+      "radius": 0.16,
+      "n": 1,
+      "stats": {
+        "named": 0,
+        "operator_tagged": 1,
+        "connector_tagged": 0,
+        "power_tagged": 0,
+        "opening_hours_tagged": 1
+      },
+      "refresh_status": "fresh",
+      "last_successful_refresh": "2026-12-03T00:30:11.261829+00:00",
+      "osm_n": 1,
+      "approved_community_reports": 0,
+      "approved_community_corrections": 0
+    },
+    "amritsar": {
+      "name": "Amritsar",
+      "state": "Punjab",
+      "lat": 31.634,
+      "lon": 74.8723,
+      "radius": 0.16,
+      "n": 0,
+      "stats": {
+        "named": 0,
+        "operator_tagged": 0,
+        "connector_tagged": 0,
+        "power_tagged": 0,
+        "opening_hours_tagged": 0
+      },
+      "refresh_status": "fresh",
+      "last_successful_refresh": "2026-12-03T00:30:11.261829+00:00",
+      "osm_n": 0,
+      "approved_community_reports": 0,
+      "approved_community_corrections": 0
+    },
+    "ludhiana": {
+      "name": "Ludhiana",
+      "state": "Punjab",
+      "lat": 30.901,
+      "lon": 75.8573,
+      "radius": 0.16,
+      "n": 0,
+      "stats": {
+        "named": 0,
+        "operator_tagged": 0,
+        "connector_tagged": 0,
+        "power_tagged": 0,
+        "opening_hours_tagged": 0
+      },
+      "refresh_status": "fresh",
+      "last_successful_refresh": "2026-12-03T00:30:11.261829+00:00",
+      "osm_n": 0,
+      "approved_community_reports": 0,
+      "approved_community_corrections": 0
+    },
+    "mysuru": {
+      "name": "Mysuru",
+      "state": "Karnataka",
+      "lat": 12.2958,
+      "lon": 76.6394,
+      "radius": 0.15,
+      "n": 0,
+      "stats": {
+        "named": 0,
+        "operator_tagged": 0,
+        "connector_tagged": 0,
+        "power_tagged": 0,
+        "opening_hours_tagged": 0
+      },
+      "refresh_status": "fresh",
+      "last_successful_refresh": "2026-12-03T00:30:11.261829+00:00",
+      "osm_n": 0,
+      "approved_community_reports": 0,
+      "approved_community_corrections": 0
+    },
+    "jammu": {
+      "name": "Jammu",
+      "state": "Jammu and Kashmir",
+      "lat": 32.7266,
+      "lon": 74.857,
+      "radius": 0.16,
+      "n": 0,
+      "stats": {
+        "named": 0,
+        "operator_tagged": 0,
+        "connector_tagged": 0,
+        "power_tagged": 0,
+        "opening_hours_tagged": 0
+      },
+      "refresh_status": "fresh",
+      "last_successful_refresh": "2026-12-03T00:30:11.261829+00:00",
+      "osm_n": 0,
+      "approved_community_reports": 0,
+      "approved_community_corrections": 0
+    }
+  },
+  "total_osm_features": 447,
+  "total_approved_community_reports": 0,
+  "approved_community_feed_generated_at": "2026-12-03T00:30:13.422Z",
+  "total_approved_community_corrections": 0,
+  "approved_community_corrections_by_city": {},
+  "data_updated_at": "2026-12-03T00:30:13.451108+00:00"
+}

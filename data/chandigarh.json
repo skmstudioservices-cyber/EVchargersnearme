@@ -1,1 +1,1 @@
-{"type":"FeatureCollection","features":[{"type":"Feature","geometry":{"type":"Point","coordinates":[76.90331,30.744833]},"properties":{}}]}
+{"type":"FeatureCollection","name":"Chandigarh","features":[{"type":"Feature","id":"node/11898903434","geometry":{"type":"Point","coordinates":[76.90331,30.744833]},"properties":{"amenity":"charging_station","osm_type":"node","osm_id":"11898903434","source":"OpenStreetMap"}}]}

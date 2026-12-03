@@ -1,0 +1,1 @@
+{"type":"FeatureCollection","name":"Madurai","features":[{"type":"Feature","id":"node/10197717353","geometry":{"type":"Point","coordinates":[78.215958,9.973286]},"properties":{"access":"yes","amenity":"charging_station","source":"OpenStreetMap","osm_type":"node","osm_id":"10197717353"}}]}
