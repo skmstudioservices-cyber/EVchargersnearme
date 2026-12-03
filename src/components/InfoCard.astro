@@ -1,0 +1,8 @@
+---
+const { id = "", title, kicker = "" } = Astro.props;
+---
+<section id={id || undefined} class="card home-section info-card" data-reveal>
+  {kicker && <p class="section-kicker">{kicker}</p>}
+  <h2>{title}</h2>
+  <div class="info-card__body"><slot /></div>
+</section>
