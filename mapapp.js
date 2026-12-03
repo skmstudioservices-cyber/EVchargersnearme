@@ -546,11 +546,12 @@ function setRouteColor(c){try{localStorage.setItem("routecolor",c)}catch(e){}if(
 /* ===== BLOCK:JS-ROUTING ===== */
 var originWrap=document.createElement("div");
 originWrap.style.cssText="display:none;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0 0";
-originWrap.innerHTML='<input id="origin" placeholder="From: place name, DIGIPIN, lat,lon or pincode" '+
-  'style="flex:1;min-width:220px;padding:10px 12px;border-radius:10px;border:1px solid #cbd5e1;font-family:inherit;font-size:.9rem">'+
-  '<button id="origingo" style="padding:10px 14px;border-radius:10px;border:none;background:'+ac+';color:#fff;font-weight:700;cursor:pointer;font-size:.85rem">\ud83e\udded Draw route</button>'+
-  '<button id="originme" style="padding:10px 12px;border-radius:10px;border:1px solid #cbd5e1;background:#fff;font-weight:700;cursor:pointer;font-size:.85rem">\ud83d\udccd My location</button>'+
-  '<span style="font-size:.72rem;color:#94a3b8">routes \u00b7 OSRM \u00b7 search \u00b7 Nominatim (OSM)</span>';
+originWrap.innerHTML='<input id="origin" placeholder="From: place name, DIGIPIN or coordinates" '+
+  'style="flex:1;min-width:200px;padding:10px 12px;border-radius:10px;border:1px solid #cbd5e1;font-family:inherit;font-size:.9rem">'+
+  '<select id="route-mode" aria-label="Travel mode" style="padding:10px;border-radius:10px;border:1px solid #cbd5e1;background:#fff;font:inherit;font-size:.82rem"><option value="driving">Drive</option><option value="cycling">Cycle</option><option value="walking">Walk</option></select>'+
+  '<button id="origingo" style="padding:10px 14px;border-radius:10px;border:none;background:'+ac+';color:#052e25;font-weight:800;cursor:pointer;font-size:.85rem">\\ud83e\\udded Draw route</button>'+
+  '<button id="originme" style="padding:10px 12px;border-radius:10px;border:1px solid #cbd5e1;background:#fff;font-weight:800;cursor:pointer;font-size:.85rem">\\ud83d\\udccd My location</button>'+
+  '<span class="route-provider-note">In-site directions · OSM data</span>';
 var mapbar=(EMBED?mapEl.parentNode:mapEl.parentNode.querySelector(".mapbar"))||mapEl.parentNode;
 /* #map is a SIBLING of .mapbar, not a child -> insert into the common parent before the map.
    (Was mapbar.insertBefore(originWrap,mapEl) -> NotFoundError killed the whole script on map pages.) */
@@ -572,31 +573,142 @@ MA.routeTo=function(lat,lon){
   document.getElementById("origin").focus();
 };
 function setRouteInfo(html){if(routeinfo){routeinfo.style.display="inline-block";routeinfo.innerHTML=html;}}
+var ROUTING_ENDPOINT=String(window.EV_ROUTING_ENDPOINT||C.routingEndpoint||"").replace(/\\/$/,"");
+var routeResponse=null,routeAlternatives=[],selectedRouteIndex=0;
+var routePanel=document.getElementById("route-details-panel");
+var routeSummary=document.getElementById("route-summary");
+var routeSteps=document.getElementById("route-instructions");
+var routeAltPanel=document.getElementById("route-alternatives");
+function routeMode(){
+  var select=document.getElementById("route-mode");
+  return select?select.value:"driving";
+}
+function formatDistance(metres){
+  return metres>=1000?(metres/1000).toFixed(1)+" km":Math.round(metres)+" m";
+}
+function stepText(step){
+  var maneuver=step.maneuver||{},type=maneuver.type||"continue",modifier=maneuver.modifier||"";
+  var labels={
+    depart:"Start",arrive:"Arrive at destination",turn:"Turn "+modifier,
+    "new name":"Continue",continue:"Continue",merge:"Merge "+modifier,
+    "on ramp":"Take the ramp",off ramp:"Take the exit",fork:"Keep "+modifier,
+    roundabout:"Enter the roundabout",rotary:"Enter the rotary",
+    "roundabout turn":"Take the roundabout exit",notification:"Continue",
+    end of road:"At the end of the road, turn "+modifier,"uturn":"Make a U-turn"
+  };
+  var label=labels[type]||("Continue"+(modifier?" "+modifier:""));
+  var road=step.name||step.ref||"";
+  if(road&&type!=="arrive")label+=" onto "+road;
+  return label;
+}
+function renderRouteInstructions(route){
+  if(!routePanel||!routeSteps)return;
+  var legs=route.legs||[],steps=[];
+  legs.forEach(function(leg){(leg.steps||[]).forEach(function(step){steps.push(step);});});
+  nav.steps=steps;
+  nav.currentStep=0;
+  routeSteps.textContent="";
+  steps.forEach(function(step,index){
+    var li=document.createElement("li");
+    li.className="route-step"+(index===0?" is-current":"");
+    li.dataset.stepIndex=String(index);
+    var number=document.createElement("span");number.className="route-step-number";number.textContent=String(index+1);
+    var body=document.createElement("span");body.className="route-step-body";
+    var instruction=document.createElement("strong");instruction.textContent=stepText(step);
+    var meta=document.createElement("small");meta.textContent=formatDistance(Number(step.distance||0))+" · about "+Math.max(1,Math.round(Number(step.duration||0)/60))+" min";
+    body.appendChild(instruction);body.appendChild(meta);li.appendChild(number);li.appendChild(body);
+    routeSteps.appendChild(li);
+  });
+  if(routeSummary){
+    var mode=routeMode();
+    var modeLabel=mode==="cycling"?"Cycling":mode==="walking"?"Walking":"Driving";
+    routeSummary.textContent=formatDistance(Number(route.distance||0))+" · about "+Math.max(1,Math.round(Number(route.duration||0)/60))+" min · "+modeLabel;
+  }
+  routePanel.hidden=false;
+}
+function showRouteChoice(index,fit){
+  if(!routeAlternatives[index])return;
+  selectedRouteIndex=index;
+  var route=routeAlternatives[index];
+  if(routeL)map.removeLayer(routeL);
+  routeL=L_.layerGroup().addTo(map);
+  routeAlternatives.forEach(function(item,i){
+    if(i===index)return;
+    var points=(item.geometry&&item.geometry.coordinates||[]).map(function(x){return [x[1],x[0]];});
+    if(points.length>1)L_.polyline(points,{color:"#64748b",weight:4,opacity:.38,dashArray:"6 9",lineCap:"round"}).addTo(routeL);
+  });
+  var coords=(route.geometry&&route.geometry.coordinates||[]).map(function(x){return [x[1],x[0]];});
+  if(coords.length<2){toast("The routing service returned an incomplete path.");return;}
+  L_.polyline(coords,{color:"#ffffff",weight:11,opacity:.9,lineCap:"round",lineJoin:"round"}).addTo(routeL);
+  L_.polyline(coords,{color:routeColor(),weight:6,opacity:.98,lineCap:"round",lineJoin:"round"}).addTo(routeL);
+  if(fit)map.fitBounds(routeL.getBounds(),{padding:[36,36]});
+  nav.geom=route.geometry.coordinates;
+  renderRouteInstructions(route);
+  if(routeAltPanel){
+    routeAltPanel.textContent="";
+    routeAlternatives.forEach(function(option,i){
+      var button=document.createElement("button");
+      button.type="button";button.className="route-alternative"+(i===index?" is-active":"");
+      button.textContent=(i===0?"Recommended":"Alternative "+(i+1))+" · "+formatDistance(Number(option.distance||0))+" · "+Math.round(Number(option.duration||0)/60)+" min";
+      button.setAttribute("aria-pressed",i===index?"true":"false");
+      button.addEventListener("click",function(){showRouteChoice(i,true);});
+      routeAltPanel.appendChild(button);
+    });
+  }
+  var km=(Number(route.distance||0)/1000).toFixed(1),min=Math.round(Number(route.duration||0)/60);
+  setRouteInfo("🧭 "+km+" km · ~"+min+" min "+(nav.active?"remaining":"route")+" <span class='cpl' onclick='MA.stopNav()'>■ stop live</span> <span class='cpl' onclick='MA.clearRoute()'>✕</span>");
+}
 function drawRoute(fLat,fLon,quiet){
   if(!dest){toast("Tap a "+C.poiname+" pin first");return;}
-  if(!quiet)toast("Finding route\u2026");
-  fetch("https://router.project-osrm.org/route/v1/driving/"+fLon+","+fLat+";"+dest[1]+","+dest[0]+"?overview=full&geometries=geojson")
-   .then(function(r){return r.json();}).then(function(d){
-     if(routeL)map.removeLayer(routeL);
-     if(!d.routes||!d.routes[0]){drawLine(fLat,fLon);return;}
-     var hadGeom=!!nav.geom;
-     var rc=routeColor();
-     routeL=L_.layerGroup().addTo(map);
-     L_.geoJSON(d.routes[0].geometry,{style:{color:"#ffffff",weight:10,opacity:.85,lineCap:"round"}}).addTo(routeL);
-     L_.geoJSON(d.routes[0].geometry,{style:{color:rc,weight:5.5,opacity:.95,lineCap:"round"}}).addTo(routeL);
-     if(!quiet||!nav.active||!hadGeom)map.fitBounds(routeL.getBounds(),{padding:[30,30]});
-     nav.geom=d.routes[0].geometry.coordinates;
-     nav.from=[fLat,fLon];
-     var km=(d.routes[0].distance/1000).toFixed(1),min=Math.round(d.routes[0].duration/60);
-     setRouteInfo("\ud83e\udded "+km+" km \u00b7 ~"+min+" min "+(nav.active?"left":"drive")+" <span class='cpl' onclick='MA.stopNav()'>\u25a0 stop live</span> <span class='cpl' onclick='MA.clearRoute()'>\u2715</span>");
-     if(!quiet)toast("Route drawn on map \u2713 \u2014 tap \u25b6 Start live to follow");
-   }).catch(function(){if(!quiet)drawLine(fLat,fLon);});
+  if(!ROUTING_ENDPOINT){
+    setRouteInfo("In-site directions are ready, but a production routing provider has not been configured.");
+    toast("Directions need a configured routing endpoint. No external map app will be opened.");
+    return;
+  }
+  if(!quiet)toast("Calculating in-site route…");
+  var mode=routeMode();
+  var coordinates=fLon+","+fLat+";"+dest[1]+","+dest[0];
+  var url=ROUTING_ENDPOINT+"/route/v1/"+mode+"/"+coordinates+"?overview=full&geometries=geojson&steps=true&alternatives=true";
+  fetch(url,{headers:{Accept:"application/json"}}).then(function(response){
+    if(!response.ok)throw new Error("Directions service returned HTTP "+response.status);
+    return response.json();
+  }).then(function(data){
+    if(!data||data.code!=="Ok"||!Array.isArray(data.routes)||!data.routes.length)throw new Error("No route was returned for this journey.");
+    routeResponse=data;routeAlternatives=data.routes;selectedRouteIndex=0;
+    nav.from=[fLat,fLon];
+    showRouteChoice(0,!quiet||!nav.active);
+    if(!quiet)toast("Route and directions loaded inside EV Chargers Near Me");
+  }).catch(function(error){
+    setRouteInfo("Directions unavailable: "+(error&&error.message?error.message:"routing provider error"));
+    if(!quiet)toast("Could not calculate this route. Check the routing service and try again.");
+  });
 }
 /* ===== BLOCK:JS-LIVE-NAV ===== */
-var nav={active:false,watch:null,umk:null,acirc:null,geom:null,from:null,lastCalc:0};
+var nav={active:false,watch:null,umk:null,acirc:null,geom:null,from:null,lastCalc:0,steps:[],currentStep:0};
 function hav(a,b,c,d){var R=6371000,t=Math.PI/180,dl=(c-a)*t,dn=(d-b)*t;
   var x=Math.sin(dl/2)*Math.sin(dl/2)+Math.cos(a*t)*Math.cos(c*t)*Math.sin(dn/2)*Math.sin(dn/2);
   return 2*R*Math.asin(Math.sqrt(x));}
+function updateRouteProgress(lat,lon){
+  if(!nav.steps||!nav.steps.length)return;
+  var bestIndex=nav.currentStep||0,bestDistance=Infinity;
+  nav.steps.forEach(function(step,index){
+    var coords=step.geometry&&step.geometry.coordinates||[];
+    for(var i=0;i<coords.length;i+=Math.max(1,Math.floor(coords.length/12))){
+      var distance=hav(lat,lon,coords[i][1],coords[i][0]);
+      if(distance<bestDistance){bestDistance=distance;bestIndex=index;}
+    }
+  });
+  if(bestDistance<350&&bestIndex!==nav.currentStep){
+    nav.currentStep=bestIndex;
+    if(routeSteps){
+      routeSteps.querySelectorAll(".route-step").forEach(function(node){
+        var active=Number(node.dataset.stepIndex)===bestIndex;
+        node.classList.toggle("is-current",active);
+        if(active)node.scrollIntoView({block:"nearest",behavior:"smooth"});
+      });
+    }
+  }
+}
 function distToRoute(la,lo){
   if(!nav.geom)return 1e9;
   var best=1e9;
@@ -614,7 +726,7 @@ function startNavAfterConsent(){
   toast("Live navigation on \u2014 follow the line");
   setRouteInfo("\ud83d\udccd locating you\u2026 <span class='cpl' onclick='MA.stopNav()'>\u25a0 stop</span>");
   nav.watch=navigator.geolocation.watchPosition(function(p){
-    var la=p.coords.latitude,lo=p.coords.longitude,acc=p.coords.accuracy;
+    var la=p.coords.latitude,lo=p.coords.longitude,acc=p.coords.accuracy;\n    updateRouteProgress(la,lo);
     if(!nav.umk){
       nav.umk=L_.circleMarker([la,lo],{radius:9,color:"#fff",weight:3,fillColor:"#2563eb",fillOpacity:1,zIndexOffset:1000}).addTo(map)
         .bindTooltip("You",{permanent:true,direction:"top",offset:[0,-10]});
@@ -642,7 +754,7 @@ MA.stopNav=function(){
   nav.geom=null;
 };
 function withLocationConsent(reason,callback){if(window.EVConsent&&typeof window.EVConsent.requestLocation==="function")window.EVConsent.requestLocation(reason,callback);else toast("Location controls are unavailable. Please reload the page.");}\nMA.startNav=function(){withLocationConsent("live-navigation",startNavAfterConsent);};
-MA.clearRoute=function(){if(routeL){map.removeLayer(routeL);routeL=null;}if(routeinfo){routeinfo.innerHTML="";routeinfo.style.display="none";}};
+MA.clearRoute=function(){if(nav.active)MA.stopNav();if(routeL){map.removeLayer(routeL);routeL=null;}routeAlternatives=[];nav.steps=[];nav.geom=null;if(routePanel)routePanel.hidden=true;if(routeSteps)routeSteps.textContent="";if(routeAltPanel)routeAltPanel.textContent="";if(routeinfo){routeinfo.textContent="";routeinfo.style.display="none";}};
 function drawLine(a,b){
   if(routeL)map.removeLayer(routeL);
   routeL=L_.polyline([[a,b],[dest[0],dest[1]]],{color:ac,weight:4,dashArray:"8 8"}).addTo(map);
