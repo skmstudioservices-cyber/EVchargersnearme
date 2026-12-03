@@ -1,11 +1,11 @@
 {
   "version": 2,
   "generated": "2026-12-03",
-  "generated_at": "2026-12-03T09:43:01.461340+00:00",
+  "generated_at": "2026-12-03T09:55:07.518581+00:00",
   "refresh_status": "partial",
   "stale_city_count": 1,
   "stale_cities": {
-    "udaipur": "overpass_failed_no_previous_data"
+    "paris": "overpass_failed"
   },
   "source": "OpenStreetMap",
   "license": "ODbL-1.0",
@@ -24,7 +24,7 @@
     "United States"
   ],
   "city_count_with_points": 39,
-  "total_features": 6948,
+  "total_features": 6947,
   "data_note": "Directory snapshot, not live charger availability. Missing tags mean unknown, not no.",
   "cities": {
     "delhi": {
@@ -45,7 +45,7 @@
         "opening_hours_tagged": 3
       },
       "refresh_status": "fresh",
-      "last_successful_refresh": "2026-12-03T09:43:01.461340+00:00",
+      "last_successful_refresh": "2026-12-03T09:55:07.518581+00:00",
       "osm_n": 190,
       "approved_community_reports": 0,
       "approved_community_corrections": 0
@@ -68,7 +68,7 @@
         "opening_hours_tagged": 0
       },
       "refresh_status": "fresh",
-      "last_successful_refresh": "2026-12-03T09:43:01.461340+00:00",
+      "last_successful_refresh": "2026-12-03T09:55:07.518581+00:00",
       "osm_n": 9,
       "approved_community_reports": 0,
       "approved_community_corrections": 0
@@ -91,7 +91,7 @@
         "opening_hours_tagged": 1
       },
       "refresh_status": "fresh",
-      "last_successful_refresh": "2026-12-03T09:43:01.461340+00:00",
+      "last_successful_refresh": "2026-12-03T09:55:07.518581+00:00",
       "osm_n": 57,
       "approved_community_reports": 0,
       "approved_community_corrections": 0
@@ -114,7 +114,7 @@
         "opening_hours_tagged": 0
       },
       "refresh_status": "fresh",
-      "last_successful_refresh": "2026-12-03T09:43:01.461340+00:00",
+      "last_successful_refresh": "2026-12-03T09:55:07.518581+00:00",
       "osm_n": 3,
       "approved_community_reports": 0,
       "approved_community_corrections": 0
@@ -137,7 +137,7 @@
         "opening_hours_tagged": 2
       },
       "refresh_status": "fresh",
-      "last_successful_refresh": "2026-12-03T09:43:01.461340+00:00",
+      "last_successful_refresh": "2026-12-03T09:55:07.518581+00:00",
       "osm_n": 7,
       "approved_community_reports": 0,
       "approved_community_corrections": 0
@@ -160,7 +160,7 @@
         "opening_hours_tagged": 10
       },
       "refresh_status": "fresh",
-      "last_successful_refresh": "2026-12-03T09:43:01.461340+00:00",
+      "last_successful_refresh": "2026-12-03T09:55:07.518581+00:00",
       "osm_n": 17,
       "approved_community_reports": 0,
       "approved_community_corrections": 0
@@ -183,7 +183,7 @@
         "opening_hours_tagged": 0
       },
       "refresh_status": "fresh",
-      "last_successful_refresh": "2026-12-03T09:43:01.461340+00:00",
+      "last_successful_refresh": "2026-12-03T09:55:07.518581+00:00",
       "osm_n": 38,
       "approved_community_reports": 0,
       "approved_community_corrections": 0
@@ -206,7 +206,7 @@
         "opening_hours_tagged": 0
       },
       "refresh_status": "fresh",
-      "last_successful_refresh": "2026-12-03T09:43:01.461340+00:00",
+      "last_successful_refresh": "2026-12-03T09:55:07.518581+00:00",
       "osm_n": 2,
       "approved_community_reports": 0,
       "approved_community_corrections": 0
@@ -229,7 +229,7 @@
         "opening_hours_tagged": 0
       },
       "refresh_status": "fresh",
-      "last_successful_refresh": "2026-12-03T09:43:01.461340+00:00",
+      "last_successful_refresh": "2026-12-03T09:55:07.518581+00:00",
       "osm_n": 0,
       "approved_community_reports": 0,
       "approved_community_corrections": 0
@@ -252,7 +252,7 @@
         "opening_hours_tagged": 0
       },
       "refresh_status": "fresh",
-      "last_successful_refresh": "2026-12-03T09:43:01.461340+00:00",
+      "last_successful_refresh": "2026-12-03T09:55:07.518581+00:00",
       "osm_n": 1,
       "approved_community_reports": 0,
       "approved_community_corrections": 0
@@ -275,7 +275,7 @@
         "opening_hours_tagged": 0
       },
       "refresh_status": "fresh",
-      "last_successful_refresh": "2026-12-03T09:43:01.461340+00:00",
+      "last_successful_refresh": "2026-12-03T09:55:07.518581+00:00",
       "osm_n": 0,
       "approved_community_reports": 0,
       "approved_community_corrections": 0
@@ -298,7 +298,7 @@
         "opening_hours_tagged": 0
       },
       "refresh_status": "fresh",
-      "last_successful_refresh": "2026-12-03T09:43:01.461340+00:00",
+      "last_successful_refresh": "2026-12-03T09:55:07.518581+00:00",
       "osm_n": 3,
       "approved_community_reports": 0,
       "approved_community_corrections": 0
@@ -321,7 +321,7 @@
         "opening_hours_tagged": 0
       },
       "refresh_status": "fresh",
-      "last_successful_refresh": "2026-12-03T09:43:01.461340+00:00",
+      "last_successful_refresh": "2026-12-03T09:55:07.518581+00:00",
       "osm_n": 1,
       "approved_community_reports": 0,
       "approved_community_corrections": 0
@@ -344,7 +344,7 @@
         "opening_hours_tagged": 0
       },
       "refresh_status": "fresh",
-      "last_successful_refresh": "2026-12-03T09:43:01.461340+00:00",
+      "last_successful_refresh": "2026-12-03T09:55:07.518581+00:00",
       "osm_n": 0,
       "approved_community_reports": 0,
       "approved_community_corrections": 0
@@ -367,7 +367,7 @@
         "opening_hours_tagged": 0
       },
       "refresh_status": "fresh",
-      "last_successful_refresh": "2026-12-03T09:43:01.461340+00:00",
+      "last_successful_refresh": "2026-12-03T09:55:07.518581+00:00",
       "osm_n": 1,
       "approved_community_reports": 0,
       "approved_community_corrections": 0
@@ -390,7 +390,7 @@
         "opening_hours_tagged": 0
       },
       "refresh_status": "fresh",
-      "last_successful_refresh": "2026-12-03T09:43:01.461340+00:00",
+      "last_successful_refresh": "2026-12-03T09:55:07.518581+00:00",
       "osm_n": 2,
       "approved_community_reports": 0,
       "approved_community_corrections": 0
@@ -413,7 +413,7 @@
         "opening_hours_tagged": 0
       },
       "refresh_status": "fresh",
-      "last_successful_refresh": "2026-12-03T09:43:01.461340+00:00",
+      "last_successful_refresh": "2026-12-03T09:55:07.518581+00:00",
       "osm_n": 2,
       "approved_community_reports": 0,
       "approved_community_corrections": 0
@@ -436,7 +436,7 @@
         "opening_hours_tagged": 0
       },
       "refresh_status": "fresh",
-      "last_successful_refresh": "2026-12-03T09:43:01.461340+00:00",
+      "last_successful_refresh": "2026-12-03T09:55:07.518581+00:00",
       "osm_n": 1,
       "approved_community_reports": 0,
       "approved_community_corrections": 0
@@ -459,7 +459,7 @@
         "opening_hours_tagged": 0
       },
       "refresh_status": "fresh",
-      "last_successful_refresh": "2026-12-03T09:43:01.461340+00:00",
+      "last_successful_refresh": "2026-12-03T09:55:07.518581+00:00",
       "osm_n": 3,
       "approved_community_reports": 0,
       "approved_community_corrections": 0
@@ -482,7 +482,7 @@
         "opening_hours_tagged": 0
       },
       "refresh_status": "fresh",
-      "last_successful_refresh": "2026-12-03T09:43:01.461340+00:00",
+      "last_successful_refresh": "2026-12-03T09:55:07.518581+00:00",
       "osm_n": 5,
       "approved_community_reports": 0,
       "approved_community_corrections": 0
@@ -505,7 +505,7 @@
         "opening_hours_tagged": 2
       },
       "refresh_status": "fresh",
-      "last_successful_refresh": "2026-12-03T09:43:01.461340+00:00",
+      "last_successful_refresh": "2026-12-03T09:55:07.518581+00:00",
       "osm_n": 11,
       "approved_community_reports": 0,
       "approved_community_corrections": 0
@@ -528,7 +528,7 @@
         "opening_hours_tagged": 0
       },
       "refresh_status": "fresh",
-      "last_successful_refresh": "2026-12-03T09:43:01.461340+00:00",
+      "last_successful_refresh": "2026-12-03T09:55:07.518581+00:00",
       "osm_n": 0,
       "approved_community_reports": 0,
       "approved_community_corrections": 0
@@ -551,7 +551,7 @@
         "opening_hours_tagged": 0
       },
       "refresh_status": "fresh",
-      "last_successful_refresh": "2026-12-03T09:43:01.461340+00:00",
+      "last_successful_refresh": "2026-12-03T09:55:07.518581+00:00",
       "osm_n": 1,
       "approved_community_reports": 0,
       "approved_community_corrections": 0
@@ -574,7 +574,7 @@
         "opening_hours_tagged": 0
       },
       "refresh_status": "fresh",
-      "last_successful_refresh": "2026-12-03T09:43:01.461340+00:00",
+      "last_successful_refresh": "2026-12-03T09:55:07.518581+00:00",
       "osm_n": 0,
       "approved_community_reports": 0,
       "approved_community_corrections": 0
@@ -597,7 +597,7 @@
         "opening_hours_tagged": 0
       },
       "refresh_status": "fresh",
-      "last_successful_refresh": "2026-12-03T09:43:01.461340+00:00",
+      "last_successful_refresh": "2026-12-03T09:55:07.518581+00:00",
       "osm_n": 3,
       "approved_community_reports": 0,
       "approved_community_corrections": 0
@@ -620,7 +620,7 @@
         "opening_hours_tagged": 0
       },
       "refresh_status": "fresh",
-      "last_successful_refresh": "2026-12-03T09:43:01.461340+00:00",
+      "last_successful_refresh": "2026-12-03T09:55:07.518581+00:00",
       "osm_n": 1,
       "approved_community_reports": 0,
       "approved_community_corrections": 0
@@ -643,7 +643,7 @@
         "opening_hours_tagged": 0
       },
       "refresh_status": "fresh",
-      "last_successful_refresh": "2026-12-03T09:43:01.461340+00:00",
+      "last_successful_refresh": "2026-12-03T09:55:07.518581+00:00",
       "osm_n": 0,
       "approved_community_reports": 0,
       "approved_community_corrections": 0
@@ -666,7 +666,7 @@
         "opening_hours_tagged": 0
       },
       "refresh_status": "fresh",
-      "last_successful_refresh": "2026-12-03T09:43:01.461340+00:00",
+      "last_successful_refresh": "2026-12-03T09:55:07.518581+00:00",
       "osm_n": 0,
       "approved_community_reports": 0,
       "approved_community_corrections": 0
@@ -689,7 +689,7 @@
         "opening_hours_tagged": 0
       },
       "refresh_status": "fresh",
-      "last_successful_refresh": "2026-12-03T09:43:01.461340+00:00",
+      "last_successful_refresh": "2026-12-03T09:55:07.518581+00:00",
       "osm_n": 4,
       "approved_community_reports": 0,
       "approved_community_corrections": 0
@@ -712,7 +712,7 @@
         "opening_hours_tagged": 1
       },
       "refresh_status": "fresh",
-      "last_successful_refresh": "2026-12-03T09:43:01.461340+00:00",
+      "last_successful_refresh": "2026-12-03T09:55:07.518581+00:00",
       "osm_n": 38,
       "approved_community_reports": 0,
       "approved_community_corrections": 0
@@ -735,7 +735,7 @@
         "opening_hours_tagged": 0
       },
       "refresh_status": "fresh",
-      "last_successful_refresh": "2026-12-03T09:43:01.461340+00:00",
+      "last_successful_refresh": "2026-12-03T09:55:07.518581+00:00",
       "osm_n": 7,
       "approved_community_reports": 0,
       "approved_community_corrections": 0
@@ -758,7 +758,7 @@
         "opening_hours_tagged": 15
       },
       "refresh_status": "fresh",
-      "last_successful_refresh": "2026-12-03T09:43:01.461340+00:00",
+      "last_successful_refresh": "2026-12-03T09:55:07.518581+00:00",
       "osm_n": 18,
       "approved_community_reports": 0,
       "approved_community_corrections": 0
@@ -781,7 +781,7 @@
         "opening_hours_tagged": 0
       },
       "refresh_status": "fresh",
-      "last_successful_refresh": "2026-12-03T09:43:01.461340+00:00",
+      "last_successful_refresh": "2026-12-03T09:55:07.518581+00:00",
       "osm_n": 1,
       "approved_community_reports": 0,
       "approved_community_corrections": 0
@@ -804,7 +804,7 @@
         "opening_hours_tagged": 1
       },
       "refresh_status": "fresh",
-      "last_successful_refresh": "2026-12-03T09:43:01.461340+00:00",
+      "last_successful_refresh": "2026-12-03T09:55:07.518581+00:00",
       "osm_n": 13,
       "approved_community_reports": 0,
       "approved_community_corrections": 0
@@ -827,7 +827,7 @@
         "opening_hours_tagged": 0
       },
       "refresh_status": "fresh",
-      "last_successful_refresh": "2026-12-03T09:43:01.461340+00:00",
+      "last_successful_refresh": "2026-12-03T09:55:07.518581+00:00",
       "osm_n": 5,
       "approved_community_reports": 0,
       "approved_community_corrections": 0
@@ -850,7 +850,7 @@
         "opening_hours_tagged": 0
       },
       "refresh_status": "fresh",
-      "last_successful_refresh": "2026-12-03T09:43:01.461340+00:00",
+      "last_successful_refresh": "2026-12-03T09:55:07.518581+00:00",
       "osm_n": 0,
       "approved_community_reports": 0,
       "approved_community_corrections": 0
@@ -873,7 +873,7 @@
         "opening_hours_tagged": 1
       },
       "refresh_status": "fresh",
-      "last_successful_refresh": "2026-12-03T09:43:01.461340+00:00",
+      "last_successful_refresh": "2026-12-03T09:55:07.518581+00:00",
       "osm_n": 2,
       "approved_community_reports": 0,
       "approved_community_corrections": 0
@@ -895,9 +895,8 @@
         "power_tagged": 0,
         "opening_hours_tagged": 0
       },
-      "refresh_status": "stale_last_good",
-      "last_successful_refresh": "2026-12-03T00:30:11.261829+00:00",
-      "stale_reason": "overpass_failed_no_previous_data",
+      "refresh_status": "fresh",
+      "last_successful_refresh": "2026-12-03T09:55:07.518581+00:00",
       "osm_n": 0,
       "approved_community_reports": 0,
       "approved_community_corrections": 0
@@ -920,7 +919,7 @@
         "opening_hours_tagged": 1
       },
       "refresh_status": "fresh",
-      "last_successful_refresh": "2026-12-03T09:43:01.461340+00:00",
+      "last_successful_refresh": "2026-12-03T09:55:07.518581+00:00",
       "osm_n": 1,
       "approved_community_reports": 0,
       "approved_community_corrections": 0
@@ -943,7 +942,7 @@
         "opening_hours_tagged": 0
       },
       "refresh_status": "fresh",
-      "last_successful_refresh": "2026-12-03T09:43:01.461340+00:00",
+      "last_successful_refresh": "2026-12-03T09:55:07.518581+00:00",
       "osm_n": 0,
       "approved_community_reports": 0,
       "approved_community_corrections": 0
@@ -966,7 +965,7 @@
         "opening_hours_tagged": 0
       },
       "refresh_status": "fresh",
-      "last_successful_refresh": "2026-12-03T09:43:01.461340+00:00",
+      "last_successful_refresh": "2026-12-03T09:55:07.518581+00:00",
       "osm_n": 0,
       "approved_community_reports": 0,
       "approved_community_corrections": 0
@@ -989,7 +988,7 @@
         "opening_hours_tagged": 0
       },
       "refresh_status": "fresh",
-      "last_successful_refresh": "2026-12-03T09:43:01.461340+00:00",
+      "last_successful_refresh": "2026-12-03T09:55:07.518581+00:00",
       "osm_n": 0,
       "approved_community_reports": 0,
       "approved_community_corrections": 0
@@ -1012,7 +1011,7 @@
         "opening_hours_tagged": 0
       },
       "refresh_status": "fresh",
-      "last_successful_refresh": "2026-12-03T09:43:01.461340+00:00",
+      "last_successful_refresh": "2026-12-03T09:55:07.518581+00:00",
       "osm_n": 0,
       "approved_community_reports": 0,
       "approved_community_corrections": 0
@@ -1035,7 +1034,7 @@
         "opening_hours_tagged": 63
       },
       "refresh_status": "fresh",
-      "last_successful_refresh": "2026-12-03T09:43:01.461340+00:00",
+      "last_successful_refresh": "2026-12-03T09:55:07.518581+00:00",
       "osm_n": 1255,
       "approved_community_reports": 0,
       "approved_community_corrections": 0
@@ -1058,7 +1057,7 @@
         "opening_hours_tagged": 30
       },
       "refresh_status": "fresh",
-      "last_successful_refresh": "2026-12-03T09:43:01.461340+00:00",
+      "last_successful_refresh": "2026-12-03T09:55:07.518581+00:00",
       "osm_n": 1408,
       "approved_community_reports": 0,
       "approved_community_corrections": 0
@@ -1072,17 +1071,17 @@
       "lat": 52.52,
       "lon": 13.405,
       "radius": 0.22,
-      "n": 1954,
+      "n": 1953,
       "stats": {
         "named": 303,
-        "operator_tagged": 1605,
-        "connector_tagged": 892,
+        "operator_tagged": 1604,
+        "connector_tagged": 891,
         "power_tagged": 14,
-        "opening_hours_tagged": 373
+        "opening_hours_tagged": 372
       },
       "refresh_status": "fresh",
-      "last_successful_refresh": "2026-12-03T09:43:01.461340+00:00",
-      "osm_n": 1954,
+      "last_successful_refresh": "2026-12-03T09:55:07.518581+00:00",
+      "osm_n": 1953,
       "approved_community_reports": 0,
       "approved_community_corrections": 0
     },
@@ -1103,8 +1102,9 @@
         "power_tagged": 103,
         "opening_hours_tagged": 560
       },
-      "refresh_status": "fresh",
+      "refresh_status": "stale_last_good",
       "last_successful_refresh": "2026-12-03T09:43:01.461340+00:00",
+      "stale_reason": "overpass_failed",
       "osm_n": 1282,
       "approved_community_reports": 0,
       "approved_community_corrections": 0
@@ -1127,7 +1127,7 @@
         "opening_hours_tagged": 18
       },
       "refresh_status": "fresh",
-      "last_successful_refresh": "2026-12-03T09:43:01.461340+00:00",
+      "last_successful_refresh": "2026-12-03T09:55:07.518581+00:00",
       "osm_n": 117,
       "approved_community_reports": 0,
       "approved_community_corrections": 0
@@ -1150,7 +1150,7 @@
         "opening_hours_tagged": 36
       },
       "refresh_status": "fresh",
-      "last_successful_refresh": "2026-12-03T09:43:01.461340+00:00",
+      "last_successful_refresh": "2026-12-03T09:55:07.518581+00:00",
       "osm_n": 139,
       "approved_community_reports": 0,
       "approved_community_corrections": 0
@@ -1173,7 +1173,7 @@
         "opening_hours_tagged": 12
       },
       "refresh_status": "fresh",
-      "last_successful_refresh": "2026-12-03T09:43:01.461340+00:00",
+      "last_successful_refresh": "2026-12-03T09:55:07.518581+00:00",
       "osm_n": 125,
       "approved_community_reports": 0,
       "approved_community_corrections": 0
@@ -1196,7 +1196,7 @@
         "opening_hours_tagged": 47
       },
       "refresh_status": "fresh",
-      "last_successful_refresh": "2026-12-03T09:43:01.461340+00:00",
+      "last_successful_refresh": "2026-12-03T09:55:07.518581+00:00",
       "osm_n": 185,
       "approved_community_reports": 0,
       "approved_community_corrections": 0
@@ -1219,16 +1219,16 @@
         "opening_hours_tagged": 12
       },
       "refresh_status": "fresh",
-      "last_successful_refresh": "2026-12-03T09:43:01.461340+00:00",
+      "last_successful_refresh": "2026-12-03T09:55:07.518581+00:00",
       "osm_n": 36,
       "approved_community_reports": 0,
       "approved_community_corrections": 0
     }
   },
-  "total_osm_features": 6948,
+  "total_osm_features": 6947,
   "total_approved_community_reports": 0,
-  "approved_community_feed_generated_at": "2026-12-03T09:43:03.402Z",
+  "approved_community_feed_generated_at": "2026-12-03T09:55:09.591Z",
   "total_approved_community_corrections": 0,
   "approved_community_corrections_by_city": {},
-  "data_updated_at": "2026-12-03T09:43:03.492737+00:00"
+  "data_updated_at": "2026-12-03T09:55:09.667268+00:00"
 }
