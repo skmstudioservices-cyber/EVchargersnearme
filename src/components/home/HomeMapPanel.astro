@@ -1,16 +1,22 @@
 ---
 import MapWorkspace from "../map/MapWorkspace.astro";
+const {
+  heading = "Find a charging location on the map",
+  description = "Compare nearby mapped locations, review recorded connector details and plan an in-site route.",
+  coverageTitle = "Worldwide search",
+  coverageText = "Detailed map data starts in selected pilot areas",
+} = Astro.props;
 ---
 <section class="wrap map-section" aria-label="Interactive EV charging station map">
   <div class="map-intro">
     <div>
       <span class="map-section-kicker">EXPLORE THE DIRECTORY</span>
-      <h2>Find a charging location on the map</h2>
-      <p>Compare nearby mapped locations, review recorded connector details and plan an in-site route.</p>
+      <h2>{heading}</h2>
+      <p>{description}</p>
     </div>
     <div class="map-coverage-note">
       <span class="map-coverage-icon" aria-hidden="true">◎</span>
-      <span><b>Worldwide search</b><small>Detailed map data starts in selected pilot areas</small></span>
+      <span><b>{coverageTitle}</b><small>{coverageText}</small></span>
     </div>
   </div>
   <MapWorkspace />

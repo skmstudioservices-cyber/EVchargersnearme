@@ -1,0 +1,23 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import HomeHeader from "../../components/home/HomeHeader.astro";
+import HomeFooter from "../../components/home/HomeFooter.astro";
+import StationDirectory from "../../components/stations/StationDirectory.astro";
+import { readFile } from "node:fs/promises";
+import path from "node:path";
+const payload=JSON.parse(await readFile(path.join(process.cwd(),"data/stations.json"),"utf8"));
+const stations=payload.stations||[];
+const base="https://evchargersnearme.pages.dev";
+const title="EV Charging Stations in India — Mapped Directory";
+const description="Browse mapped EV charging points across India. Search by recorded station, operator, city or state, and plan a route inside the EV Chargers Near Me map.";
+const canonical=base+"/stations/";
+const schemas=[{
+  "@context":"https://schema.org","@type":"CollectionPage","name":title,"description":description,"url":canonical,
+  "mainEntity":{"@type":"ItemList","numberOfItems":stations.length,"itemListElement":stations.filter(s=>s.id).slice(0,100).map((s,index)=>({"@type":"ListItem","position":index+1,"name":s.name||"Mapped EV charging point","url":base+"/stations/"+encodeURIComponent(s.id)+"/"}))}
+}];
+---
+<BaseLayout title={title} description={description} canonical={canonical} jsonld={schemas} bodyClass="map-page home-page station-directory-page">
+  <HomeHeader mapHref="/#map" />
+  <StationDirectory stations={stations} generated={payload.generated||"date not recorded"} />
+  <HomeFooter />
+</BaseLayout>

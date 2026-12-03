@@ -1,14 +1,17 @@
 ---
 import { readFile } from "node:fs/promises";
+import path from "node:path";
+import BaseLayout from "../../layouts/BaseLayout.astro";
 import HomeHeader from "../home/HomeHeader.astro";
 import HomeFooter from "../home/HomeFooter.astro";
-import path from "node:path";
+import HomeMapPanel from "../home/HomeMapPanel.astro";
+import HomeScripts from "../home/HomeScripts.astro";
+import Breadcrumbs from "../Breadcrumbs.astro";
 
 const root = process.cwd();
 const targets = JSON.parse(await readFile(path.join(root, "data/city-targets.json"), "utf8")).cities;
 const manifest = JSON.parse(await readFile(path.join(root, "data/manifest.json"), "utf8").catch(() => '{"cities":{}}'));
 const metaCities = manifest.cities || {};
-
 const { city } = Astro.props;
 const country = city.country || "India";
 const countrySlug = city.country_slug || "india";
@@ -17,20 +20,20 @@ const htmlLang = countryCode === "IN" ? "en-IN" : countryCode === "GB" ? "en-GB"
 const cityData = JSON.parse(await readFile(path.join(root, "data", city.slug + ".json"), "utf8").catch(() => '{"features":[]}'));
 const features = cityData.features || [];
 const count = features.length;
-const props = features.map((f) => f.properties || {});
+const props = features.map((feature) => feature.properties || {});
 const named = props.filter((p) => p.name).length;
 const powerCount = props.filter((p) => p.maxpower || p.max_power || p["output:power"] || p["charging_station:output"]).length;
 const operators = [...new Set(props.map((p) => p.operator || p.brand).filter(Boolean))].sort();
-const connectors = [...new Set(props.flatMap((p) => Object.keys(p).filter((k) => k.startsWith("socket:") && p[k] && p[k] !== "no").map((k) => k.replace("socket:", "").toUpperCase())))].sort();
+const connectors = [...new Set(props.flatMap((p) => Object.keys(p).filter((key) => key.startsWith("socket:") && p[key] && p[key] !== "no").map((key) => key.replace("socket:", "").toUpperCase())))].sort();
 const areas = [...new Set(props.flatMap((p) => [p["addr:suburb"], p["addr:neighbourhood"], p["addr:district"], p["addr:city"]]).filter(Boolean))].sort();
 const samples = props.filter((p) => p.name).slice(0, 8);
-const cityCounts = targets.map((c) => ({...c, count: Number(metaCities[c.slug]?.n || 0)}));
-const nearby = cityCounts.filter((c) => c.slug !== city.slug && (c.country_slug || "india") === countrySlug).map((c) => {
+const cityCounts = targets.map((target) => ({...target, count: Number(metaCities[target.slug]?.n || 0)}));
+const nearby = cityCounts.filter((target) => target.slug !== city.slug && (target.country_slug || "india") === countrySlug).map((target) => {
   const rad = Math.PI / 180;
-  const dLat = (c.lat - city.lat) * rad;
-  const dLon = (c.lon - city.lon) * rad;
-  const a = Math.sin(dLat/2)**2 + Math.cos(city.lat*rad)*Math.cos(c.lat*rad)*Math.sin(dLon/2)**2;
-  return {...c, km: 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a))};
+  const dLat = (target.lat - city.lat) * rad;
+  const dLon = (target.lon - city.lon) * rad;
+  const a = Math.sin(dLat/2)**2 + Math.cos(city.lat*rad)*Math.cos(target.lat*rad)*Math.sin(dLon/2)**2;
+  return {...target, km: 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a))};
 }).sort((a,b) => a.km-b.km).slice(0,8);
 const noindex = count < 5;
 const generated = manifest.generated || "date not recorded";
@@ -56,67 +59,37 @@ const breadcrumbSchema = {
     {"@type":"ListItem","position":2,"name":city.name+" EV charging stations","item":pageUrl}
   ]
 };
-const config = {
-  cities:Object.fromEntries(targets.map((c)=>[c.slug,{name:c.name,state:c.state,country:c.country||"India",country_slug:c.country_slug||"india",country_code:c.country_code||"IN",lat:c.lat,lon:c.lon}])),
-  startCity:city.slug,
-  poiname:"charging station",
-  ac:"#10B981",
-  filters:[
-    {k:"ccs",l:"CCS2 (DC fast)",t:"!!p['socket:type2_combo']"},
-    {k:"t2",l:"Type 2 (AC)",t:"!!p['socket:type2']"},
-    {k:"chad",l:"CHAdeMO",t:"!!p['socket:chademo']"}
-  ],
-  popup:[
-    {k:"operator",l:"Operator"},{k:"capacity",l:"Bays"},
-    {k:"opening_hours",l:"Hours"},{k:"socket:type2",l:"Type 2",b:1},
-    {k:"socket:type2_combo",l:"CCS2",b:1},{k:"socket:chademo",l:"CHAdeMO",b:1},
-    {k:"fee",l:"Fee",b:1}
-  ]
+const faqSchema = {
+  "@context":"https://schema.org","@type":"FAQPage",
+  "mainEntity":faq.map((item)=>({"@type":"Question","name":item.q,"acceptedAnswer":{"@type":"Answer","text":item.a}}))
 };
-const json = (v) => JSON.stringify(v).replace(/</g,"\\u003c");
 ---
-<!doctype html>
-<html lang={htmlLang}>
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>{title}</title>
-  <meta name="description" content={description} />
-  <meta name="robots" content={noindex ? "noindex,follow" : "index,follow"} />
-  <link rel="canonical" href={pageUrl} />
-  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-  <link rel="manifest" href="/manifest.webmanifest" />
-  <meta name="theme-color" content="#0F172A" />
-  <meta property="og:type" content="website" />
-  <meta property="og:title" content={title} />
-  <meta property="og:description" content={description} />
-  <meta property="og:url" content={pageUrl} />
-  <meta property="og:image" content={base + "/og-image.png"} />
-  <meta name="twitter:card" content="summary_large_image" />
-  <link rel="stylesheet" href="/theme.css" />
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="anonymous" />
-  <script type="application/ld+json" set:html={json(pageSchema)}></script>
-  <script type="application/ld+json" set:html={json(breadcrumbSchema)}></script>
-</head>
-<body class="map-page home-page city-page">
-  <HomeHeader />
-  <div class="hero" id="block-hero"><div class="wrap">
-    <nav aria-label="Breadcrumb"><a href="/">Home</a> / <span>{city.name}</span></nav>
-    <p class="ev-data-note">{city.state} · {country} · City charging map</p>
-    <h1>EV charging stations in {city.name}, {country}</h1>
-    <p>Explore mapped charging locations around {city.name}. Search by station, area or operator where recorded, check tagged connectors and use the map to plan a route. Confirm current availability with the charging operator.</p>
-    <div class="search"><input id="q" placeholder={"Search chargers in " + city.name + " by name, area or operator"} aria-label="Search chargers" /><button id="locbtn">📍 Near me</button></div>
-    <div class="chips" id="chips"></div>
-  </div></div>
-  <div class="wrap map-section">
-    <div class="mapbar"><span id="count">Loading mapped charging points…</span><span id="routeinfo"></span><span id="filters"></span><button class="fbtn" id="addbtn">➕ Add a missing spot</button></div>
-    <div id="addhint">Choose the exact location on the map to submit a charger suggestion. Public submissions remain pending until reviewed.</div>
-    <div id="map" role="application" aria-label={"Interactive EV charging station map for " + city.name}></div>
-    <div class="legend">Map data © OpenStreetMap contributors (ODbL) · Pins are directory records, not real-time charger status.</div>
-    <div id="toast" role="status" aria-live="polite"></div>
-  </div>
+<BaseLayout title={title} description={description} canonical={pageUrl} jsonld={[pageSchema,breadcrumbSchema,faqSchema]} noindex={noindex} leaflet={true} bodyClass="map-page home-page city-page" lang={htmlLang} ogImage={base + "/og-image.png"} ogImageAlt="EV charging map for drivers">
+  <HomeHeader mapHref="#map" />
+  <section class="hero city-hero" id="block-hero">
+    <div class="wrap">
+      <Breadcrumbs items={[{label:"Home",href:"/"},{label:city.name}]} />
+      <p class="ev-data-note">{city.state} · {country} · City charging map</p>
+      <h1>EV charging stations in {city.name}, {country}</h1>
+      <p class="hero-lead">Explore mapped charging locations around {city.name}. Search by station, area or operator where recorded, check tagged connectors and plan a route on this map. Confirm current availability with the charging operator.</p>
+      <div class="search" role="search" aria-label={"Search EV charging stations in " + city.name}>
+        <input id="q" type="search" autocomplete="off" placeholder={"Search chargers in " + city.name + " by name, area or operator"} aria-label="Search chargers" />
+        <button id="locbtn" type="button">⌖ Near me</button>
+      </div>
+      <div class="chips" id="chips" aria-label="Popular cities"></div>
+      <p class="hero-coverage">Map records are a community-maintained snapshot, not live charger availability. Empty areas do not prove that no charging locations exist.</p>
+    </div>
+  </section>
+  <HomeMapPanel
+    heading={"Find EV chargers around " + city.name}
+    description="Filter mapped locations by connector, select a result to focus the pin, and plan an in-site route with a route summary and turn-by-turn steps."
+    coverageTitle={count.toLocaleString("en-IN") + " mapped records"}
+    coverageText={"Snapshot " + generated + " · not a live status feed"}
+  />
   <main class="wrap city-page-content">
-    <nav class="ev-city-toc card home-section" data-reveal aria-label="On this page"><b>On this page</b><a href="#map">Charging map</a><a href="#city-data">Coverage snapshot</a><a href="#city-questions">Common questions</a><a href="#nearby-cities">Nearby cities</a></nav>
+    <nav class="ev-city-toc card home-section" data-reveal aria-label="On this page">
+      <b>On this page</b><a href="#map">Charging map</a><a href="#city-data">Coverage snapshot</a><a href="#city-questions">Common questions</a><a href="#nearby-cities">Nearby cities</a>
+    </nav>
     <section class="card home-section ev-city-data" id="city-data" data-reveal>
       <h2>{city.name} EV charging map coverage</h2>
       <p>The current OpenStreetMap snapshot contains <strong>{count.toLocaleString("en-IN")} mapped charging-station points</strong> in this target area. The map may not include every public charging location; it is not an official or complete inventory.</p>
@@ -128,40 +101,29 @@ const json = (v) => JSON.stringify(v).replace(/</g,"\\u003c");
       </div>
       <h2>Connector and charging-speed information</h2>
       <p>{connectors.length ? "Connector tags found in this city layer: " + connectors.join(", ") + "." : "Connector data is not yet available for this city layer. Check the vehicle manual and station operator before travelling."} Use the map filters to narrow to a connector or a 60 kW+ power value only where the source record contains that specification.</p>
-      {operators.length > 0 && <><h2>Operators recorded in mapped locations</h2><ul>{operators.slice(0,12).map((x)=><li>{x}</li>)}</ul></>}
+      {operators.length > 0 && <><h2>Operators recorded in mapped locations</h2><ul>{operators.slice(0,12).map((operator)=><li>{operator}</li>)}</ul></>}
       {areas.length > 0 && <><h2>Areas represented by address tags</h2><p>{areas.slice(0,14).join(", ")}</p></>}
-      {samples.length > 0 && <><h2>Named charging locations</h2><ul>{samples.map((p)=><li>{p.name}{p.operator ? " — " + p.operator : ""}</li>)}</ul></>}
+      {samples.length > 0 && <><h2>Named charging locations</h2><ul>{samples.map((sample)=><li>{sample.name}{sample.operator ? " — " + sample.operator : ""}</li>)}</ul></>}
       <h2>How to use the {city.name} map</h2>
       <ol>
         <li>Search for a mapped station, locality or operator.</li>
-        <li>Open a pin to inspect the connector, operator, hours and fee tags that are actually recorded.</li>
-        <li>Use the route control to plan a journey from your location or DIGIPIN.</li>
+        <li>Open a pin or select a result card to inspect connector, operator, hours and fee tags that are actually recorded.</li>
+        <li>Choose a destination, enter a starting point or request device location, and review the in-site route steps.</li>
         <li>Verify live availability, pricing, payment and access with the operator before setting out.</li>
       </ol>
-      <p class="ev-data-note">Source: OpenStreetMap contributors, ODbL. Snapshot date: {manifest.generated || "not recorded"}. A blank field means it has not been recorded in the dataset, not that the charger lacks that feature.</p>
+      <p class="ev-data-note">Source: OpenStreetMap contributors, ODbL. Snapshot date: {generated}. A blank field means it has not been recorded in the dataset, not that the charger lacks that feature.</p>
     </section>
     <section class="card home-section" id="city-questions" data-reveal>
       <h2>Common questions about EV charging in {city.name}</h2>
-      {faq.map((f)=><details><summary>{f.q}</summary><p>{f.a}</p></details>)}
+      {faq.map((item)=><details><summary>{item.q}</summary><p>{item.a}</p></details>)}
     </section>
     <section class="card home-section" id="nearby-cities" data-reveal>
       <h2>Nearby city coverage</h2>
       <p>Explore other city maps in {country}. Counts are drawn from the current OpenStreetMap snapshot.</p>
-      <div class="ev-cities">{nearby.map((c)=><a href={"/"+c.slug+"/"}>{c.name} — {c.count.toLocaleString("en-IN")} mapped</a>)}</div>
+      <div class="ev-cities">{nearby.map((target)=><a href={"/"+target.slug+"/"}>{target.name} — {target.count.toLocaleString("en-IN")} mapped</a>)}</div>
       <p><a href={"/countries/" + countrySlug + "/"}>Explore EV charging stations across {country}</a> · <a href="/countries/">Browse country maps</a> · <a href="/guides/60kw-ev-charger-near-me/">60 kW EV charger guide</a> · <a href="/guides/ac-charging-station-near-me/">AC charging guide</a></p>
     </section>
   </main>
   <HomeFooter />
-  <script is:inline src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="anonymous"></script>
-  <script is:inline set:html={"window.CFG="+json(config)+";"}></script>
-  <script is:inline src="/city-config.js"></script>
-  <script is:inline src="/site.js" defer></script>
-  <script is:inline src="/report.js" defer></script>
-  <script is:inline src="/mapapp.js" defer></script>
-  <script is:inline src="/feedback.js" defer data-site="ev"></script>
-  <script is:inline src="/theme.js" defer></script>
-  <script is:inline src="/pwa.js" defer></script>
-  <script is:inline src="/js/analytics.js" defer></script>
-  <script is:inline src="/js/motion.js" defer></script>
-</body>
-</html>
+  <HomeScripts startCity={city.slug} />
+</BaseLayout>

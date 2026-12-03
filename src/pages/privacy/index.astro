@@ -1,0 +1,56 @@
+---
+import InfoPageLayout from "../../components/InfoPageLayout.astro";
+import InfoCard from "../../components/InfoCard.astro";
+const title="Privacy Policy — EV Chargers Near Me";
+const description="Learn what EV Chargers Near Me stores, how optional analytics, device location, route sharing and community observations work, and how to contact us about your data.";
+const canonical="https://evchargersnearme.pages.dev/privacy/";
+---
+<InfoPageLayout title={title} description={description} canonical={canonical} heading="Privacy policy" updated="Last updated 3 December 2026 · plain English" bodyClass="map-page home-page text-page privacy-page">
+  <InfoCard id="the-short-version" title="🧾 The short version">
+    <p><strong>You do not need an account, and we do not sell or rent personal data.</strong> Essential site storage supports your privacy choice, theme preference and necessary site functions. Optional analytics stay off unless you choose to enable them. Device location and route sharing are requested separately when you start those features.</p>
+  </InfoCard>
+  <InfoCard id="essential-and-optional-storage" title="⚙️ Essential storage and optional analytics">
+    <ul>
+      <li>Essential local storage remembers your theme, privacy choice and limited first-party controls needed for site features.</li>
+      <li>Optional Google Analytics is not loaded until you accept analytics in the privacy banner or settings. It can measure page visits, approximate location and device information, and may set analytics cookies.</li>
+      <li>You can reject analytics and still use the maps, filters, search and route interface. Reopen Privacy settings from the footer to change your choice.</li>
+    </ul>
+  </InfoCard>
+  <InfoCard id="device-location" title="📍 Device location">
+    <p>Near me and live navigation do not access device location automatically. When you select a location-based action, a site prompt explains the purpose; your browser then asks separately for permission. Location is used for the action you start, such as centring the map or following your position during live navigation. You can decline the prompt or deny browser permission and continue using typed locations.</p>
+    <p>Live tracking stops when you stop navigation or leave the page. Precise device location is not used for analytics.</p>
+  </InfoCard>
+  <InfoCard id="route-coordinates" title="🧭 Route coordinates and routing providers">
+    <p>When you request directions, the start and destination coordinates are sent to the routing service configured for the site so it can calculate a road path, alternatives and turn-by-turn steps. A route-sharing prompt appears before the first request in a browser session. The routing provider may retain request logs under its own privacy policy. Route geometry and instructions are displayed on this site; the site does not need to send you to Google Maps or Apple Maps.</p>
+    <p>The public community routing service is not a guaranteed service and may be unavailable or rate-limited. Route times are estimates and are not live-traffic predictions. We do not store route coordinates as an account or profile because the site has no user accounts.</p>
+  </InfoCard>
+  <InfoCard id="feedback" title="🎤 Optional feedback">
+    <p>Feedback is optional. If you type or dictate a response, nothing is submitted until you press Send. When submitted, the response and limited page/browser context may be stored so we can understand the report and improve the site. Do not include sensitive or personal information about yourself or another person.</p>
+  </InfoCard>
+  <InfoCard id="community-observations" title="🗣 Community station observations">
+    <p>If you choose to share an update about a charger (for example working status, availability or access), we store the place identifier, the selected observation and its submission time. These updates are community observations, not operator-confirmed facts.</p>
+    <ul>
+      <li>A random first-party browser identifier helps limit repeat submissions. The service combines it with network information into a keyed, daily-changing hash for rate limiting; the raw network address and browser identifier are not stored in the observation table.</li>
+      <li>The identifier is used to limit updates for a place and detail to one per day and to reduce abuse.</li>
+      <li>Observation counts and timestamps may be shown publicly. Old or conflicting reports are not presented as verified current status.</li>
+    </ul>
+    <p>Clearing this site's local storage removes the browser identifier from your device but does not delete observations already submitted. For a removal request, contact <a href="mailto:skmstudio.services@gmail.com">skmstudio.services@gmail.com</a>.</p>
+  </InfoCard>
+  <InfoCard id="map-data" title="🗺 Map and tile data">
+    <p>Charger location records come from OpenStreetMap contributors under the ODbL licence. These public geographic records are not a personal profile about site visitors.</p>
+    <p>When you submit a place or postcode search, the text is sent to <a href="https://nominatim.org/" target="_blank" rel="noopener noreferrer">OpenStreetMap Nominatim</a> to find map coordinates. The search is submitted only after you start it; the site does not send every keystroke. Nominatim may receive technical request information such as your IP address and the search text. See its <a href="https://operations.osmfoundation.org/policies/nominatim/" target="_blank" rel="noopener noreferrer">usage policy</a>.</p>
+    <p>Map tiles are requested from the tile provider shown in the map attribution. Like most web services, tile and routing providers may receive technical request information such as IP address, browser details and requested map or route coordinates. Please review their policies before using those services.</p>
+    <p>OpenStreetMap data is public geographic information, not a personal profile about site visitors.</p>
+  </InfoCard>
+  <InfoCard id="what-we-do-not-do" title="🔐 What we do not do">
+    <ul>
+      <li>No user account or sign-in is required.</li>
+      <li>No selling or renting of user-submitted data.</li>
+      <li>No advertising profile built from precise device location.</li>
+      <li>No audio recording is submitted unless you choose to send a voice-transcribed response.</li>
+    </ul>
+  </InfoCard>
+  <InfoCard id="your-rights-and-contact" title="🇮🇳 Your privacy requests">
+    <p>For a privacy question, correction or deletion request relating to feedback or a community report, email <a href="mailto:skmstudio.services@gmail.com">skmstudio.services@gmail.com</a>. Please describe the item you submitted; do not send passwords or unnecessary identity documents.</p>
+  </InfoCard>
+</InfoPageLayout>

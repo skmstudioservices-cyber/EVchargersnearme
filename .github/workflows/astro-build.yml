@@ -2,6 +2,8 @@ name: Astro build and SEO gate
 
 on:
   push:
+    branches: [main, astro-unified-migration]
+  pull_request:
     branches: [main]
     paths:
       - "package.json"

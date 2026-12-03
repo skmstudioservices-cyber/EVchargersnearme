@@ -49,7 +49,7 @@ ok("thin or duplicate keyword routes are marked noindex", missingNoindexTags.len
 const files = await walk(DIST);
 const htmls = files.filter((f) => f.endsWith(".html"));
 const sitemapLanding = await readFile(path.join(DIST, "sitemap", "index.html"), "utf8");
-ok("HTML sitemap landing page has description and canonical", /name=description/.test(sitemapLanding) && /rel=canonical/.test(sitemapLanding));
+ok("Astro sitemap page has description and canonical", (sitemapLanding.includes('name="description"') || sitemapLanding.includes("name='description'")) && (sitemapLanding.includes('rel="canonical"') || sitemapLanding.includes("rel='canonical'")));
 
 // ---- 2. every city route exists -----------------------------------------
 const targets = JSON.parse(await readFile(path.join(ROOT, "data/city-targets.json"), "utf8")).cities;
@@ -202,10 +202,15 @@ const stationLandingHtml = stationLandingFiles.length ? await readFile(stationLa
 ok("station detail pages use shared navigation back to the map", stationLandingFiles.length > 0 && stationLandingHtml.includes('class="home-nav"') && stationLandingHtml.includes('href="/#map"'));
 ok("homepage makes the non-live nature of map pins explicit", /Pins are directory records, not live availability/.test(homeHtml));
 ok("country directory and landing pages are built", await exists(path.join(DIST,"countries","index.html")) && await exists(path.join(DIST,"countries","united-kingdom","index.html")));
+const countryCatalog = JSON.parse(await readFile(path.join(ROOT,"data/country-catalog.json"),"utf8"));
+ok("all ISO countries and territories are listed", countryCatalog.countries.length === 249);
+ok("country directory has a search and coverage filter", (await readFile(path.join(DIST,"countries","index.html"),"utf8")).includes('id="country-search"') && (await readFile(path.join(DIST,"countries","index.html"),"utf8")).includes('id="country-coverage"'));
+ok("all country detail routes are generated", await exists(path.join(DIST,"countries","united-states","index.html")) && await exists(path.join(DIST,"countries","india","index.html")));
 ok("route-planning guide is generated with its own canonical content", await exists(path.join(DIST,"guides","ev-charging-stations-on-my-route","index.html")));
 ok("international city targets are included in the generated city index", (await readFile(path.join(DIST,"city-config.js"),"utf8")).includes('"london"') && (await readFile(path.join(DIST,"city-config.js"),"utf8")).includes('"singapore"'));
-ok("legacy refresh generator keeps root metadata global", (await readFile(path.join(ROOT,"scripts","prepare-astro.mjs"),"utf8")).includes("Global EV Charging Map") && !(await readFile(path.join(ROOT,"scripts","prepare-astro.mjs"),"utf8")).includes("India EV Charging Map for"));
-ok("generated legacy city pages carry the country name", (await readFile(path.join(ROOT,"scripts","prepare-astro.mjs"),"utf8")).includes("EV charging data snapshot · "));
+const prepareSource = await readFile(path.join(ROOT,"scripts","prepare-astro.mjs"),"utf8");
+ok("data preparation no longer reads or rewrites legacy HTML templates", !prepareSource.includes('path.join(ROOT,"index.html")') && !prepareSource.includes("makeCityData(") && !prepareSource.includes("sitemap/index.html"));
+ok("Astro owns city page country copy and source disclosure", cityLandingHtml.includes("City charging map") && cityLandingHtml.includes("Source: OpenStreetMap contributors, ODbL"));
 
 ok("Leaflet stylesheet loads from Cloudflare cdnjs", homeHtml.includes("https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css") && homeHtml.includes("sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="));
 ok("marker cluster assets are pinned to Cloudflare cdnjs", mapJS.includes("cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3") && !mapJS.includes("unpkg.com"));
@@ -276,12 +281,12 @@ ok("partial refresh age is visible in map status", mapSource.includes("last good
 const observationFunction = await readFile(path.join(ROOT, "supabase/functions/ev-station-observations/index.ts"), "utf8");
 const observationMigration = await readFile(path.join(ROOT, "supabase/migrations/20261202152043_create_ev_station_observations.sql"), "utf8");
 const observationRateMigration = await readFile(path.join(ROOT, "supabase/migrations/20261202154100_add_ev_observation_ip_rate_limit_hash.sql"), "utf8");
-const privacyPage = await readFile(path.join(ROOT, "privacy/index.html"), "utf8");
+const privacyPage = await readFile(path.join(DIST, "privacy/index.html"), "utf8");
 ok("community observation API validates origin and rate-limits contributions", observationFunction.includes("allowedOrigin") && observationFunction.includes("reporterHash") && observationFunction.includes("contributorCount || 0) >= 15") && observationFunction.includes("networkCount || 0) >= 60") && observationFunction.includes("rate_limit_hash"));
 ok("community observation API returns aggregates without contributor hashes", observationFunction.includes("reports_30d") && !/select\([^)]*reporter_hash/.test(observationFunction));
 ok("observation storage denies public raw-table access and prevents daily duplicates", observationMigration.includes("enable row level security") && observationMigration.includes("revoke all on table public.ev_station_observations from public, anon, authenticated") && observationMigration.includes("unique (place_key, attribute, reporter_hash, report_day)"));
 ok("network rate limiting uses a keyed hash and never stores raw IP addresses", observationRateMigration.includes("rate_limit_hash") && observationRateMigration.includes("create index") && observationFunction.includes('keyedHash("network|"') && observationFunction.includes("ipRateHash"));
-ok("privacy policy explains optional community observations and pseudonymous abuse prevention", privacyPage.includes("Community station observations") && privacyPage.includes("raw network address and browser ID are not stored"));
+ok("privacy policy explains optional community observations and pseudonymous abuse prevention", privacyPage.includes("Community station observations") && privacyPage.includes("raw network address and browser identifier are not stored"));
 const approvedMerger = await readFile(path.join(ROOT, "scripts/merge_approved_reports.py"), "utf8");
 const approvedFeed = await readFile(path.join(ROOT, "supabase/functions/ev-approved-chargers/index.ts"), "utf8");
 const dataPrep = await readFile(path.join(ROOT, "scripts/prepare-astro.mjs"), "utf8");

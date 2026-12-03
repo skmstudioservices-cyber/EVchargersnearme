@@ -466,7 +466,7 @@ function geocode(term,cb,isPostal){
   var now=Date.now();
   if(now-geocodeLastRequest<1100){toast("Please wait a moment before searching another place");cb([]);return;}
   geocodeLastRequest=now;
-  var endpoint=String(window.EV_GEOCODER_ENDPOINT||"https://nominatim.openstreetmap.org/search").replace(/\\/$/,"");
+  var endpoint=String(window.EV_GEOCODER_ENDPOINT||"https://nominatim.openstreetmap.org/search").replace(/\/$/,"");
   var query=isPostal?("postalcode="+encodeURIComponent(clean)):("q="+encodeURIComponent(clean));
   var u=endpoint+"?format=jsonv2&limit=5&email=skmstudio.services@gmail.com&"+query;
   fetch(u,{headers:{Accept:"application/json"},referrerPolicy:"strict-origin-when-cross-origin",cache:"force-cache"}).then(function(r){
@@ -575,8 +575,14 @@ MA.routeTo=function(lat,lon){
   document.getElementById("origin").focus();
 };
 function setRouteInfo(html){if(routeinfo){routeinfo.style.display="inline-block";routeinfo.innerHTML=html;}}
-var ROUTING_ENDPOINT=String(window.EV_ROUTING_ENDPOINT||C.routingEndpoint||"").replace(/\\/$/,"");
-var routeResponse=null,routeAlternatives=[],selectedRouteIndex=0;
+var ROUTING_ENDPOINTS=Object.assign({},C.routingEndpoints||{});
+function routingEndpointFor(mode){
+  var configured=String(ROUTING_ENDPOINTS[mode]||"").replace(/\/$/,"");
+  if(configured)return configured;
+  var legacy=String(window.EV_ROUTING_ENDPOINT||C.routingEndpoint||"").replace(/\/$/,"");
+  return legacy?legacy+"/route/v1/"+mode:"";
+}
+var routeResponse=null,routeAlternatives=[],selectedRouteIndex=0,routeLastRequestAt=0;
 var routePanel=document.getElementById("route-details-panel");
 var routeSummary=document.getElementById("route-summary");
 var routeSteps=document.getElementById("route-instructions");
@@ -662,16 +668,21 @@ function showRouteChoice(index,fit){
 }
 function drawRoute(fLat,fLon,quiet){
   if(!dest){toast("Tap a "+C.poiname+" pin first");return;}
-  if(!ROUTING_ENDPOINT){
-    setRouteInfo("In-site directions are ready, but a production routing provider has not been configured.");
-    toast("Directions need a configured routing endpoint. No external map app will be opened.");
+  var mode=routeMode();
+  var endpoint=routingEndpointFor(mode);
+  if(!endpoint){
+    setRouteInfo("In-site directions need a configured routing service for "+mode+". You can still browse and filter the map.");
+    toast("Directions are not configured for this travel mode.");
     return;
   }
-  if(!quiet)toast("Calculating in-site route…");
-  var mode=routeMode();
-  var coordinates=fLon+","+fLat+";"+dest[1]+","+dest[0];
-  var url=ROUTING_ENDPOINT+"/route/v1/"+mode+"/"+coordinates+"?overview=full&geometries=geojson&steps=true&alternatives=true";
-  fetch(url,{headers:{Accept:"application/json"}}).then(function(response){
+  function requestAndRender(){
+    var now=Date.now();
+    if(now-routeLastRequestAt<1100){if(!quiet)toast("Please wait a moment before requesting another route.");return;}
+    routeLastRequestAt=now;
+    if(!quiet)toast("Calculating in-site route…");
+    var coordinates=fLon+","+fLat+";"+dest[1]+","+dest[0];
+    var url=endpoint+"/"+coordinates+"?overview=full&geometries=geojson&steps=true&alternatives=true";
+    fetch(url,{headers:{Accept:"application/json"}}).then(function(response){
     if(!response.ok)throw new Error("Directions service returned HTTP "+response.status);
     return response.json();
   }).then(function(data){
@@ -681,9 +692,12 @@ function drawRoute(fLat,fLon,quiet){
     showRouteChoice(0,!quiet||!nav.active);
     if(!quiet)toast("Route and directions loaded inside EV Chargers Near Me");
   }).catch(function(error){
-    setRouteInfo("Directions unavailable: "+(error&&error.message?error.message:"routing provider error"));
+    setRouteInfo("Directions unavailable: "+esc(error&&error.message?error.message:"routing provider error"));
     if(!quiet)toast("Could not calculate this route. Check the routing service and try again.");
-  });
+    });
+  }
+  if(window.EVConsent&&typeof window.EVConsent.requestRoute==="function")window.EVConsent.requestRoute(requestAndRender);
+  else toast("Route privacy controls are unavailable. Please reload the page.");
 }
 /* ===== BLOCK:JS-LIVE-NAV ===== */
 var nav={active:false,watch:null,umk:null,acirc:null,geom:null,from:null,lastCalc:0,steps:[],currentStep:0};

@@ -59,15 +59,14 @@ if(!cssText.includes("--color-ev-accent")||!cssText.includes(".flex"))throw new 
 const stationPage=await readFile(path.join(DIST,"stations/index.html"),"utf8");
 if(!stationPage.includes('<link rel="canonical" href="'+ORIGIN+'/stations/">'))throw new Error("Station directory canonical URL is incorrect.");
 if(stationPage.includes("myevchargersnearme.pages.dev"))throw new Error("Station directory still references the obsolete site host.");
-if(!stationPage.includes("const escapeHtml =")||!stationPage.includes("escapeHtml(s.address)")||!stationPage.includes("escapeHtml(name)"))throw new Error("Station directory is missing safe escaping for untrusted OSM fields.");
-if(!stationPage.includes("Data source: OpenStreetMap-derived station snapshot"))throw new Error("Station directory is missing its source and freshness disclosure.");
-const inlineStationScript=stationPage.match(/<script>([\s\S]*?)<\/script>/i)?.[1]||"";
-if(!inlineStationScript)throw new Error("Station directory inline script is missing.");
-const stationScriptCheck=spawnSync(process.execPath,["--check","-"],{input:inlineStationScript,encoding:"utf8"});
-if(stationScriptCheck.status!==0)throw new Error("Station directory JavaScript syntax failed: "+(stationScriptCheck.stderr||stationScriptCheck.stdout));
+if(stationPage.includes("google.com/maps"))throw new Error("Station directory still sends users to an external map app.");
+for(const marker of ['id="station-search"','id="station-state"','data-station-card','Plan route on this map','Data source: OpenStreetMap-derived station snapshot']){
+ if(!stationPage.includes(marker))throw new Error("Astro station directory is missing: "+marker);
+}
 const stationData=JSON.parse(await readFile(path.join(DIST,"data/stations.json"),"utf8"));
 if(!Array.isArray(stationData.stations)||stationData.count!==stationData.stations.length)throw new Error("Station directory data count does not match its records.");
-if(!stationPage.includes("encodeURIComponent(s.id)"))throw new Error("Station directory cards do not link to station detail pages.");
+if(!stationPage.includes('/stations/'+encodeURIComponent(stationData.stations[0].id)+'/'))throw new Error("Station cards do not link to Astro station detail pages.");
+if(!stationPage.includes('/?to='))throw new Error("Station cards do not plan directions on the in-site map.");
 let stationDetailPages=0;
 for(const station of stationData.stations){
  const detailPath=path.join(DIST,"stations",station.id,"index.html");
@@ -79,6 +78,7 @@ for(const station of stationData.stations){
  const meaningfulFields=["operator","connectors","power_kw","address","access","hours","amenities","price"].filter((key)=>String(station[key]||"").trim()).length;
  if(meaningfulFields<2&&!isNoindex(detailHtml))throw new Error("Thin station detail page must be noindex: "+station.id);
  if(!detailHtml.includes('<link rel="canonical" href="'+ORIGIN+"/stations/"+encodeURIComponent(station.id)+'/">'))throw new Error("Incorrect station detail canonical: "+station.id);
+ if(detailHtml.includes("google.com/maps"))throw new Error("Station detail page still sends users to an external map app: "+station.id);
  stationDetailPages++;
 }
 
@@ -169,7 +169,7 @@ JSON.parse(await readFile(path.join(DIST,"manifest.webmanifest"),"utf8"));
 const newCitySlugs=targets.filter(function(c){return !["delhi","mumbai","bengaluru","hyderabad","chennai","kolkata","pune","ahmedabad","jaipur","lucknow","surat","indore","chandigarh","bhopal","nagpur"].includes(c.slug);});
 const generatedCityPages=newCitySlugs.filter(function(c){return urls.includes(ORIGIN+"/"+c.slug+"/");}).length;
 console.log(JSON.stringify({
- build:"PASS",astro:"7.4.13",htmlFiles:htmlFiles.length,indexableSitemapUrls:urls.length,stationDetailPages,
+ build:"PASS",astro:packageJson.dependencies.astro,htmlFiles:htmlFiles.length,indexableSitemapUrls:urls.length,stationDetailPages,
  duplicates:0,offHost:0,canonicalAdded,omittedNoindex,omittedRedirect,omittedInvalid,
  targetCities:targets.length,citiesWithPoints:covered,emptyCityLayers:empty,
  geoJsonPoints:totalPoints,generatedCityPages,coreMapUI:"PASS",JS:"PASS",PWA:"PASS"
