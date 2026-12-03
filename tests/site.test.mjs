@@ -192,7 +192,7 @@ ok("homepage hero includes an accessible EV charging image", /class="hero-visual
 ok("homepage exposes clear navigation to map, city guides and charging basics", homeHtml.includes('class="home-nav"') && homeHtml.includes('href="#map"') && homeHtml.includes('href="/#block-city-guides"') && homeHtml.includes('href="/guides/"'));
 const cityLandingHtml = await readFile(path.join(DIST, "delhi", "index.html"), "utf8");
 ok("city landing pages reuse the responsive site header", /class="map-page home-page city-page"/.test(cityLandingHtml) && /class="home-nav"/.test(cityLandingHtml));
-const stationLandingFiles = (await walk(path.join(DIST, "stations"))).filter((file) => file.endsWith("index.html"));
+const stationLandingFiles = (await walk(path.join(DIST, "stations"))).filter((file) => /\\/stations\\/[^/]+\\/index\\.html$/.test(file.replace(/\\\\/g, "/")));
 const stationLandingHtml = stationLandingFiles.length ? await readFile(stationLandingFiles[0], "utf8") : "";
 ok("station detail pages use shared navigation back to the map", stationLandingFiles.length > 0 && stationLandingHtml.includes('class="home-nav"') && stationLandingHtml.includes('href="/#map"'));
 ok("homepage makes the non-live nature of map pins explicit", /Pins are directory records, not live availability/.test(homeHtml));
