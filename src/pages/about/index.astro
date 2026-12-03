@@ -1,0 +1,27 @@
+---
+import InfoPageLayout from "../../components/InfoPageLayout.astro";
+import InfoCard from "../../components/InfoCard.astro";
+const title="About EV Chargers Near Me";
+const description="What EV Chargers Near Me is, how the source-backed maps work, how to report a correction and how to contact SKM Studio Network.";
+const canonical="https://evchargersnearme.pages.dev/about/";
+---
+<InfoPageLayout title={title} description={description} canonical={canonical} heading="About EV Chargers Near Me" updated="Global EV charging directory · source-backed pilot coverage">
+  <InfoCard id="why-this-site-exists" title="🎯 Why this site exists">
+    <p>Finding public EV charging locations can mean searching across operator apps, maps and local directories. EV Chargers Near Me brings source-backed location records into one searchable map, with no account required. A map pin is not a live status guarantee; confirm access and availability with the operator.</p>
+  </InfoCard>
+  <InfoCard id="how-it-works" title="⚙️ How it works">
+    <ul>
+      <li>Location records come from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a> under the Open Database License (ODbL). Coverage and update frequency vary by place.</li>
+      <li>Open a pin or result card to inspect operator, connector, power and access details that are recorded in the source data.</li>
+      <li>Use the route tool to plan a path on this site. A route service is only used when configured; route coordinates are sent only after you accept the route-sharing prompt.</li>
+      <li>Use Near me or live navigation only after the location prompt and your browser's separate location permission.</li>
+      <li>Guides explain connectors, charging speeds, route planning and what to verify before travelling.</li>
+    </ul>
+  </InfoCard>
+  <InfoCard id="report-a-correction" title="🤝 Spot something wrong?">
+    <p>Use Add a missing spot or the report action on a map pin, or email <a href="mailto:skmstudio.services@gmail.com">skmstudio.services@gmail.com</a>. Submissions enter a review queue and are not published as approved map records until accepted. You can also contribute directly to OpenStreetMap.</p>
+  </InfoCard>
+  <InfoCard id="contact" title="📮 Contact">
+    <p>Questions, corrections or feedback: <a href="mailto:skmstudio.services@gmail.com">skmstudio.services@gmail.com</a>. Read the <a href="/privacy/">privacy policy</a> for details about analytics, location prompts, route sharing and community reports.</p>
+  </InfoCard>
+</InfoPageLayout>
