@@ -982,3 +982,133 @@ html[data-theme="auto"] .home-page .section-kicker{color:#5edcb1!important}
   .home-page #block-content .card.home-section li{font-size:1rem!important;line-height:1.68!important}
   .home-page #block-content .card.home-section h2{font-size:1.5rem!important}
 }
+
+
+/* BLOCK:SHARED-INNER-PAGES — bring every discovery and content route onto the same type scale */
+.home-page .country-directory-main,
+.home-page .country-main,
+.home-page .guide-main,
+.home-page .guide-index-main,
+.home-page .operator-main,
+.home-page .station-main{
+  max-width:1200px;margin:0 auto;padding:30px 22px 42px
+}
+.home-page .country-index-hero,
+.home-page .country-hero,
+.home-page .guide-article,
+.home-page .guide-index-hero,
+.home-page .operator-main>section,
+.home-page .station-detail-card{
+  padding:clamp(22px,3.2vw,38px);border-radius:22px
+}
+.home-page .country-index-hero h1,
+.home-page .country-hero h1,
+.home-page .guide-article h1,
+.home-page .guide-index-hero h1,
+.home-page .operator-main>h1,
+.home-page .station-detail-card h1{
+  margin:8px 0 15px;color:var(--text);
+  font-size:clamp(2rem,4vw,3.15rem);font-weight:900;
+  line-height:1.08;letter-spacing:-.045em
+}
+.home-page .country-index-hero .lead,
+.home-page .country-hero .lead,
+.home-page .guide-article .lead,
+.home-page .guide-index-hero .lead,
+.home-page .operator-main>.lead{
+  max-width:920px;color:var(--text2);font-size:1.12rem;
+  font-weight:550;line-height:1.72
+}
+.home-page .country-index-grid{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin-top:25px
+}
+.home-page .country-index-card{
+  display:grid;align-content:start;gap:8px;min-height:160px;padding:19px;
+  border:1px solid var(--line);border-radius:17px;background:var(--surface2);
+  color:var(--text);text-decoration:none;transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease
+}
+.home-page .country-index-card:hover{transform:translateY(-4px);border-color:var(--ac);box-shadow:0 12px 26px rgba(15,23,42,.08)}
+.home-page .country-index-card>b{font-size:1.16rem;font-weight:900}
+.home-page .country-index-card>span:not(.country-card-mark){font-size:.96rem;color:var(--text2);font-weight:600;line-height:1.5}
+.home-page .country-index-card>small{font-size:.82rem;color:var(--muted);font-weight:700}
+.home-page .country-card-mark{
+  display:grid;place-items:center;width:38px;height:38px;border-radius:12px;
+  background:var(--acsoft);color:#07855f;font-size:1.35rem
+}
+.home-page .country-summary-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:24px 0}
+.home-page .country-summary-grid>div{
+  display:grid;gap:3px;padding:17px;border:1px solid var(--line);
+  border-radius:15px;background:var(--surface2)
+}
+.home-page .country-summary-grid strong{font-size:clamp(1.5rem,3vw,2.1rem);font-weight:900;color:var(--text);letter-spacing:-.04em}
+.home-page .country-summary-grid span{font-size:.9rem;color:var(--muted);font-weight:700}
+.home-page .country-keyword-copy{padding:16px 18px;border-radius:14px;background:var(--acsoft);color:var(--text2);font-size:1rem;font-weight:550}
+.home-page .country-city-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.home-page .country-city-card{
+  display:flex;align-items:center;gap:12px;min-height:78px;padding:13px 15px;
+  border:1px solid var(--line);border-radius:14px;background:var(--surface2);
+  color:var(--text);text-decoration:none;transition:transform .2s ease,border-color .2s ease
+}
+.home-page .country-city-card:hover{transform:translateY(-2px);border-color:var(--ac)}
+.home-page .country-city-card>span:nth-child(2){display:grid;gap:2px;min-width:0}
+.home-page .country-city-card b{font-size:1rem;font-weight:850}
+.home-page .country-city-card small{font-size:.84rem;color:var(--muted);font-weight:600}
+.home-page .country-city-card strong{margin-left:auto;font-size:.82rem;color:var(--text2);font-weight:800;text-align:right}
+.home-page .country-faq details{
+  margin:10px 0;padding:16px 18px;border:1px solid var(--line);
+  border-radius:14px;background:var(--surface2)
+}
+.home-page .country-faq summary{font-size:1rem;font-weight:850;color:var(--text);cursor:pointer}
+.home-page .country-faq details p{margin:10px 0 0;color:var(--text2);font-size:1rem;font-weight:550;line-height:1.68}
+.home-page .country-backlinks,.home-page .guide-index-map-link{font-size:1rem;font-weight:800}
+.home-page .guide-article .guide-section h2,
+.home-page .guide-article h2{margin:26px 0 10px;font-size:1.55rem;font-weight:850;line-height:1.2}
+.home-page .guide-article p,
+.home-page .guide-article li{font-size:1.04rem;font-weight:550;line-height:1.75;color:var(--text2)}
+.home-page .guide-article strong{font-weight:850;color:var(--text)}
+.home-page .guide-article .guide-toc,
+.home-page .guide-article .ans,
+.home-page .guide-article .map-callout{border-radius:16px}
+.home-page .guide-index-list{margin-top:20px}
+.home-page .guide-index-map-link{display:inline-flex;margin-top:16px;padding:11px 15px;border-radius:999px;background:var(--acsoft);text-decoration:none}
+.home-page .operator-main>section{margin:18px 0;background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow)}
+.home-page .operator-main>section h2{font-size:1.55rem;font-weight:850;line-height:1.2;margin-bottom:12px}
+.home-page .operator-main>section p,
+.home-page .operator-main>section li{font-size:1.03rem;line-height:1.72;font-weight:550;color:var(--text2)}
+.home-page .operator-main>section strong{font-weight:850;color:var(--text)}
+.home-page .operator-main form{display:grid;gap:14px}
+.home-page .operator-main form label{display:grid;gap:6px;font-size:.96rem;font-weight:800;color:var(--text)}
+.home-page .operator-main form input,
+.home-page .operator-main form textarea{
+  width:100%;min-height:48px;padding:12px 14px;border:1px solid var(--line);
+  border-radius:11px;background:var(--surface2);color:var(--text);
+  font:600 1rem/1.4 inherit
+}
+.home-page .station-main .station-detail-card{max-width:960px;margin:20px auto;background:var(--surface);border:1px solid var(--line)}
+.home-page .station-detail-card h2{margin:24px 0 11px;font-size:1.5rem;font-weight:850}
+.home-page .station-detail-card p,
+.home-page .station-detail-card dt,
+.home-page .station-detail-card dd{font-size:1.02rem;font-weight:550;line-height:1.72;color:var(--text2)}
+.home-page .station-detail-card dt strong{color:var(--text);font-weight:850}
+.home-page .station-detail-card .ev-data-note{font-size:.88rem;font-weight:650}
+.home-page .breadcrumbs{margin:8px 0 16px;color:var(--muted);font-size:.92rem;font-weight:650}
+.home-page .breadcrumbs a{font-weight:800}
+.home-page .site-footer-home{font-size:.92rem;line-height:1.55}
+.home-page .site-footer-home a:focus-visible,
+.home-page .country-index-card:focus-visible,
+.home-page .country-city-card:focus-visible,
+.home-page .guide-grid a:focus-visible{outline:3px solid #66e4b6;outline-offset:4px;border-radius:9px}
+@media(max-width:820px){
+ .home-page .country-index-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .home-page .country-city-grid{grid-template-columns:1fr}
+}
+@media(max-width:620px){
+ .home-page .country-directory-main,.home-page .country-main,.home-page .guide-main,.home-page .guide-index-main,.home-page .operator-main,.home-page .station-main{padding:20px 16px 30px}
+ .home-page .country-index-grid,.home-page .country-summary-grid{grid-template-columns:1fr}
+ .home-page .country-index-card{min-height:0}
+ .home-page .country-city-card{align-items:flex-start;flex-wrap:wrap}
+ .home-page .country-city-card strong{margin-left:50px;text-align:left}
+ .home-page .country-hero h1,.home-page .country-index-hero h1,.home-page .guide-article h1,.home-page .guide-index-hero h1{font-size:2rem}
+ .home-page .country-hero .lead,.home-page .country-index-hero .lead,.home-page .guide-article .lead,.home-page .guide-index-hero .lead{font-size:1rem}
+ .home-page .guide-article .guide-section h2,.home-page .guide-article h2{font-size:1.34rem}
+}
