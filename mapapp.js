@@ -192,7 +192,7 @@ function applyCombinedData(g,keys,silent){
   if(changed&&!silent)toast("Charger map data updated");
 }
 function fetchCombinedData(keys,silent){
-  return fetch("/data/india-ev-chargers.geojson",{
+  return fetch("/data/global-ev-chargers.geojson",{
     headers:{Accept:"application/geo+json, application/json"},
     cache:"no-store"
   }).then(function(r){

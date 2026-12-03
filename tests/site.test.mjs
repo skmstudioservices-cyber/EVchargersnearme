@@ -133,10 +133,12 @@ function jsonldBlocks(html) {
   return out;
 }
 const combinedMapData = JSON.parse(await readFile(path.join(DIST, "data/india-ev-chargers.geojson"), "utf8"));
-ok("combined India charger GeoJSON is a FeatureCollection", combinedMapData.type === "FeatureCollection" && Array.isArray(combinedMapData.features));
-ok("combined GeoJSON contains city attribution for every feature", combinedMapData.features.every((f) => Boolean(f.properties && f.properties._city)));
+const globalMapData = JSON.parse(await readFile(path.join(DIST, "data/global-ev-chargers.geojson"), "utf8"));
+ok("India charger GeoJSON is a FeatureCollection", combinedMapData.type === "FeatureCollection" && Array.isArray(combinedMapData.features));
+ok("global charger GeoJSON is a FeatureCollection", globalMapData.type === "FeatureCollection" && Array.isArray(globalMapData.features));
+ok("global GeoJSON contains city and country attribution", globalMapData.features.every((f) => Boolean(f.properties && f.properties._city && f.properties._country_code)));
 const mapSource = await readFile(path.join(DIST, "mapapp.js"), "utf8");
-ok("national map requests one static combined GeoJSON snapshot", mapSource.includes("/data/india-ev-chargers.geojson"));
+ok("national map requests one static global GeoJSON snapshot", mapSource.includes("/data/global-ev-chargers.geojson"));
 ok("map retains per-city JSON fallback", mapSource.includes('fetch("/data/"+city+".json"'));
 const home = await readFile(path.join(DIST, "index.html"), "utf8");
 const homeLd = jsonldBlocks(home);
@@ -199,6 +201,8 @@ const stationLandingFiles = (await walk(path.join(DIST, "stations"))).filter((fi
 const stationLandingHtml = stationLandingFiles.length ? await readFile(stationLandingFiles[0], "utf8") : "";
 ok("station detail pages use shared navigation back to the map", stationLandingFiles.length > 0 && stationLandingHtml.includes('class="home-nav"') && stationLandingHtml.includes('href="/#map"'));
 ok("homepage makes the non-live nature of map pins explicit", /Pins are directory records, not live availability/.test(homeHtml));
+ok("country directory and landing pages are built", await exists(path.join(DIST,"countries","index.html")) && await exists(path.join(DIST,"countries","united-kingdom","index.html")));
+ok("international city targets are included in the generated city index", (await readFile(path.join(DIST,"city-config.js"),"utf8")).includes('"london"') && (await readFile(path.join(DIST,"city-config.js"),"utf8")).includes('"singapore"'));
 const sw = await readFile(path.join(DIST, "sw.js"), "utf8");
 ok("service worker registers a fetch or install handler", /addEventListener\(["'](install|fetch)["']/.test(sw));
 ok("Monetag remote push worker is absent", !/3nbf4\.com|service-worker\.min\.js|zoneId/.test(sw));

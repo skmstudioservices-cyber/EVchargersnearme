@@ -89,10 +89,10 @@ for(const city of targets){
  totalPoints+=data.features.length;
  if(data.features.length)covered++;else empty++;
 }
-if(targets.length!==43)throw new Error("Expected 43 target cities.");
+if(targets.length<43)throw new Error("Expected at least 43 target cities.");
 
-const expectedCoverageCopy="Browse "+targets.length+" India target city areas; "+covered+" currently contain mapped charging points.";
-if(!home.includes(expectedCoverageCopy)||!home.includes("global directory"))throw new Error("Homepage global scope or current India coverage copy is out of sync with the data manifest.");
+const countryCount=new Set(targets.map(city=>city.country_slug||"india")).size;
+if(!home.includes("global directory")||!home.includes("Explore EV charging by city")||!home.includes("current snapshot"))throw new Error("Homepage global country/city coverage section is missing or stale.");
 const cityConfigText=await readFile(path.join(DIST,"city-config.js"),"utf8");
 const metaMatch=cityConfigText.match(/window\.EV_DATASET_META=(\{[\s\S]*?\});/);
 if(!metaMatch)throw new Error("Generated city configuration is missing dataset metadata.");
@@ -112,11 +112,17 @@ for(const city of targets){
  }
 }
 
-const combined=JSON.parse(await readFile(path.join(DIST,"data/india-ev-chargers.geojson"),"utf8"));
-if(combined.type!=="FeatureCollection"||!Array.isArray(combined.features))throw new Error("Combined India EV charger GeoJSON is invalid.");
-if(combined.features.length!==totalPoints)throw new Error("Combined GeoJSON count does not match the city JSON sources.");
+const indiaCombined=JSON.parse(await readFile(path.join(DIST,"data/india-ev-chargers.geojson"),"utf8"));
+const globalCombined=JSON.parse(await readFile(path.join(DIST,"data/global-ev-chargers.geojson"),"utf8"));
+if(indiaCombined.type!=="FeatureCollection"||!Array.isArray(indiaCombined.features))throw new Error("India EV charger GeoJSON is invalid.");
+if(globalCombined.type!=="FeatureCollection"||!Array.isArray(globalCombined.features))throw new Error("Global EV charger GeoJSON is invalid.");
+const indiaTotal=targets.filter(city=>(city.country_code||"IN")==="IN").reduce((sum,city)=>sum+JSON.parse(await readFile(path.join(DIST,"data",city.slug+".json"),"utf8")).features.length,0);
+if(indiaCombined.features.length!==indiaTotal)throw new Error("India GeoJSON count does not match India city layers.");
+if(globalCombined.features.length!==totalPoints)throw new Error("Global GeoJSON count does not match all city layers.");
 const citySlugSet=new Set(targets.map(function(city){return city.slug;}));
-if(combined.features.some(function(feature){return !feature.properties||!citySlugSet.has(feature.properties._city);}))throw new Error("Combined GeoJSON has a missing or unknown city key.");
+if(globalCombined.features.some(function(feature){return !feature.properties||!citySlugSet.has(feature.properties._city);}))throw new Error("Global GeoJSON has a missing or unknown city key.");
+const countryCodes=new Set(globalCombined.features.map(feature=>feature.properties._country_code).filter(Boolean));
+if(countryCodes.size>0&&countryCodes.size!==new Set(targets.map(city=>city.country_code||"IN")).size)throw new Error("Global GeoJSON country attribution is incomplete.");
 
 const redirects=await readFile(path.join(DIST,"_redirects"),"utf8").catch(function(){return "";});
 const htmlFiles=(await walk(DIST)).filter(function(f){return f.toLowerCase().endsWith(".html");});

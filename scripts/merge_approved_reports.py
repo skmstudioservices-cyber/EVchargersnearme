@@ -99,7 +99,7 @@ for feature in reversed(approved):
     if len(coords)<2:continue
     try:lon,lat=float(coords[0]),float(coords[1])
     except (TypeError,ValueError):continue
-    if not (6<=lat<=38 and 68<=lon<=98):continue
+    if not (-85<=lat<=85 and -180<=lon<=180):continue
     props=feature.get("properties") or {}
     slug=str(props.get("city_slug") or "")
     city=target_by_slug.get(slug)
