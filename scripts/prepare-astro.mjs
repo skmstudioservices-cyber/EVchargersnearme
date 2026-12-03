@@ -18,7 +18,7 @@ const ignoreFiles=new Set(["index.html","package.json","package-lock.json","pnpm
 const CITY_SLUGS=new Set(TARGETS.map(city=>city.slug));
 const STATIC_ROUTE_SLUGS=new Set(["about","digipin","privacy","sitemap","stations","guides","for-operators"]);
 const KEYWORD_ARCHIVE=path.join(ROOT,"src","data","legacy-keywords");
-const archiveFiles=(await readdir(KEYWORD_ARCHIVE)).filter(name=>/^part-\\d+\\.json$/.test(name)).sort();
+const archiveFiles=(await readdir(KEYWORD_ARCHIVE)).filter(name=>/^part-\d+\.json$/.test(name)).sort();
 if(archiveFiles.length!==9)throw new Error("Expected nine archived keyword-content bundles; found "+archiveFiles.length+".");
 const archivedKeywordPages=[];
 for(const filename of archiveFiles){
@@ -120,7 +120,7 @@ for(const page of archivedKeywordPages){
  const intro=String(page.intro||description);
  const quickAnswer=String(page.quickAnswer||"");
  const wordSource=[intro,quickAnswer,...sections.flatMap(section=>[section.heading,section.body,...(section.points||[])]),...faqs.flatMap(faq=>[faq.q,faq.a])].join(" ");
- const wordCount=(wordSource.match(/\\b[\\p{L}\\p{N}]+\\b/gu)||[]).length;
+ const wordCount=(wordSource.match(/\b[\p{L}\p{N}]+\b/gu)||[]).length;
  const signature=normaliseText(wordSource).slice(0,6000);
  const duplicateOf=signature.length>100?contentSignatures.get(signature):null;
  if(signature.length>100&&!duplicateOf)contentSignatures.set(signature,slug);
@@ -128,7 +128,7 @@ for(const page of archivedKeywordPages){
  if(usedTitles.has(uniqueTitle))uniqueTitle=title+" — "+slugTitle(slug);
  while(usedTitles.has(uniqueTitle))uniqueTitle+=" · "+slug;
  usedTitles.add(uniqueTitle);
- const cleanDescription=description.length>180?description.slice(0,177).replace(/\\s+\\S*$/,"")+"…":description;
+ const cleanDescription=description.length>180?description.slice(0,177).replace(/\s+\S*$/,"")+"…":description;
  keywordPages.push({
   ...page,slug,title:uniqueTitle,description:cleanDescription,intro,quickAnswer,sections,faqs,relatedLinks,
   wordCount,noindex:wordCount<80||sections.length<2||Boolean(duplicateOf),duplicateOf:duplicateOf||null
