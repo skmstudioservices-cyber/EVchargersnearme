@@ -109,7 +109,7 @@ const sm = await readFile(path.join(DIST, "sitemap.xml"), "utf8");
 const locs = [...sm.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
 const locSet = new Set(locs);
 ok("sitemap is well-formed XML envelope", sm.trim().startsWith("<?xml") && sm.includes("</urlset>"));
-ok("sitemap uses the standard XML namespace", /<urlset\s+xmlns=["']https:\/\/www\.sitemaps\.org\/schemas\/sitemap\/0\.9["']/.test(sm));
+ok("sitemap uses the standard XML namespace", /<urlset\s+xmlns=["']http:\/\/www\.sitemaps\.org\/schemas\/sitemap\/0\.9["']/.test(sm));
 ok("sitemap has no duplicate locs", locSet.size === locs.length);
 ok("sitemap locs are absolute", locs.every((l) => l.startsWith(BASE + "/")));
 ok("sitemap contains the homepage", locSet.has(BASE + "/"));
