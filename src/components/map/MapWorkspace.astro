@@ -1,0 +1,25 @@
+<div class="map-workspace" id="map-workspace">
+  <aside class="map-results-panel" aria-label="Charging station results">
+    <div class="map-results-heading">
+      <div><p class="map-results-kicker">MAP RESULTS</p><h3>Charging locations</h3></div>
+      <span id="map-results-count" class="map-results-count" aria-live="polite">Loading…</span>
+    </div>
+    <p class="map-results-hint">Select a result to centre the map and open its details. Map points are directory records, not live availability.</p>
+    <div id="map-results-list" class="map-results-list" role="list" aria-live="polite">
+      <div class="map-results-loading"><span class="ev-spinner" aria-hidden="true"></span> Loading mapped locations…</div>
+    </div>
+    <p class="map-results-disclaimer">Connector, power, access and fee information is shown only when recorded by the source.</p>
+  </aside>
+
+  <div class="map-main-panel">
+    <div class="mapbar" id="block-mapbar">
+      <span id="routeinfo" aria-live="polite"></span>
+      <span id="filters" aria-label="Filter charging locations"></span>
+      <button class="fbtn map-add-button" id="addbtn" type="button">＋ Add a missing spot</button>
+    </div>
+    <div id="addhint" aria-live="polite">Choose the exact location on the map to submit a charger suggestion. Reports remain pending until reviewed.</div>
+    <div id="map" role="region" aria-label="Interactive EV charging station map"></div>
+    <div class="legend" id="block-legend">Map tiles © OpenStreetMap contributors. Place search is performed only when you submit a search. Route and search providers are identified in the map controls.</div>
+    <div id="toast" role="status" aria-live="polite"></div>
+  </div>
+</div>
