@@ -1,0 +1,85 @@
+<div id="ev-consent-root" class="ev-consent-root" data-ev-consent-root>
+  <section id="ev-consent-banner" class="ev-consent-banner" role="dialog" aria-modal="false" aria-labelledby="ev-consent-title" hidden>
+    <div class="ev-consent-copy">
+      <p class="ev-consent-eyebrow">YOUR PRIVACY</p>
+      <h2 id="ev-consent-title">Choose optional analytics</h2>
+      <p>The map works without analytics. Optional analytics help us understand which pages are useful. We do not use your precise location for analytics.</p>
+      <a href="/privacy/">Read the privacy policy</a>
+    </div>
+    <div class="ev-consent-actions">
+      <button type="button" class="ev-consent-secondary" data-consent-reject>Reject optional</button>
+      <button type="button" class="ev-consent-quiet" data-consent-settings>Settings</button>
+      <button type="button" class="ev-consent-primary" data-consent-accept>Accept analytics</button>
+    </div>
+  </section>
+
+  <dialog id="ev-consent-preferences" class="ev-consent-dialog" aria-labelledby="ev-consent-preferences-title">
+    <form method="dialog" class="ev-consent-dialog-card" id="ev-consent-form">
+      <p class="ev-consent-eyebrow">PRIVACY SETTINGS</p>
+      <h2 id="ev-consent-preferences-title">Your consent choices</h2>
+      <div class="ev-consent-choice">
+        <div><strong>Essential site storage</strong><p>Required for security, theme choice and remembering your privacy settings.</p></div>
+        <label class="ev-consent-switch"><input type="checkbox" checked disabled aria-label="Essential storage is always enabled"><span>Always on</span></label>
+      </div>
+      <div class="ev-consent-choice">
+        <div><strong>Optional analytics</strong><p>Measures site visits and basic usage. This stays off unless you choose to enable it.</p></div>
+        <label class="ev-consent-switch"><input id="ev-consent-analytics" type="checkbox"><span>Allow</span></label>
+      </div>
+      <p class="ev-consent-note">Changing this choice takes effect immediately. You can reopen these settings from the footer.</p>
+      <div class="ev-consent-actions">
+        <button type="button" class="ev-consent-secondary" data-consent-close>Cancel</button>
+        <button type="button" class="ev-consent-primary" data-consent-save>Save choices</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="ev-location-consent" class="ev-consent-dialog" aria-labelledby="ev-location-title">
+    <div class="ev-consent-dialog-card">
+      <p class="ev-consent-eyebrow">LOCATION PERMISSION</p>
+      <h2 id="ev-location-title">Use your device location?</h2>
+      <p id="ev-location-description">Your location can centre the map or help guide a route. Your browser will ask separately for location permission. When you request directions, route coordinates are sent to the routing provider shown in the map controls.</p>
+      <p class="ev-consent-note">Location is used only for the action you start. Live tracking stops when you end navigation or leave the page.</p>
+      <div class="ev-consent-actions">
+        <button type="button" class="ev-consent-secondary" data-location-cancel>Not now</button>
+        <button type="button" class="ev-consent-primary" data-location-allow>Continue</button>
+      </div>
+    </div>
+  </dialog>
+</div>
+
+<style>
+  .ev-consent-root [hidden]{display:none!important}
+  .ev-consent-banner{
+    position:fixed;z-index:3000;left:50%;bottom:18px;transform:translateX(-50%);
+    display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:20px;
+    width:min(960px,calc(100vw - 28px));padding:18px 20px;
+    border:1px solid var(--line);border-radius:18px;background:var(--surface);
+    color:var(--text);box-shadow:0 18px 60px rgba(7,24,38,.22)
+  }
+  .ev-consent-copy{min-width:0}
+  .ev-consent-eyebrow{margin:0 0 5px;color:var(--ac);font-size:.68rem;font-weight:900;letter-spacing:.13em}
+  .ev-consent-copy h2,.ev-consent-dialog h2{margin:0 0 6px;color:var(--text);font-size:1.08rem;font-weight:850;line-height:1.25}
+  .ev-consent-copy p:not(.ev-consent-eyebrow),.ev-consent-dialog-card>p:not(.ev-consent-eyebrow){margin:0;color:var(--text2);font-size:.86rem;line-height:1.55}
+  .ev-consent-copy>a{display:inline-block;margin-top:5px;color:var(--ac);font-size:.82rem;font-weight:750}
+  .ev-consent-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:8px}
+  .ev-consent-actions button{min-height:42px;padding:9px 13px;border:1px solid var(--line);border-radius:11px;background:var(--surface);color:var(--text);font-size:.82rem;font-weight:800;cursor:pointer}
+  .ev-consent-actions .ev-consent-primary{border-color:var(--ac);background:linear-gradient(135deg,#34D399,#10B981);color:#052E25}
+  .ev-consent-actions .ev-consent-quiet{border-color:transparent;background:transparent}
+  .ev-consent-dialog{width:min(520px,calc(100vw - 28px));max-width:520px;padding:0;border:0;border-radius:20px;background:transparent;color:var(--text)}
+  .ev-consent-dialog::backdrop{background:rgba(4,15,24,.58);backdrop-filter:blur(3px)}
+  .ev-consent-dialog-card{padding:24px;border:1px solid var(--line);border-radius:20px;background:var(--surface);box-shadow:0 24px 80px rgba(0,0,0,.25)}
+  .ev-consent-dialog-card>p:not(.ev-consent-eyebrow){margin:10px 0;color:var(--text2);font-size:.9rem;line-height:1.6}
+  .ev-consent-choice{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:16px 0;border-bottom:1px solid var(--line)}
+  .ev-consent-choice strong{font-size:.92rem}
+  .ev-consent-choice p{margin:4px 0 0;color:var(--muted);font-size:.82rem;line-height:1.5}
+  .ev-consent-switch{display:flex;align-items:center;gap:8px;flex:0 0 auto;font-size:.78rem;font-weight:750;color:var(--text2)}
+  .ev-consent-switch input{width:19px;height:19px;accent-color:var(--ac)}
+  .ev-consent-note{margin:12px 0;color:var(--muted);font-size:.78rem;line-height:1.5}
+  @media(max-width:700px){
+    .ev-consent-banner{grid-template-columns:1fr;gap:12px;bottom:10px;padding:16px}
+    .ev-consent-actions{justify-content:stretch}
+    .ev-consent-actions button{flex:1}
+    .ev-consent-dialog-card{padding:20px}
+  }
+  @media(prefers-reduced-motion:reduce){.ev-consent-banner{transition:none}}
+</style>

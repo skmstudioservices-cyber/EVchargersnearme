@@ -1,6 +1,7 @@
 ---
 import "../styles/tailwind.css";
 import SeoHead from "../components/seo/SeoHead.astro";
+import ConsentManager from "../components/ConsentManager.astro";
 interface Props {
   title: string;
   description: string;
@@ -11,11 +12,12 @@ interface Props {
   leaflet?: boolean;
   ogImage?: string;
   ogImageAlt?: string;
+  lang?: string;
 }
-const { title, description, canonical, jsonld = [], noindex = false, bodyClass = "map-page", leaflet = false, ogImage, ogImageAlt } = Astro.props;
+const { title, description, canonical, jsonld = [], noindex = false, bodyClass = "map-page", leaflet = false, ogImage, ogImageAlt, lang = "en" } = Astro.props;
 ---
 <!doctype html>
-<html lang="en">
+<html lang={lang}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -29,16 +31,8 @@ const { title, description, canonical, jsonld = [], noindex = false, bodyClass =
     {ogImage?.startsWith("https://images.unsplash.com/") && <link rel="preconnect" href="https://images.unsplash.com" crossorigin /> }
     <link rel="preconnect" href="https://tile.openstreetmap.org" crossorigin />
     {leaflet && <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="anonymous" />}
-    <meta name="theme-color" content="#0F172A" media="(prefers-color-scheme: dark)" />
-    <meta name="theme-color" content="#f6f8fb" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#071826" />
     <meta name="google-site-verification" content="GlkDu5ZL-CyyKjwPSj9d9X3Y2qsHUj_qAwRwxiLr7nI" />
-    <script is:inline async src="https://www.googletagmanager.com/gtag/js?id=G-ZE1GR23S8E"></script>
-    <script is:inline>
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){window.dataLayer.push(arguments);}
-      gtag("js", new Date());
-      gtag("config", "G-ZE1GR23S8E");
-    </script>
     <script is:inline>
       (function () {
         try {
@@ -50,5 +44,10 @@ const { title, description, canonical, jsonld = [], noindex = false, bodyClass =
       })();
     </script>
   </head>
-  <body class={bodyClass}><slot /><script is:inline src="/js/motion.js" defer></script></body>
+  <body class={bodyClass}>
+    <slot />
+    <ConsentManager />
+    <script is:inline src="/js/motion.js" defer></script>
+    <script is:inline src="/consent.js" defer></script>
+  </body>
 </html>
