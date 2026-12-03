@@ -921,7 +921,7 @@ html[data-theme="auto"] .home-page .section-kicker{color:#5edcb1!important}
 @media(max-width:680px){
  .home-page{font-size:16px}
  .home-page #block-content .card h2,.home-page .map-intro h2{font-size:1.5rem}
- .home-page #block-content .card p,.home-page #block-content .card li{font-size:.98rem}
+ .home-page #block-content .card p,.home-page #block-content .card li{font-size:1rem}
  .home-page .card.home-section,.home-page #block-content>nav.card{padding:20px 17px;border-radius:17px;margin:15px 0}
  .home-page .section-heading{grid-template-columns:42px minmax(0,1fr);gap:11px;margin-bottom:19px}
  .home-page .section-orbit{width:42px;height:42px;border-radius:13px;font-size:1.25rem}
@@ -945,3 +945,11 @@ html[data-theme="auto"] .home-page .section-kicker{color:#5edcb1!important}
  .home-page .tip-card,.home-page .guide-grid>a,.home-page .city-directory-card{transition:none!important}
  .home-page.motion-ready [data-reveal]{opacity:1;transform:none;transition:none}
 }
+
+.home-page .city-directory-group[hidden],.home-page .city-country-group[hidden],.home-page .city-directory-empty[hidden]{display:none!important}
+.home-page .city-directory-empty{padding:16px 18px;border:1px dashed var(--line);border-radius:13px;color:var(--muted);font-size:1rem;font-weight:650}
+.home-page .city-card-copy small{font-size:.86rem}
+.home-page .ev-data-note{font-size:.9rem;font-weight:600;line-height:1.55}
+.home-page .mapbar #count{font-size:1rem;font-weight:800}
+.home-page .mapbar .fbtn{min-height:39px;padding:7px 12px;font-size:.86rem;font-weight:750}
+.home-page .legend{font-size:.84rem;font-weight:550;line-height:1.55}

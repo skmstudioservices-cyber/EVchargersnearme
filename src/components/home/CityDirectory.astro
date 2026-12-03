@@ -35,9 +35,9 @@ const groups = [...cities.reduce((map, city) => {
         </div>
         <div class="cities ev-cities">
           {group.cities.map((city) => (
-            <a href={"/" + city.slug + "/"} class="city-directory-card">
+            <a href={"/" + city.slug + "/"} class="city-directory-card" data-country={city.country}>
               <span class="city-card-mark" aria-hidden="true">⌖</span>
-              <span class="city-card-copy"><b>{city.name}</b><small>{city.state}</small><span>{city.count >= 5 ? city.count.toLocaleString("en-IN") + " mapped points" : city.count > 0 ? city.count.toLocaleString("en-IN") + " mapped · sparse data" : "Coverage pending"}</span></span>
+              <span class="city-card-copy"><b>{city.name}</b><small>{city.state} · {city.country}</small><span>{city.count >= 5 ? city.count.toLocaleString("en-IN") + " mapped points" : city.count > 0 ? city.count.toLocaleString("en-IN") + " mapped · sparse data" : "Coverage pending"}</span></span>
               <span class="city-card-arrow" aria-hidden="true">↗</span>
             </a>
           ))}

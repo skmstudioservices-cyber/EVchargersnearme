@@ -206,7 +206,7 @@ ok("international city targets are included in the generated city index", (await
 ok("Leaflet stylesheet loads from Cloudflare cdnjs", homeHtml.includes("https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css") && homeHtml.includes("sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="));
 ok("marker cluster assets are pinned to Cloudflare cdnjs", mapJS.includes("cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3") && !mapJS.includes("unpkg.com"));
 ok("section motion respects reduced-motion preferences", (await readFile(path.join(DIST,"js","motion.js"),"utf8")).includes("prefers-reduced-motion") && (await readFile(path.join(DIST,"js","motion.js"),"utf8")).includes("IntersectionObserver"));
-ok("homepage typography uses a larger readable body baseline", themeCSS.includes(".home-page{font-size:18px") && themeCSS.includes("font-size:1.04rem"));
+ok("homepage typography uses a larger readable body baseline", (await readFile(path.join(DIST,"theme.css"),"utf8")).includes(".home-page{font-size:18px") && (await readFile(path.join(DIST,"theme.css"),"utf8")).includes("font-size:1.04rem"));
 
 const sw = await readFile(path.join(DIST, "sw.js"), "utf8");
 ok("service worker registers a fetch or install handler", /addEventListener\(["'](install|fetch)["']/.test(sw));
