@@ -4,10 +4,11 @@ import path from "node:path";
 const { startCity = null } = Astro.props;
 const targets = JSON.parse(await readFile(path.join(process.cwd(), "data/city-targets.json"), "utf8")).cities;
 const routingEndpoints = {
-  driving: import.meta.env.PUBLIC_EV_ROUTING_DRIVING_ENDPOINT || "",
-  cycling: import.meta.env.PUBLIC_EV_ROUTING_CYCLING_ENDPOINT || "",
-  walking: import.meta.env.PUBLIC_EV_ROUTING_WALKING_ENDPOINT || "",
+  driving: import.meta.env.PUBLIC_EV_ROUTING_DRIVING_ENDPOINT || "https://routing.openstreetmap.de/routed-car/route/v1/driving",
+  cycling: import.meta.env.PUBLIC_EV_ROUTING_CYCLING_ENDPOINT || "https://routing.openstreetmap.de/routed-bike/route/v1/driving",
+  walking: import.meta.env.PUBLIC_EV_ROUTING_WALKING_ENDPOINT || "https://routing.openstreetmap.de/routed-foot/route/v1/driving",
 };
+const routingProviderLabel = import.meta.env.PUBLIC_EV_ROUTING_PROVIDER_LABEL || "FOSSGIS community routing service (OpenStreetMap / OSRM)";
 const cities = Object.fromEntries(targets.map((city) => [city.slug, {
   name: city.name,
   state: city.state,
@@ -21,6 +22,7 @@ const bootstrap = "window.CFG=" + JSON.stringify({
   cities,
   startCity,
   routingEndpoints,
+  routingProviderLabel,
   filters: [
     {k:"ccs",l:"CCS2 (DC fast)",t:"!!p['socket:type2_combo']"},
     {k:"t2",l:"Type 2 (AC)",t:"!!p['socket:type2']"},
