@@ -466,7 +466,7 @@ function geocode(term,cb,isPostal){
   var now=Date.now();
   if(now-geocodeLastRequest<1100){toast("Please wait a moment before searching another place");cb([]);return;}
   geocodeLastRequest=now;
-  var endpoint=String(window.EV_GEOCODER_ENDPOINT||"https://nominatim.openstreetmap.org/search").replace(/\\/$/,"");
+  var endpoint=String(window.EV_GEOCODER_ENDPOINT||"https://nominatim.openstreetmap.org/search").replace(/\/$/,"");
   var query=isPostal?("postalcode="+encodeURIComponent(clean)):("q="+encodeURIComponent(clean));
   var u=endpoint+"?format=jsonv2&limit=5&email=skmstudio.services@gmail.com&"+query;
   fetch(u,{headers:{Accept:"application/json"},referrerPolicy:"strict-origin-when-cross-origin",cache:"force-cache"}).then(function(r){
@@ -577,9 +577,9 @@ MA.routeTo=function(lat,lon){
 function setRouteInfo(html){if(routeinfo){routeinfo.style.display="inline-block";routeinfo.innerHTML=html;}}
 var ROUTING_ENDPOINTS=Object.assign({},C.routingEndpoints||{});
 function routingEndpointFor(mode){
-  var configured=String(ROUTING_ENDPOINTS[mode]||"").replace(/\\/$/,"");
+  var configured=String(ROUTING_ENDPOINTS[mode]||"").replace(/\/$/,"");
   if(configured)return configured;
-  var legacy=String(window.EV_ROUTING_ENDPOINT||C.routingEndpoint||"").replace(/\\/$/,"");
+  var legacy=String(window.EV_ROUTING_ENDPOINT||C.routingEndpoint||"").replace(/\/$/,"");
   return legacy?legacy+"/route/v1/"+mode:"";
 }
 var routeResponse=null,routeAlternatives=[],selectedRouteIndex=0;
@@ -689,7 +689,7 @@ function drawRoute(fLat,fLon,quiet){
     showRouteChoice(0,!quiet||!nav.active);
     if(!quiet)toast("Route and directions loaded inside EV Chargers Near Me");
   }).catch(function(error){
-    setRouteInfo("Directions unavailable: "+(error&&error.message?error.message:"routing provider error"));
+    setRouteInfo("Directions unavailable: "+esc(error&&error.message?error.message:"routing provider error"));
     if(!quiet)toast("Could not calculate this route. Check the routing service and try again.");
     });
   }
