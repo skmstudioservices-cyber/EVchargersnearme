@@ -582,7 +582,7 @@ function routingEndpointFor(mode){
   var legacy=String(window.EV_ROUTING_ENDPOINT||C.routingEndpoint||"").replace(/\/$/,"");
   return legacy?legacy+"/route/v1/"+mode:"";
 }
-var routeResponse=null,routeAlternatives=[],selectedRouteIndex=0;
+var routeResponse=null,routeAlternatives=[],selectedRouteIndex=0,routeLastRequestAt=0;
 var routePanel=document.getElementById("route-details-panel");
 var routeSummary=document.getElementById("route-summary");
 var routeSteps=document.getElementById("route-instructions");
@@ -676,6 +676,9 @@ function drawRoute(fLat,fLon,quiet){
     return;
   }
   function requestAndRender(){
+    var now=Date.now();
+    if(now-routeLastRequestAt<1100){if(!quiet)toast("Please wait a moment before requesting another route.");return;}
+    routeLastRequestAt=now;
     if(!quiet)toast("Calculating in-site route…");
     var coordinates=fLon+","+fLat+";"+dest[1]+","+dest[0];
     var url=endpoint+"/"+coordinates+"?overview=full&geometries=geojson&steps=true&alternatives=true";
