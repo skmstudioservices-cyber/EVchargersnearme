@@ -197,7 +197,6 @@ const cityConfig=[
 ].join("\n");
 await writeFile(path.join(PUBLIC,"city-config.js"),cityConfig,"utf8");
 
-const countryCount=new Set(TARGETS.map(city=>city.country_slug||"india")).size;
 console.log(JSON.stringify({
  prepared:true,
  keywordPages:keywordPages.length,
