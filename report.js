@@ -66,9 +66,10 @@
       '<label>What should reviewers know?<textarea name="note" maxlength="500" rows="3" placeholder="Describe what you saw or what needs correcting."></textarea></label>'+
       '<input type="hidden" name="lat" value="'+lat+'"><input type="hidden" name="lon" value="'+lon+'"><input type="hidden" name="city_slug" value="'+esc(city)+'"><input type="hidden" name="digipin" value="'+esc(pin)+'">'+
       '<label class="ev-report-confirm"><input type="checkbox" name="confirm" required> I visited this point or have a reliable source for the details I am submitting.</label>'+
+      '<label class="ev-report-confirm"><input type="checkbox" name="publication_consent" required> I agree that reviewers may publish these details on the public directory if the report is approved. I will not include personal contact details.</label>'+
       '<p class="ev-report-error" role="alert" style="display:none"></p>'+
       '<button type="submit" class="ev-report-submit">Send for review</button>'+
-      '<p class="ev-report-privacy">No phone number, email or precise user location is collected by this form.</p>'+
+      '<p class="ev-report-privacy">The exact map pin you select is included in your report. No phone number or email is requested. Reports stay pending until reviewed; only approved details can appear publicly.</p>'+
       '</form></div>';
     document.body.appendChild(overlay);
     var form=overlay.querySelector("#ev-report-form");
@@ -99,7 +100,7 @@
         access_info:String(fd.get("access_info")||"").trim()||null,
         source_url:url||null,
         digipin:String(fd.get("digipin")||"").trim()||null,
-        note:String(fd.get("note")||"").trim()||null,
+        note:(function(){var userNote=String(fd.get("note")||"").trim().slice(0,340);var consentAt=new Date().toISOString();var audit="Publication consent: contributor agreed to reviewer processing and public display if approved at "+consentAt+".";return (userNote?userNote+"\\n\\n":"")+audit;})(),
         status:"pending"
       };
       if(payload.charger_name.length<3){showError(error,"Please enter the station name shown at the location.");return;}

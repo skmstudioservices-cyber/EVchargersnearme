@@ -112,8 +112,7 @@
       } catch (e) {}
     }
 
-    function flush() {
-      if (sent) return; sent = true;
+    function flush() {\n      if (!window.EVConsent || !window.EVConsent.has('analytics')) return;\n      if (sent) return; sent = true;
       var engaged = Date.now() - pvStart;
       var path = location.pathname + cleanQuery();
 
@@ -166,7 +165,7 @@
     function keyword(v) {
       v = String(v || '').trim().slice(0, 120);
       if (!v) return;
-      events.push({ name: 'search', path: location.pathname, payload: { kw: v } });
+      events.push({ name: 'search', path: location.pathname, payload: { performed: true } });
     }
 
     document.addEventListener('click', function (e) {
