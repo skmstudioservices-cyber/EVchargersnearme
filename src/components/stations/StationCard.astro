@@ -1,0 +1,35 @@
+---
+const { station } = Astro.props;
+const cleanName = station.name && station.name !== "EV charging station (name not mapped)" ? station.name : "Mapped charging point";
+const operator = station.operator || station.brand || "";
+const location = [station.city, station.state].filter(Boolean).join(", ");
+const lat = Number(station.lat);
+const lng = Number(station.lng);
+const hasCoordinates = Number.isFinite(lat) && Number.isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180;
+const routeHref = hasCoordinates ? "/?to=" + lat + "," + lng + "#map" : "/#map";
+const citySlug = String(station.city || "").toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const tags = [
+  station.connectors && {label:station.connectors,kind:"connector"},
+  station.power_kw && {label:station.power_kw + " kW",kind:"power"},
+  station.access && {label:station.access,kind:""},
+  station.fee && station.fee !== "Unknown / not tagged" && {label:station.fee,kind:""},
+].filter(Boolean);
+---
+<article class="station-card" data-station-card data-state={station.state || ""} data-search={[cleanName,operator,location,station.address,station.connectors].filter(Boolean).join(" ").toLowerCase()}>
+  <div class="station-card__top">
+    <span class="station-card__eyebrow">DIRECTORY RECORD</span>
+    <span class="station-card__marker" aria-hidden="true">⚡</span>
+  </div>
+  <h2><a href={"/stations/" + encodeURIComponent(station.id) + "/"}>{cleanName}</a></h2>
+  {location && <p class="station-card__location">{location}</p>}
+  {operator && <p class="station-card__operator">{operator}</p>}
+  {station.address && <p class="station-card__address">{station.address}</p>}
+  {tags.length > 0 && <div class="station-card__tags">{tags.map(tag=><span class={"station-tag " + tag.kind}>{tag.label}</span>)}</div>}
+  <div class="station-card__actions">
+    {hasCoordinates
+      ? <a class="btnp" href={routeHref}>Plan route on this map ↗</a>
+      : <span class="station-card__missing">Coordinates not recorded</span>}
+    {citySlug && <a class="btns" href={"/" + citySlug + "/"}>City map</a>}
+  </div>
+  <p class="station-card__disclaimer">Mapped location only · live status not confirmed</p>
+</article>
