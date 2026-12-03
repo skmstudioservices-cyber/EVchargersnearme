@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Refresh city-level EV charging point data from OpenStreetMap via Overpass.
+"""Refresh global pilot city EV charging point data from OpenStreetMap via Overpass.
 
 Only OSM-tagged charging_station objects are published. Missing tags remain
 unknown; this script never infers live status, connector, power or opening hours.
