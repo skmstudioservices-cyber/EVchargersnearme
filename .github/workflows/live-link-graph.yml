@@ -1,0 +1,106 @@
+name: Live link graph
+
+# Measures the internal link graph on the LIVE site (not the build output).
+# Reason: Ahrefs reported "26 orphan pages" on evchargersnearme. The local
+# build graph says 0, so the difference has to be measured on the live host
+# with the same method a crawler uses: read /sitemap.xml, fetch every URL,
+# count same-origin <a href> links between them. No JS rendering.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/live-link-graph.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: live-link-graph
+  cancel-in-progress: true
+
+jobs:
+  graph:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.23.4"
+      - name: Crawl the live sitemap and count inbound internal links
+        run: |
+          cat > graph.mjs <<'JSEOF'
+          const ORIGIN = 'https://evchargersnearme.pages.dev';
+          const UA = 'Mozilla/5.0 (compatible; SKM-link-graph/1.0)';
+          const cb = '?cb=' + Date.now();
+
+          const norm = (href) => {
+            let h = String(href || '').trim();
+            if (!h) return null;
+            if (/^(mailto:|tel:|javascript:|data:)/i.test(h)) return null;
+            if (/^https?:\/\//i.test(h)) {
+              if (!h.startsWith(ORIGIN)) return null;
+              h = h.slice(ORIGIN.length) || '/';
+            }
+            if (!h.startsWith('/')) return null;
+            h = h.split('#')[0].split('?')[0] || '/';
+            if (!h.endsWith('/') && !/\.[a-z0-9]{2,5}$/i.test(h)) h += '/';
+            return h;
+          };
+
+          const get = async (url) => {
+            for (let i = 0; i < 3; i++) {
+              try {
+                const r = await fetch(url, { headers: { 'user-agent': UA, accept: 'text/html,application/xml' }, redirect: 'follow' });
+                if (r.ok) return await r.text();
+                if (r.status === 404) return null;
+              } catch (e) { /* retry */ }
+              await new Promise((r) => setTimeout(r, 1500));
+            }
+            return null;
+          };
+
+          const sm = await get(ORIGIN + '/sitemap.xml' + cb);
+          if (!sm) { console.error('::error::live sitemap not readable'); process.exit(1); }
+          const urls = [...sm.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => norm(m[1].replace(ORIGIN, ''))).filter(Boolean);
+          console.log('live sitemap URLs: ' + urls.length);
+
+          const pageSet = new Set(urls);
+          const inbound = new Map(urls.map((u) => [u, new Set()]));
+          const fetched = [];
+          const missing = [];
+          const BATCH = 8;
+          for (let i = 0; i < urls.length; i += BATCH) {
+            const slice = urls.slice(i, i + BATCH);
+            const bodies = await Promise.all(slice.map((u) => get(ORIGIN + u + cb)));
+            slice.forEach((u, k) => {
+              const html = bodies[k];
+              if (!html) { missing.push(u); return; }
+              fetched.push(u);
+              const body = html.replace(/<!--[\s\S]*?-->/g, '').replace(/<script[\s\S]*?<\/script>/gi, '');
+              const seen = new Set();
+              for (const m of body.matchAll(/href\s*=\s*("([^"]*)"|'([^']*)')/gi)) {
+                const t = norm(m[2] ?? m[3] ?? '');
+                if (!t || t === u || !pageSet.has(t) || seen.has(t)) continue;
+                seen.add(t);
+                inbound.get(t).add(u);
+              }
+            });
+          }
+
+          const orphans = urls.filter((u) => inbound.get(u).size === 0);
+          const thin = urls.map((u) => ({ u, n: inbound.get(u).size })).filter((r) => r.n > 0 && r.n < 3).sort((a, b) => a.n - b.n);
+          const counts = urls.map((u) => inbound.get(u).size);
+          console.log(`fetched ${fetched.length}/${urls.length} · unreachable ${missing.length} · orphan ${orphans.length} · min inbound ${Math.min(...counts)} · under-3 ${thin.length}`);
+          if (missing.length) console.log('UNREACHABLE: ' + missing.join(' '));
+          if (orphans.length) {
+            console.log('ORPHANS (0 inbound internal links, live):');
+            orphans.forEach((u) => console.log('  ' + u));
+          }
+          if (thin.length) {
+            console.log('UNDER 3 INBOUND (live):');
+            thin.slice(0, 40).forEach((r) => console.log(`  ${r.n}  ${r.u}`));
+          }
+          console.log(orphans.length ? '::warning::orphans found: ' + orphans.length : 'live link graph: 0 orphans');
+          JSEOF
+          node graph.mjs
