@@ -2,6 +2,12 @@
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import HomeHeader from "../../components/home/HomeHeader.astro";
 import HomeFooter from "../../components/home/HomeFooter.astro";
+import keywordData from "../../data/keyword-pages.generated.json";
+// Every indexable keyword page is listed here, so no keyword page depends on
+// the noindex /sitemap/ page for its only inbound link (the 26-orphan defect).
+const searches = (keywordData.pages || [])
+  .filter((p) => !p.noindex)
+  .map((p) => ({ slug: p.slug, label: String(p.title || "").split("—")[0].trim() || p.slug.replace(/-/g, " ") }));
 const links=[
  {slug:"ev-charging-stations-on-my-route",title:"EV charging stations on my route",description:"Find a charger, choose a start point and draw a route to a compatible charging location.",type:"ROUTE PLANNING"},
  {slug:"60kw-ev-charger-near-me",title:"60 kW EV charger near me",description:"How to find a 60 kW or faster DC charger and check the power rating recorded for a location.",type:"POWER & SPEED"},
@@ -24,6 +30,11 @@ const canonical="https://evchargersnearme.pages.dev/guides/";
   <section class="card home-section guide-index-list" data-reveal>
     <div class="section-heading"><span class="section-orbit" aria-hidden="true"><span>↗</span></span><div><p class="section-kicker">POPULAR TOPICS</p><h2>Browse the driver guides</h2></div></div>
     <div class="guide-grid">{links.map(g=><a href={"/guides/"+g.slug+"/"}><span>{g.type}</span><b>{g.title}</b><small>{g.description} →</small></a>)}</div>
+  </section>
+  <section class="card home-section guide-index-list" data-reveal>
+    <div class="section-heading"><span class="section-orbit" aria-hidden="true"><span>↗</span></span><div><p class="section-kicker">ALL SEARCHES</p><h2>Every EV charging search on this site</h2></div></div>
+    <div class="guide-grid">{searches.map((s) => <a href={"/" + s.slug + "/"}><b>{s.label}</b><small>Open the live map and driver notes →</small></a>)}</div>
+    <p class="country-directory-link"><a href="/digipin/">Find a DIGIPIN address for any charging stop ↗</a></p>
   </section>
 </main>
   <HomeFooter />

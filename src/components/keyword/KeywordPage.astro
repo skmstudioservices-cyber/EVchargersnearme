@@ -6,12 +6,13 @@ import GuideSections from "../GuideSections.astro";
 import FaqList from "../FaqList.astro";
 import MapCallout from "../MapCallout.astro";
 import KeywordRelatedLinks from "./KeywordRelatedLinks.astro";
+import KeywordCluster from "./KeywordCluster.astro";
 import HomeHeader from "../home/HomeHeader.astro";
 import HomeMapPanel from "../home/HomeMapPanel.astro";
 import HomeFooter from "../home/HomeFooter.astro";
 import HomeScripts from "../home/HomeScripts.astro";
 
-const { page } = Astro.props;
+const { page, siblings = [] } = Astro.props;
 const base = "https://evchargersnearme.pages.dev";
 const canonical = base + "/" + page.slug + "/";
 const webpageSchema = {
@@ -59,6 +60,7 @@ const jsonld = [webpageSchema, breadcrumbSchema, faqSchema].filter(Boolean);
     <GuideSections sections={page.sections || []} />
     {page.faqs?.length > 0 && <FaqList faqs={page.faqs} />}
     <KeywordRelatedLinks links={page.relatedLinks || []} />
+    <KeywordCluster links={siblings} />
     <MapCallout heading="Find EV charging stations near you" description="Search the India EV charging map, inspect recorded connector and power fields, and confirm live availability with the charging operator before travelling." />
   </main>
   <HomeFooter />

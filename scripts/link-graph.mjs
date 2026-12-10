@@ -73,6 +73,13 @@ try {
 const inbound = new Map();
 for (const url of pages.keys()) inbound.set(url, new Set());
 
+// Ahrefs counts a page as orphaned when no INDEXABLE page links to it. The
+// noindex /sitemap/ page links every URL on this site, which is exactly how
+// 26 pages looked linked in the build but orphaned to a crawler.
+const indexableSet = new Set(sitemapUrls);
+const inboundIndexable = new Map();
+for (const url of pages.keys()) inboundIndexable.set(url, new Set());
+
 for (const [sourceUrl, file] of pages) {
   const html = await readFile(file, "utf8");
   const body = html
@@ -86,16 +93,17 @@ for (const [sourceUrl, file] of pages) {
     if (seen.has(target)) continue;
     seen.add(target);
     inbound.get(target).add(sourceUrl);
+    if (indexableSet.has(sourceUrl)) inboundIndexable.get(target).add(sourceUrl);
   }
 }
 
 const indexable = sitemapUrls.filter((u) => pages.has(u));
-const orphans = indexable.filter((u) => inbound.get(u).size === 0);
+const orphans = indexable.filter((u) => inboundIndexable.get(u).size === 0);
 const thin = indexable
-  .map((u) => ({ url: u, n: inbound.get(u).size }))
+  .map((u) => ({ url: u, n: inboundIndexable.get(u).size }))
   .filter((r) => r.n > 0 && r.n < 3)
   .sort((a, b) => a.n - b.n);
-const counts = indexable.map((u) => inbound.get(u).size);
+const counts = indexable.map((u) => inboundIndexable.get(u).size);
 const min = counts.length ? Math.min(...counts) : 0;
 
 const report = {
@@ -106,6 +114,7 @@ const report = {
   orphans: orphans.sort(),
   underThreeInbound: thin.slice(0, 40),
   minInbound: min,
+  allPageInboundMin: indexable.length ? Math.min(...indexable.map((u) => inbound.get(u).size)) : 0,
   zeroInboundNotIndexable: [...pages.keys()].filter(
     (u) => inbound.get(u).size === 0 && !indexable.includes(u)
   ).length,
@@ -115,10 +124,10 @@ if (JSON_OUT) {
   console.log(JSON.stringify(report, null, 2));
 } else {
   console.log(
-    `link-graph: ${report.indexablePages} indexable of ${report.htmlPages} html pages | orphan ${report.orphanCount} | min inbound ${report.minInbound} | under-3 ${thin.length}`
+    `link-graph: ${report.indexablePages} indexable of ${report.htmlPages} html pages | orphan ${report.orphanCount} | min inbound (indexable sources) ${report.minInbound} | under-3 ${thin.length}`
   );
   if (report.orphans.length) {
-    console.log("ORPHANS (0 inbound internal links):");
+    console.log("ORPHANS (no inbound link from an indexable page):");
     for (const u of report.orphans) console.log("  " + u);
   }
   if (thin.length) {
@@ -128,6 +137,6 @@ if (JSON_OUT) {
 }
 
 if (FAIL && report.orphanCount > 0) {
-  console.error(`::error::${report.orphanCount} indexable pages have no inbound internal links`);
+  console.error(`::error::${report.orphanCount} indexable pages have no inbound link from an indexable page`);
   process.exit(1);
 }

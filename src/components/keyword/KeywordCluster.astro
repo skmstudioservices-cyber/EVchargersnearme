@@ -1,0 +1,14 @@
+---
+// "More EV charging searches" — a real internal-link block.
+//
+// Why: Ahrefs reported 26 orphan pages on this site. The 25 legacy keyword
+// pages were indexable and in the sitemap, but the only page that linked to
+// them was /sitemap/, which is noindex — so from a crawler's point of view
+// they had no inbound links at all. This block links every indexable keyword
+// page from its siblings, so each one is reachable by following links.
+const { links = [], heading = "More EV charging searches" } = Astro.props;
+---
+{links.length > 0 && <section class="card related-links keyword-cluster">
+  <h2>{heading}</h2>
+  <ul>{links.map((link) => <li><a href={"/" + link.slug + "/"}>{link.label}</a></li>)}</ul>
+</section>}

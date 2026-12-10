@@ -8,11 +8,26 @@ export async function getStaticPaths() {
   const root = process.cwd();
   const targets = JSON.parse(await readFile(path.join(root, "data/city-targets.json"), "utf8")).cities;
   const keywordData = JSON.parse(await readFile(path.join(root, "src/data/keyword-pages.generated.json"), "utf8"));
+  const keywordPages = keywordData.pages || [];
+  // Internal-link cluster: only indexable keyword pages are worth linking to,
+  // and every indexable page must be linked from another indexable page.
+  const indexable = keywordPages.filter((p) => !p.noindex);
+  const label = (p) => String(p.title || "").split("—")[0].trim() || p.slug.replace(/-/g, " ");
+  const siblingsFor = (slug) => {
+    if (!indexable.length) return [];
+    const at = indexable.findIndex((p) => p.slug === slug);
+    const start = at === -1 ? 0 : at;
+    const out = [];
+    for (let step = 1; step <= Math.min(8, indexable.length - 1); step++) {
+      out.push({ slug: indexable[(start + step) % indexable.length].slug, label: label(indexable[(start + step) % indexable.length]) });
+    }
+    return out;
+  };
   return [
     ...targets.map((city) => ({ params: { slug: city.slug }, props: { kind: "city", city } })),
-    ...(keywordData.pages || []).map((page) => ({ params: { slug: page.slug }, props: { kind: "keyword", page } })),
+    ...keywordPages.map((page) => ({ params: { slug: page.slug }, props: { kind: "keyword", page, siblings: siblingsFor(page.slug) } })),
   ];
 }
-const { kind, city, page } = Astro.props;
+const { kind, city, page, siblings } = Astro.props;
 ---
-{kind === "city" ? <CityPage city={city} /> : <KeywordPage page={page} />}
+{kind === "city" ? <CityPage city={city} /> : <KeywordPage page={page} siblings={siblings} />}
