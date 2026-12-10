@@ -61,6 +61,8 @@ jobs:
         run: npm run build
       - name: Check browser JavaScript syntax
         run: npm run check:js
+      - name: Internal link graph (orphan report)
+        run: node scripts/link-graph.mjs
       - name: Site test suite (routes, canonicals, sitemap, schema, PWA, links, secrets)
         run: npm test
       - name: Upload static production output
