@@ -127,11 +127,18 @@ jobs:
           const UA = 'Mozilla/5.0 (compatible; SKM-safety-gate/1.0)';
           const get = async (u) => (await fetch(u, { headers: { 'user-agent': UA } })).text();
           const home = await get(ORIGIN + '/?cb=' + Date.now());
+          const consentJs = await get(ORIGIN + '/consent.js?cb=' + Date.now()).catch(() => '');
+          const beaconRes = await fetch(ORIGIN + '/js/analytics.js?cb=' + Date.now(), { headers: { 'user-agent': UA } });
+          const beaconCode = beaconRes.status;
           const kw = await get(ORIGIN + '/nearest-ev-charger/?cb=' + Date.now());
           const checks = [
             ['GSC verification meta on /', /name="google-site-verification"\s+content="[A-Za-z0-9_-]{20,}"/.test(home)],
             ['GSC verification meta on a keyword page', /name="google-site-verification"/.test(kw)],
-            ['analytics beacon referenced on /', /\/js\/analytics\.js/.test(home)],
+            // The beacon is consent-gated: consent.js injects /js/analytics.js only
+            // after opt-in, so the HTML must not reference it directly.
+            ['analytics beacon asset served', beaconCode === 200],
+            ['consent script wires the beacon', /\/js\/analytics\.js/.test(consentJs)],
+            ['beacon not loaded before consent', !/\/js\/analytics\.js/.test(home)],
             ['consent control present on /', /data-consent-accept|data-ev-consent-settings/.test(home)],
             ['canonical on /', /rel="canonical"/.test(home)],
           ];
