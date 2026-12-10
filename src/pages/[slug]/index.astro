@@ -11,7 +11,7 @@ export async function getStaticPaths() {
   const keywordPages = keywordData.pages || [];
   // Internal-link cluster: only indexable keyword pages are worth linking to,
   // and every indexable page must be linked from another indexable page.
-  const indexable = keywordPages.filter((p) => !p.noindex);
+  const indexable = keywordPages.filter((p) => !p.noindex && !p.redirected);
   const label = (p) => String(p.title || "").split("—")[0].trim() || p.slug.replace(/-/g, " ");
   const siblingsFor = (slug) => {
     if (!indexable.length) return [];

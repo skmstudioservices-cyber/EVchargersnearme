@@ -84,6 +84,18 @@ function normaliseText(value){
  return String(value||"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
 }
 const keywordPages=[];
+// Slugs that _redirects 301s away never become indexable pages, so they must
+// never appear in an internal-link list either (a link to a 301 is a defect).
+const redirectPaths=new Set();
+{
+ const text=await readFile(path.join(ROOT,"_redirects"),"utf8").catch(function(){return "";});
+ for(const line of text.split(/\r?\n/)){
+  const t=line.trim();
+  if(!t||t.startsWith("#"))continue;
+  const p=t.split(/\s+/)[0];
+  if(p)redirectPaths.add(p.replace(/\/$/,""));
+ }
+}
 const usedTitles=new Set();
 const contentSignatures=new Map();
 for(const page of archivedKeywordPages){
@@ -107,7 +119,8 @@ for(const page of archivedKeywordPages){
  const cleanDescription=description.length>180?description.slice(0,177).replace(/\s+\S*$/,"")+"…":description;
  keywordPages.push({
   ...page,slug,title:uniqueTitle,description:cleanDescription,intro,quickAnswer,sections,faqs,relatedLinks,
-  wordCount,noindex:wordCount<80||sections.length<2||Boolean(duplicateOf),duplicateOf:duplicateOf||null
+  wordCount,noindex:wordCount<80||sections.length<2||Boolean(duplicateOf),duplicateOf:duplicateOf||null,
+  redirected:redirectPaths.has("/"+slug)
  });
 }
 await mkdir(path.join(ROOT,"src","data"),{recursive:true});

@@ -6,7 +6,7 @@ import keywordData from "../../data/keyword-pages.generated.json";
 // Every indexable keyword page is listed here, so no keyword page depends on
 // the noindex /sitemap/ page for its only inbound link (the 26-orphan defect).
 const searches = (keywordData.pages || [])
-  .filter((p) => !p.noindex)
+  .filter((p) => !p.noindex && !p.redirected)
   .map((p) => ({ slug: p.slug, label: String(p.title || "").split("—")[0].trim() || p.slug.replace(/-/g, " ") }));
 const links=[
  {slug:"ev-charging-stations-on-my-route",title:"EV charging stations on my route",description:"Find a charger, choose a start point and draw a route to a compatible charging location.",type:"ROUTE PLANNING"},

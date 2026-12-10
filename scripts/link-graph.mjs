@@ -16,6 +16,7 @@ const ROOT = process.cwd();
 const DIST = path.join(ROOT, "dist");
 const ORIGIN = "https://evchargersnearme.pages.dev";
 const FAIL = process.argv.includes("--fail");
+const FAIL_REDIRECTS = process.argv.includes("--fail-redirects");
 const JSON_OUT = process.argv.includes("--json");
 
 async function walk(dir) {
@@ -77,6 +78,20 @@ for (const url of pages.keys()) inbound.set(url, new Set());
 // noindex /sitemap/ page links every URL on this site, which is exactly how
 // 26 pages looked linked in the build but orphaned to a crawler.
 const indexableSet = new Set(sitemapUrls);
+
+// Any internal link that points at a _redirects source is a defect: the
+// crawler burns a hop and the sitemap and the link disagree about the URL.
+const redirectSources = new Set();
+try {
+  const redirects = await readFile(path.join(DIST, "_redirects"), "utf8");
+  for (const line of redirects.split(/\r?\n/)) {
+    const t = line.trim();
+    if (!t || t.startsWith("#")) continue;
+    const p = t.split(/\s+/)[0];
+    if (p) redirectSources.add(p.endsWith("/") ? p : p + "/");
+  }
+} catch {}
+const linksToRedirects = [];
 const inboundIndexable = new Map();
 for (const url of pages.keys()) inboundIndexable.set(url, new Set());
 
@@ -94,6 +109,7 @@ for (const [sourceUrl, file] of pages) {
     seen.add(target);
     inbound.get(target).add(sourceUrl);
     if (indexableSet.has(sourceUrl)) inboundIndexable.get(target).add(sourceUrl);
+    if (redirectSources.has(target)) linksToRedirects.push(sourceUrl + " -> " + target);
   }
 }
 
@@ -114,6 +130,8 @@ const report = {
   orphans: orphans.sort(),
   underThreeInbound: thin.slice(0, 40),
   minInbound: min,
+  linksToRedirects: linksToRedirects.length,
+  redirectLinkSamples: [...new Set(linksToRedirects)].slice(0, 15),
   allPageInboundMin: indexable.length ? Math.min(...indexable.map((u) => inbound.get(u).size)) : 0,
   zeroInboundNotIndexable: [...pages.keys()].filter(
     (u) => inbound.get(u).size === 0 && !indexable.includes(u)
@@ -134,6 +152,15 @@ if (JSON_OUT) {
     console.log("UNDER 3 INBOUND:");
     for (const r of thin) console.log(`  ${r.n}  ${r.url}`);
   }
+  if (report.linksToRedirects) {
+    console.log(`LINKS TO REDIRECTS: ${report.linksToRedirects}`);
+    for (const s of report.redirectLinkSamples) console.log("  " + s);
+  }
+}
+
+if (FAIL_REDIRECTS && report.linksToRedirects > 0) {
+  console.error(`::error::${report.linksToRedirects} internal links point at a redirect`);
+  process.exit(1);
 }
 
 if (FAIL && report.orphanCount > 0) {
