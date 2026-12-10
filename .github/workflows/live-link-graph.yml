@@ -27,7 +27,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22.23.4"
-      - name: Crawl the live sitemap and count inbound internal links
+      - name: Crawl the live sitemap and count inbound internal links (run 2)
         run: |
           cat > graph.mjs <<'JSEOF'
           const ORIGIN = 'https://evchargersnearme.pages.dev';
@@ -87,6 +87,22 @@ jobs:
               }
             });
           }
+
+          // Content-level proof that the new blocks actually render live.
+          const probe = async (path, marker) => {
+            const html = await get(ORIGIN + path + cb);
+            const okk = Boolean(html && html.includes(marker));
+            console.log(`CONTENT ${okk ? 'PASS' : 'FAIL'} ${path} contains "${marker}"`);
+            return okk;
+          };
+          const contentChecks = [
+            await probe('/nearest-ev-charger/', 'More EV charging searches'),
+            await probe('/ev-fast-charger-near-me/', 'More EV charging searches'),
+            await probe('/guides/', 'Every EV charging search'),
+            await probe('/digipin/', 'DIGIPIN'),
+            await probe('/', 'DIGIPIN tool'),
+          ];
+          if (contentChecks.some((c) => !c)) console.log('::error::a new internal-link block is not rendering live');
 
           const orphans = urls.filter((u) => inbound.get(u).size === 0);
           const thin = urls.map((u) => ({ u, n: inbound.get(u).size })).filter((r) => r.n > 0 && r.n < 3).sort((a, b) => a.n - b.n);
