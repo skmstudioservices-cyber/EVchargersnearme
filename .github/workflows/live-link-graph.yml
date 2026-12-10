@@ -120,3 +120,28 @@ jobs:
           console.log(orphans.length ? '::warning::orphans found: ' + orphans.length : 'live link graph: 0 orphans');
           JSEOF
           node graph.mjs
+      - name: Safety markers survive the deploy
+        run: |
+          cat > safety.mjs <<'JSEOF'
+          const ORIGIN = 'https://evchargersnearme.pages.dev';
+          const UA = 'Mozilla/5.0 (compatible; SKM-safety-gate/1.0)';
+          const get = async (u) => (await fetch(u, { headers: { 'user-agent': UA } })).text();
+          const home = await get(ORIGIN + '/?cb=' + Date.now());
+          const kw = await get(ORIGIN + '/nearest-ev-charger/?cb=' + Date.now());
+          const checks = [
+            ['GSC verification meta on /', /name="google-site-verification"\s+content="[A-Za-z0-9_-]{20,}"/.test(home)],
+            ['GSC verification meta on a keyword page', /name="google-site-verification"/.test(kw)],
+            ['analytics beacon referenced on /', /\/js\/analytics\.js/.test(home)],
+            ['consent control present on /', /data-consent-accept|data-ev-consent-settings/.test(home)],
+            ['canonical on /', /rel="canonical"/.test(home)],
+          ];
+          let bad = 0;
+          for (const [name, pass] of checks) {
+            console.log(`SAFETY ${pass ? 'PASS' : 'FAIL'} ${name}`);
+            if (!pass) bad++;
+          }
+          const ads = (home.match(/monetag|propellerads|adsterra/gi) || []).length;
+          console.log(`SAFETY INFO ad tags on /: ${ads} (this site carries none by design)`);
+          if (bad) { console.log('::error::a safety marker is missing'); process.exit(1); }
+          JSEOF
+          node safety.mjs
